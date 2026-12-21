@@ -5,6 +5,7 @@ import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { enhanceOldMaterial, createRealismComposer, makeEnvironmentTexture } from './render_fx.js';
 import { createLedDisplay } from './led.js';
 import { createCampusSports } from './sports.js';
+import { createCampusZombies } from './zombie.js';
 
 (() => {
 'use strict';
@@ -70,7 +71,7 @@ let composer = null;
 let fastMode=false; function renderView() { if (!fastMode && composer) composer.render(); else renderer.render(scene, camera); }
 let sunLight, hemiLight, sky;
 let model = null;
-let ledDisplay = null, sports = null;
+let ledDisplay = null, sports = null, zombies = null;
 const colliders = [];
 let stamps = [];
 let trackMesh = null, trackGlow = null;
@@ -1072,13 +1073,17 @@ function updateNearestStamp() {
   syncPrompt();
 }
 function syncPrompt() {
-  // One prompt shared by campus stamps and the two new ball sports. A stamp always wins when it is closer.
+  // One prompt shared by campus stamps, ball sports and zombie pickups. Closest interaction wins.
   let stampDist = Infinity;
   if (nearestStamp) { const s = nearestStamp.userData.stamp; stampDist = Math.hypot(px - s.x, py - s.y); }
   const ball = (state.started && !state.paused && !state.mapOpen && !state.helpOpen && sports) ? sports.pickupInfo() : null;
-  const useBall = ball && !(nearestStamp && stampDist <= ball.dist + .08);
+  const zpick = (state.started && !state.paused && !state.mapOpen && !state.helpOpen && zombies) ? zombies.pickupInfo() : null;
+  let pick = null;
+  if (ball) pick = { kind: 'sport', dist: ball.dist, text: ball.text, sub: ball.sub };
+  if (zpick && (!pick || zpick.dist < pick.dist)) pick = { kind: 'zombie', dist: zpick.dist, text: zpick.text, sub: zpick.sub };
+  const usePick = pick && !(nearestStamp && stampDist <= pick.dist + .08);
   let show = false;
-  if (useBall) { els.promptText.textContent = ball.text; els.promptSub.textContent = ball.sub; show = true; }
+  if (usePick) { els.promptText.textContent = pick.text; els.promptSub.textContent = pick.sub; show = true; }
   else if (nearestStamp) { els.promptText.textContent = '拾取校园印记 · ' + nearestStamp.userData.stamp.title; els.promptSub.textContent = nearestStamp.userData.stamp.tag; show = true; }
   els.prompt.classList.toggle('show', show); els.crosshair.classList.toggle('near', show);
   els.btnInteractTouch.disabled = !show; els.btnInteractTouch.classList.toggle('ready', show);
@@ -1086,6 +1091,8 @@ function syncPrompt() {
 function interact() {
   if (!state.started || state.paused || state.mapOpen || state.helpOpen) return;
   let stampDist = Infinity; if (nearestStamp) { const s = nearestStamp.userData.stamp; stampDist = Math.hypot(px - s.x, py - s.y); }
+  const ballInfo = sports ? sports.pickupInfo() : null;
+  if (zombies && zombies.tryPickup(stampDist, ballInfo ? ballInfo.dist : Infinity)) { updateNearestStamp(); return; }
   if (sports && sports.tryPickup(stampDist)) { updateNearestStamp(); return; }
   if (nearestStamp) { pickStamp(nearestStamp); updateNearestStamp(); }
 }
@@ -1250,13 +1257,14 @@ function bindInput() {
   document.addEventListener('pointerlockerror', () => { state.fallback = true; showLockHint(true); });
   window.addEventListener('keydown', e => {
     if (touchHelpOpen) { e.preventDefault(); hideTouchHelp(); return; }
-    if (e.code === 'Tab') return;
+    if (e.code === 'Tab') { if (state.started && !state.paused && !state.mapOpen && !state.helpOpen && zombies && zombies.handleKeyDown(e)) e.preventDefault(); return; }
     if (e.code === 'KeyM') { e.preventDefault(); if (state.started) { state.mapOpen ? closeMap() : openMap(); } return; }
     if (e.code === 'KeyI') { toast('数字 0–9 直达 · P 切换画质 · M 地图'); return; }
     if (e.code === 'Escape') { if (state.mapOpen) { closeMap(); e.preventDefault(); } else if (state.started && !state.locked) { pauseGame('已暂停，校园还在原地等你。'); e.preventDefault(); } return; }
-    if (e.code === 'Enter' && state.started && state.paused) { resumeGame(); return; }
+    if (e.code === 'Enter' && state.started && state.paused) { if (zombies && zombies.state.dead) return; resumeGame(); return; }
     if (!state.started || state.paused || state.mapOpen) return;
     if (!e.repeat && sports && sports.handleKeyDown(e)) { e.preventDefault(); return; }
+    if (!e.repeat && zombies && zombies.handleKeyDown(e)) { e.preventDefault(); return; }
     if(e.code==='KeyF'&&!e.repeat)toggleWalk(); if(e.code==="KeyP"&&!e.repeat){fastMode=!fastMode;renderer.setPixelRatio(fastMode ? .75:Math.min(devicePixelRatio,LOW?1:1.75));toast(fastMode?"流畅模式":"精细模式")} if(!e.repeat&&e.code=='KeyH')document.body.classList.toggle('clean');if(!e.repeat && jumps[e.code])visit(e.code);keys.add(e.code);
     if (e.code === 'Space') { e.preventDefault(); if (!e.repeat) jump(); }
     if (e.code === 'KeyE' && !e.repeat) interact();
@@ -1264,7 +1272,7 @@ function bindInput() {
   });
   window.addEventListener('keyup', e => keys.delete(e.code));
   let touchTap = null;
-  window.addEventListener('blur', () => { keys.clear(); touch.x = touch.y = 0; touch.active = 0; touch.lookId = null; touchTap = null; if (sports) sports.cancelAllInputs(); });
+  window.addEventListener('blur', () => { keys.clear(); touch.x = touch.y = 0; touch.active = 0; touch.lookId = null; touchTap = null; if (sports) sports.cancelAllInputs(); if (zombies) zombies.cancelAllInputs(); });
   document.addEventListener('mousemove', e => { if (state.started && !state.paused && !state.mapOpen && !state.uiFree && !state.helpOpen && (document.pointerLockElement === els.scene || !IS_TOUCH || matchMedia("(any-pointer:fine)").matches)) look(e.movementX || 0, e.movementY || 0); });
   function endTouchTap(e) {
     if (!touchTap || touchTap.id !== e.pointerId) return;
@@ -1275,6 +1283,7 @@ function bindInput() {
   els.scene.addEventListener('pointerdown', e => {
     if (!state.started || state.paused || state.mapOpen || state.helpOpen) return;
     if (e.pointerType !== 'touch' && sports && sports.pointerDown(e)) { e.preventDefault(); return; }
+    if (e.pointerType !== 'touch' && zombies && zombies.pointerDown(e)) { e.preventDefault(); return; }
     if (e.pointerType === 'touch') {
       if (touch.lookId === null) { touch.lookId = e.pointerId; touch.lastX = e.clientX; touch.lastY = e.clientY; touchTap = { id: e.pointerId, x: e.clientX, y: e.clientY, started: performance.now(), moved: false }; }
     } else if (e.button === 0) {
@@ -1291,6 +1300,7 @@ function bindInput() {
   });
   const endDrag = e => {
     if (sports && e.pointerType !== 'touch') sports.pointerUp(e);
+    if (zombies && e.pointerType !== 'touch') zombies.pointerUp(e);
     if (e.pointerType === 'touch') {
       if (touch.lookId === e.pointerId) touch.lookId = null;
       if (e.type === 'pointerup') endTouchTap(e); else if (touchTap && touchTap.id === e.pointerId) touchTap = null;
@@ -1298,8 +1308,8 @@ function bindInput() {
   };
   els.scene.addEventListener('pointerup', endDrag); els.scene.addEventListener('pointercancel', endDrag);
   els.scene.addEventListener('lostpointercapture', e => { if (touch.lookId === e.pointerId) touch.lookId = null; });
-  window.addEventListener('pointerup', e => { if (sports && e.pointerType !== 'touch') sports.pointerUp(e); if (e.pointerType === 'touch') { if (touch.lookId === e.pointerId) touch.lookId = null; endTouchTap(e); } });
-  window.addEventListener('pointercancel', e => { if (sports) sports.cancelAllInputs(); if (e.pointerType === 'touch') { if (touch.lookId === e.pointerId) touch.lookId = null; if (touchTap && touchTap.id === e.pointerId) touchTap = null; } });
+  window.addEventListener('pointerup', e => { if (sports && e.pointerType !== 'touch') sports.pointerUp(e); if (zombies && e.pointerType !== 'touch') zombies.pointerUp(e); if (e.pointerType === 'touch') { if (touch.lookId === e.pointerId) touch.lookId = null; endTouchTap(e); } });
+  window.addEventListener('pointercancel', e => { if (sports) sports.cancelAllInputs(); if (zombies) zombies.cancelAllInputs(); if (e.pointerType === 'touch') { if (touch.lookId === e.pointerId) touch.lookId = null; if (touchTap && touchTap.id === e.pointerId) touchTap = null; } });
   els.scene.addEventListener('contextmenu', e => { if (state.started) e.preventDefault(); });
   touchHelpEl.addEventListener('click', e => {
     if (!(e.target === touchHelpEl || e.target.closest('.th-item'))) return;
@@ -1337,7 +1347,7 @@ function bindInput() {
   els.stick.addEventListener('pointermove', touchMove);
   const stickEnd = e => { if (e.pointerId !== stickId) return; stickId = null; touch.active = 0; touch.x = touch.y = 0; setKnob(0, 0); };
   els.stick.addEventListener('pointerup', stickEnd); els.stick.addEventListener('pointercancel', stickEnd); els.stick.addEventListener('lostpointercapture', stickEnd);
-  document.addEventListener('visibilitychange', () => { if (document.hidden && state.started) { keys.clear(); if (sports) sports.onVisibilityLost(); } clockLast = performance.now(); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden && state.started) { keys.clear(); if (sports) sports.onVisibilityLost(); if (zombies) zombies.cancelAllInputs(); } clockLast = performance.now(); });
 }
 
 /* ————————————————— 主循环 ————————————————— */
@@ -1350,6 +1360,7 @@ function loop(now) {
   if (state.started) {
     updatePlayer(dt, now);
     if (sports) sports.update(dt, now);
+    if (zombies) zombies.update(dt, now);
     updateNearestStamp();
     checkPlaces();
   }
@@ -1373,6 +1384,7 @@ function loop(now) {
   }
   // HUD canvas redraw
   updateCamera(now);
+  if (zombies) zombies.applyCamera(now);
   if (state.started) {
     drawCompassBar(); drawMinimap();
     if (Math.abs(stamina - 1) > .004 || state.sprinting) { els.staminaWrap.classList.add('show'); els.staminaBar.style.transform = 'scaleX(' + clamp(stamina, .001, 1).toFixed(3) + ')'; } else els.staminaWrap.classList.remove('show');
@@ -1413,6 +1425,20 @@ async function boot() {
       },
       getAudio: () => ({ get AC() { return AC; }, get masterGain() { return masterGain; }, get noiseBuf() { return noiseBuf; }, get soundOn() { return soundOn; } })
     });
+    zombies = createCampusZombies({
+      THREE, scene, camera, renderer, els, state, IS_TOUCH, LOW, reduced, ground, surface, colliders, initAudio, showBanner, toast, requestLock,
+      requestRelock: requestLock, sports,
+      getPlayer: () => ({ px, py, feet, heading, pitch, jumpY, vy, grounded, eyeHeight: EYE, stamina, speedNow, sprinting: state.sprinting }),
+      setPlayer(x, y, headingDeg, pitchValue) {
+        feet = surface(x, y, ground(x, y)); px = x; py = y; prevPx = x; prevPy = y; heading = headingDeg * DEG; pitch = clamp(pitchValue, -1.08, 1.08);
+        jumpY = 0; vy = 0; grounded = true; speedNow = 0; stamina = Math.max(stamina, .55); keys.clear();
+        touch.x = touch.y = 0; touch.active = 0; touch.lookId = null; if (els.knob) els.knob.style.transform = ''; state.sprinting = false;
+      },
+      addRecoil(dh, dp) { heading += dh; if (heading > Math.PI) heading -= TAU; if (heading < -Math.PI) heading += TAU; pitch = clamp(pitch + dp, -1.08, 1.08); },
+      clearInputs() { keys.clear(); touch.x = touch.y = 0; touch.active = 0; touch.lookId = null; if (els.knob) els.knob.style.transform = ''; },
+      setAim(h, p) { heading = h * DEG; pitch = clamp(p, -1.08, 1.08); },
+      getAudio: () => ({ get AC() { return AC; }, get masterGain() { return masterGain; }, get noiseBuf() { return noiseBuf; }, get soundOn() { return soundOn; } })
+    });
     if (!LOW && !IS_TOUCH && params.get('quality')!=='fast') composer = createRealismComposer(renderer, scene, camera, window.innerWidth, window.innerHeight);
     restoreProgress(); updateHudCounts(); updateTrackHud(); updateStamps();
     bindInput();
@@ -1424,8 +1450,8 @@ async function boot() {
     if (!LOW) renderer.shadowMap.needsUpdate = true;
     renderView();
     state.ready = true;
-    els.startBtn.disabled = false; els.startBtn.innerHTML = '开始探索 <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
-    els.startStatus.textContent = IS_TOUCH ? '校园已就绪 · 摇杆行走，轻点画面看触屏操作指南' : '校园已就绪 · 点击开始，G 看大门 · B 看旋梯';
+    els.startBtn.disabled = false; els.startBtn.innerHTML = '踏入校园 <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+    els.startStatus.textContent = IS_TOUCH ? '感染潮已迫近 · 摇杆行走，轻点画面看触屏操作指南' : '感染潮已迫近 · 先拾起身边的 9mm 手枪，守住五波';
     document.getElementById('start').classList.add('start-ready');
     requestAnimationFrame(loop);
     window.__game = {
@@ -1434,7 +1460,7 @@ async function boot() {
       get colliderBoxes() { return colliders; },
       get trackSamples() { return TRACK_S; },
       get scene() { return scene; }, get camera() { return camera; }, get renderer() { return renderer; }, ground, surface, collidesAt,
-      get led() { return ledDisplay; }, get sports() { return sports; },
+      get led() { return ledDisplay; }, get sports() { return sports; }, get zombies() { return zombies; },
       get post() { return composer && composer.__xf; },
       start: startGame, pause: pauseGame, resume: resumeGame, openMap, closeMap, reset: resetPlayer, interact, showTouchHelp, hideTouchHelp,
       simulate(seconds, doRender = true) { let left = seconds; while (left > 0) { const d = Math.min(.05, left); updatePlayer(d, performance.now()); updateNearestStamp(); checkPlaces(); left -= d; } if (doRender) { updateCamera(performance.now()); drawCompassBar(); drawMinimap(); renderView(); } },

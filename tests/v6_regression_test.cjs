@@ -1,4 +1,4 @@
-const { chromium } = require('playwright-core'); const { pathToFileURL } = require('url'); const path = require('path'), fs = require('fs');
+﻿const { chromium } = require('playwright-core'); const { pathToFileURL } = require('url'); const path = require('path'), fs = require('fs');
 (async () => {
   const out = path.resolve('shots_work'); const errs = [], results = {};
   const b = await chromium.launch({ executablePath: 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', headless: true, args: ['--use-angle=d3d11', '--ignore-gpu-blocklist', '--enable-gpu'] });
@@ -6,10 +6,10 @@ const { chromium } = require('playwright-core'); const { pathToFileURL } = requi
     const p = await b.newPage({ viewport: { width: 1600, height: 1000 } });
     p.on('pageerror', e => { errs.push(String(e)); console.log('PAGEERR', String(e)); });
     p.on('console', m => { if (m.type() === 'error') console.log('CERR', m.text().slice(0, 300)); });
-    await p.goto(pathToFileURL(path.resolve('学府校区·第一人称探索·实景五版.html')).href);
+    await p.goto(pathToFileURL(path.resolve('学府校区·丧尸危机.html')).href);
     await p.waitForFunction(() => window.__game && window.__game.state.ready, null, { timeout: 120000 });
     await p.waitForTimeout(500); await p.screenshot({ path: path.join(out, 'reg_start.png') });
-    await p.click('#startBtn'); await p.waitForTimeout(900);
+    await p.click('#startBtn'); await p.waitForTimeout(900); await p.evaluate(()=>{const S=window.__game.zombies.debug.S;S.intermission=99999;S.waveActive=false;S.pickups.forEach(p=>{p.taken=true;p.root.visible=false;});});
     results.start = await p.evaluate(() => { const s = window.__game.state, sp = window.__game.sports.state; return { started: s.started, paused: s.paused, onTrack: s.onTrack, places: s.places, zone: sp.active.zone, balls: sp.balls.length }; });
 
     // --- stamp still picks with E at its pedestal ---
@@ -82,3 +82,4 @@ const { chromium } = require('playwright-core'); const { pathToFileURL } = requi
     console.log(JSON.stringify(results, null, 1));
   } finally { await b.close(); }
 })().catch(e => { console.error(e); process.exit(1); });
+

@@ -1,15 +1,17 @@
 {
-  "name": "xuefu-campus-v5",
-  "version": "5.0.0",
+  "name": "xuefu-campus-outbreak",
+  "version": "6.0.0",
   "private": true,
-  "description": "学府校区·第一人称探索·实景五版：离线单文件 3D 校园探索与真实球类物理互动",
+  "description": "学府校区·丧尸危机：在实景五版校园中拾取枪械、手榴弹、啤酒瓶与撬棍，击退五波丧尸，保留真实篮球/足球与探索。",
   "license": "MIT",
   "scripts": {
     "build": "node build.cjs",
-    "test:hoops": "node tests/test_all_hoops.cjs",
-    "test:rebound": "node tests/manual_rebound_test.cjs",
-    "test:regression": "node tests/regression_test.cjs",
-    "test:touch-guide": "node tests/touch_help_test.cjs"
+    "test:zombie": "node tests/zombie_core_test.cjs",
+    "test:modes": "node tests/zombie_modes_test.cjs",
+    "test:ai": "node tests/zombie_ai_test.cjs",
+    "test:mobile": "node tests/zombie_mobile_test.cjs",
+    "test:regression": "node tests/v6_regression_test.cjs",
+    "test:stress": "node tests/zombie_stress_test.cjs"
   },
   "dependencies": {
     "sharp": "0.35.6",

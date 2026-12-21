@@ -1,0 +1,119 @@
+/* ————————————————— 学府校区 · 丧尸危机 ————————————————— */
+body{--zgold:#ffd98b;--zred:#ff765d;--zgreen:#9bdcae}
+.z-hud{position:fixed;z-index:20;left:24px;bottom:64px;width:306px;padding:13px 15px 11px;border-radius:17px;color:#fff4dc;font-family:var(--sans);background:linear-gradient(155deg,rgba(28,14,15,.92),rgba(9,24,19,.91) 62%,rgba(7,24,19,.94));border:1px solid rgba(255,206,153,.32);box-shadow:0 18px 48px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.1),inset 0 0 34px rgba(190,52,40,.09);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);opacity:0;visibility:hidden;transform:translateY(10px);transition:opacity .25s ease,transform .25s ease,visibility 0s linear .25s;pointer-events:none}
+.z-hud.z-visible{opacity:1;visibility:visible;transform:none;transition:opacity .3s ease,transform .3s ease,visibility 0s linear 0s}
+.z-hud-head{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:9.5px;letter-spacing:.07em;color:#e8c99a}
+.z-kicker{display:inline-flex;align-items:center;gap:6px;font-weight:700;letter-spacing:.14em;color:#ffcdb2;font-size:9px;white-space:nowrap}
+.z-kicker i{width:7px;height:7px;border-radius:50%;background:#ff654f;box-shadow:0 0 10px #ff452f;animation:zPulse 1.5s infinite}
+@keyframes zPulse{50%{opacity:.35;transform:scale(.75)}}
+#zWave{font-size:9.5px;color:#f6d79b;text-align:right;white-space:nowrap}
+.z-vitals{display:flex;align-items:center;gap:8px;margin-top:9px}
+.z-cross{width:23px;height:23px;display:grid;place-items:center;border-radius:7px;background:rgba(177,49,37,.45);border:1px solid rgba(255,142,122,.4);color:#ffc2b4;font:700 17px/1 var(--sans)}
+.z-hp{flex:1;height:8px;border-radius:99px;background:rgba(255,255,255,.11);overflow:hidden;box-shadow:inset 0 1px 3px rgba(0,0,0,.3)}
+.z-hp i{display:block;height:100%;width:100%;transform-origin:left;background:linear-gradient(90deg,#e85845,#ffb057);border-radius:inherit;transition:transform .22s ease}
+.z-vitals b{min-width:34px;text-align:right;font:700 15px/1 Georgia,serif;color:#ffe6ae}
+.z-hud.low-hp .z-hp i{background:linear-gradient(90deg,#b61318,#ff4b3a)}
+.z-hud.low-hp .z-vitals b{color:#ff8976;animation:zPulse 0.9s infinite}
+.z-weapon-row{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-top:10px;padding-top:9px;border-top:1px solid rgba(255,231,186,.12)}
+.z-wmeta{min-width:0;display:flex;flex-direction:column;gap:4px}
+.z-wmeta small{font-size:9px;line-height:1.35;color:#adc4b4;letter-spacing:.02em}
+.z-wmeta b{font:600 18px/1.25 var(--serif);letter-spacing:.06em;color:#fff6df;text-shadow:0 2px 12px rgba(0,0,0,.4);overflow-wrap:anywhere}
+.z-ammo{display:flex;align-items:baseline;gap:4px;flex-shrink:0;font-family:Georgia,serif;color:#e8cf9e}
+.z-ammo b{font-size:31px;line-height:.95;font-weight:600;color:#ffd87f;text-shadow:0 2px 16px rgba(255,165,67,.25)}
+.z-ammo i{font-style:normal;opacity:.45;font-size:15px}
+.z-ammo span{font-size:15px;opacity:.8}
+.z-status-row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px;font-size:9px;line-height:1.55}
+#zReloadHint{color:#c5d6c2;overflow-wrap:anywhere}
+#zKills{color:#ffd59a;white-space:nowrap;letter-spacing:.04em}
+.z-inventory{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px;max-height:55px;overflow:hidden}
+.zi{display:inline-flex;align-items:center;gap:4px;padding:4px 6px;border-radius:7px;background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.1);color:#b9c9be;font-size:8.5px;line-height:1}
+.zi b{font-weight:600;white-space:nowrap}
+.zi em{font-style:normal;color:#e5c88f;font:600 8px/1 Georgia,serif;white-space:nowrap}
+.zi.on{background:linear-gradient(150deg,rgba(255,215,136,.26),rgba(255,198,117,.08));border-color:rgba(255,215,136,.6);color:#fff3d0;box-shadow:0 0 13px rgba(255,188,89,.12)}
+.zi.empty{background:none;border-style:dashed;color:#9db3a7}
+.z-hint-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;padding-top:7px;border-top:1px solid rgba(255,235,200,.1);font-size:8.5px;line-height:1.45;color:#a8c0b1}
+#zRestartBtn{pointer-events:auto;appearance:none;border:1px solid rgba(255,220,160,.52);border-radius:8px;padding:5px 9px;background:linear-gradient(150deg,#f5d48e,#cf9950);color:#1c3428;font:700 10px/1 var(--sans);cursor:pointer;flex-shrink:0}
+#zRestartBtn[hidden]{display:none!important}
+
+.z-crosshair{position:fixed;z-index:16;left:50%;top:50%;width:0;height:0;pointer-events:none;opacity:0;transition:opacity .14s ease;--gap:11px}
+.z-crosshair.show{opacity:1}
+.z-crosshair .zch{position:absolute;display:block;background:#ffe6b5;box-shadow:0 0 4px rgba(0,0,0,.85),0 0 8px rgba(255,171,93,.24);border-radius:1px}
+.z-crosshair .zch.t,.z-crosshair .zch.b{width:2px;height:8px;left:-1px}
+.z-crosshair .zch.l,.z-crosshair .zch.r{height:2px;width:8px;top:-1px}
+.z-crosshair .zch.t{top:calc(-1 * var(--gap) - 8px)}.z-crosshair .zch.b{top:var(--gap)}
+.z-crosshair .zch.l{left:calc(-1 * var(--gap) - 8px)}.z-crosshair .zch.r{left:var(--gap)}
+.z-crosshair .dot{position:absolute;left:-2px;top:-2px;width:4px;height:4px;border-radius:50%;background:#ffe8b7;box-shadow:0 0 6px rgba(0,0,0,.8)}
+.z-crosshair.melee{--gap:14px}
+.z-crosshair.melee .zch{background:#ffcfb1}
+.z-crosshair.melee .dot{width:7px;height:7px;left:-3.5px;top:-3.5px;background:transparent;border:1px solid #ffcfb1}
+body.z-gun .crosshair,body.z-melee .crosshair,body.z-throw .crosshair{opacity:.1!important}
+.z-hitmarker{position:fixed;z-index:17;left:50%;top:50%;width:0;height:0;pointer-events:none;opacity:0;--hm-color:#fff1d0}
+.z-hitmarker i{position:absolute;width:12px;height:2px;border-radius:2px;background:var(--hm-color);box-shadow:0 0 5px rgba(0,0,0,.75);transform-origin:left center}
+.z-hitmarker.head{--hm-color:#ffb25b}
+.z-hitmarker i:nth-child(1){transform:rotate(45deg) translate(8px,-1px)}
+.z-hitmarker i:nth-child(2){transform:rotate(135deg) translate(8px,-1px)}
+.z-hitmarker i:nth-child(3){transform:rotate(225deg) translate(8px,-1px)}
+.z-hitmarker i:nth-child(4){transform:rotate(315deg) translate(8px,-1px)}
+.z-damage-flash{position:fixed;inset:0;z-index:15;pointer-events:none;opacity:0;background:radial-gradient(ellipse at center,rgba(170,20,12,0) 33%,rgba(190,18,14,.62) 100%);mix-blend-mode:normal;transition:opacity .08s linear}
+.z-reload-ui{position:fixed;z-index:18;left:50%;top:59%;transform:translate(-50%,6px);width:156px;opacity:0;visibility:hidden;pointer-events:none;color:#ffe4b2;text-align:center;font:600 10px/1.4 var(--sans);letter-spacing:.06em;text-shadow:0 1px 8px #000;transition:opacity .15s ease,transform .15s ease}
+.z-reload-ui.show{opacity:1;visibility:visible;transform:translate(-50%,0)}
+.z-reload-ui div{height:4px;margin-top:5px;background:rgba(255,255,255,.16);border-radius:99px;overflow:hidden}
+.z-reload-ui i{display:block;height:100%;width:100%;transform-origin:left;background:linear-gradient(90deg,#f0a24e,#ffe4a2);border-radius:inherit}
+.z-floaters{position:fixed;inset:0;z-index:18;pointer-events:none;overflow:hidden}
+.z-floater{position:absolute;left:50%;top:27%;color:#ffe4b2;font:600 15px/1.4 var(--serif);letter-spacing:.06em;text-shadow:0 2px 12px rgba(0,0,0,.9),0 0 22px rgba(0,0,0,.5);white-space:nowrap;will-change:transform}
+
+.z-touch{position:fixed;z-index:24;right:18px;bottom:184px;display:none;align-items:flex-end;gap:9px;pointer-events:none}
+body.touch-mode.zombie-live #zTouch.show{display:flex}
+body.touch-mode.z-sports-held #zTouch{display:none!important}
+.z-touch.show{display:flex}
+.z-touch .z-tbtn{pointer-events:auto;appearance:none;display:grid;place-items:center;border-radius:50%;border:1px solid rgba(255,229,186,.45);background:rgba(31,20,17,.76);color:#ffe9bf;font:700 10px/1.15 var(--sans);letter-spacing:.02em;box-shadow:0 6px 18px rgba(0,0,0,.32);backdrop-filter:blur(10px);touch-action:none;user-select:none;padding:0}
+.z-touch .z-tbtn.small{width:50px;height:50px;font-size:10px}
+.z-touch .z-tbtn.fire{width:76px;height:76px;border-width:2px;border-color:rgba(255,224,170,.9);background:linear-gradient(150deg,#ff9a6c,#c94438);color:#fff6e0;font-size:15px;box-shadow:0 0 0 5px rgba(228,94,75,.18),0 8px 22px rgba(0,0,0,.4)}
+.z-touch .z-tbtn.down{filter:brightness(1.18);transform:scale(.95)}
+body.touch-mode .z-hud{right:auto;left:10px;top:172px;bottom:auto;width:146px;padding:8px 9px 8px;border-radius:13px}
+body.touch-mode .z-hud-head{gap:4px;font-size:7px;letter-spacing:.02em}.z-kicker{font-size:7px;letter-spacing:.04em;gap:4px}.z-kicker i{width:5px;height:5px}#zWave{font-size:7px;white-space:normal;text-align:right}
+body.touch-mode .z-vitals{margin-top:6px;gap:5px}.z-cross{width:19px;height:19px;font-size:14px}.z-vitals b{font-size:12px;min-width:24px}.z-hp{height:6px}
+body.touch-mode .z-weapon-row{margin-top:6px;padding-top:6px;gap:4px;flex-wrap:wrap}.z-wmeta small{font-size:7px}.z-wmeta b{font-size:13px}.z-ammo b{font-size:22px}.z-ammo span,.z-ammo i{font-size:11px}
+body.touch-mode .z-status-row{margin-top:5px;font-size:7.5px;gap:4px;flex-wrap:wrap}body.touch-mode #zKills{font-size:7.5px}
+body.touch-mode .z-inventory{margin-top:5px;gap:3px;max-height:39px}.zi{font-size:7px;padding:3px 4px;gap:2px}.zi em{font-size:6.5px}
+body.touch-mode .z-hint-row{display:none}
+body.touch-mode.z-sports-held .z-hud{display:none!important}
+body.touch-mode.zombie-live .prompt{bottom:286px}
+body.touch-mode.z-sports-held .prompt{bottom:250px}
+body.help-open #zHud,body.help-open #zTouch,body.help-open #zCrosshair,body.help-open #zReloadUI,body.help-open #zHitmarker,body.help-open #zDamageFlash{filter:saturate(.8)}
+body.help-open #zCrosshair,body.help-open #zTouch{display:none!important}
+body.playing.clean #zHud,body.playing.clean #zCrosshair,body.playing.clean #zHitmarker,body.playing.clean #zDamageFlash,body.playing.clean #zReloadUI,body.playing.clean #zFloatere,body.playing.clean .z-floaters,body.playing.clean #zTouch{visibility:hidden!important}
+
+.z-end{position:fixed;inset:0;z-index:260;display:grid;place-items:center;padding:20px;background:radial-gradient(ellipse at 50% 42%,rgba(68,20,18,.5),rgba(2,10,8,.9) 74%),rgba(3,13,10,.75);backdrop-filter:blur(11px);-webkit-backdrop-filter:blur(11px);opacity:0;transition:opacity .3s ease;pointer-events:auto;touch-action:manipulation}
+.z-end[hidden]{display:none!important}.z-end.show{opacity:1}
+.z-end-card{width:min(94vw,580px);padding:27px 30px 24px;border-radius:24px;text-align:center;color:#fff3dc;background:linear-gradient(155deg,rgba(39,22,20,.98),rgba(7,30,23,.985));border:1px solid rgba(255,200,154,.35);box-shadow:0 32px 110px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.13)}
+.z-end-kicker{font:700 9px/1.2 var(--sans);letter-spacing:.24em;color:#ffb391}
+.z-end-card h2{margin:13px 0 9px;font:600 clamp(30px,5vw,44px)/1.2 var(--serif);letter-spacing:.1em;color:#fff3de;text-shadow:0 4px 20px rgba(0,0,0,.35)}
+#zEndSub{margin:0 auto;max-width:440px;font-size:12px;line-height:1.8;color:#d9c8b0;letter-spacing:.03em}
+.z-end-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:19px 0 21px}
+.z-end-stats span{padding:10px 5px 9px;border-radius:11px;background:rgba(255,255,255,.055);border:1px solid rgba(255,226,190,.13);font-size:9px;line-height:1.65;color:#b9ccbe;letter-spacing:.05em}
+.z-end-stats b{display:block;color:#ffd384;font:700 22px/1.2 Georgia,serif}
+.z-end-btns{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+.z-end-btns button{appearance:none;cursor:pointer;padding:11px 20px;border-radius:999px;font:700 12px/1 var(--sans);letter-spacing:.06em}
+.z-end-primary{border:1px solid #fff0c8;background:linear-gradient(150deg,#ffe0a0,#d79d52);color:#153429;box-shadow:0 8px 26px rgba(0,0,0,.28)}
+.z-end-secondary{border:1px solid rgba(255,234,199,.32);background:rgba(255,255,255,.06);color:#eadcc2}
+
+@media (max-width:1050px){
+  .z-hud{left:16px;bottom:60px;width:290px}
+}
+@media (max-width:760px){
+  .z-hud{right:10px;bottom:200px;width:190px}
+  .z-touch{right:14px;bottom:184px;gap:6px}
+  .z-touch .z-tbtn.small{width:46px;height:46px;font-size:9px}
+  .z-touch .z-tbtn.fire{width:68px;height:68px;font-size:13px}
+  .z-floaters .z-floater{font-size:13px;top:24%}
+  .z-end-card{padding:23px 18px 20px;border-radius:20px}.z-end-stats{gap:5px}.z-end-stats b{font-size:18px}.z-end-stats span{font-size:8px;padding:8px 2px}
+}
+@media (max-height:560px){
+  .z-hud{bottom:54px;width:280px;padding:9px 11px 8px}
+  .z-inventory{display:none}
+  body.touch-mode .z-hud{top:10px;left:10px;bottom:auto;width:174px}
+  .z-touch{bottom:142px}
+  .z-reload-ui{top:56%}
+}
+@media (prefers-reduced-motion:reduce){.z-kicker i{animation:none}}

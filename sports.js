@@ -1863,6 +1863,7 @@ export function createCampusSports(ctx) {
     beginCharge, cancelCharge, releaseCharge, currentPower, shootBasketball, shootSoccer, passSoccer,
     onPlayerReset, onPlayerTeleport, cancelAllInputs, onVisibilityLost,
     get state() { syncTouchLabels(); return snapshot(); },
+    get heldBallId() { return heldBallId; }, get controlledBallId() { return soccer.controlledId; },
     get zones() { return ZONES.map(z => ({ id: z.id, kind: z.kind, name: z.name, x0: z.x0, x1: z.x1, y0: z.y0, y1: z.y1, floor: z.floor })); },
     get hoops() { return hoops; }, get goals() { return goals; }, get balls() { return balls; },
     simulate(seconds) { let left = Math.max(0, seconds); while (left > 1e-9) { const d = Math.min(FIXED, left); stepFixed(d); left -= d; } uiDirty = true; updateUI(); return snapshot(); },
