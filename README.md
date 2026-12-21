@@ -9,7 +9,7 @@
 
 **[▶ 在线试玩（GitHub Pages）](https://linjialiang888.github.io/xuefu-campus-v5/)** · **[操作说明](docs/操作说明.md)** · **[功能测试报告](docs/功能测试报告.md)**
 
-> 在线试玩由 GitHub Pages 自动发布；首次打开需加载约 14 MB 的单文件构建。
+> 在线试玩由 GitHub Pages 从主分支直接发布；首次打开需加载约 14 MB 的单文件构建。
 
 ---
 
@@ -55,7 +55,7 @@
 https://linjialiang888.github.io/xuefu-campus-v5/
 ```
 
-Pages 工作流见 [`.github/workflows/pages.yml`](.github/workflows/pages.yml)。
+仓库根目录的 [`index.html`](index.html) 会自动跳转到成品单文件。维护者在仓库 **Settings → Pages → Build and deployment → Source** 选择 **Deploy from a branch → main → / (root)** 即可发布，无需额外服务。
 
 ### 从源码构建
 
@@ -147,7 +147,7 @@ node build.cjs
 ├─ game_data.json / aerial.png / Xuefu.glb（或 Xuefu.glb.gz，二者任选其一）
 ├─ docs/                                # 操作说明、测试报告、截图
 ├─ tests/                               # 可复现验收脚本
-└─ .github/workflows/pages.yml          # GitHub Pages 自动构建部署
+└─ index.html                           # GitHub Pages 入口（跳转到成品单文件）
 ```
 
 ---

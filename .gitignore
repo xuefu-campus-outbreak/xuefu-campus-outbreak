@@ -1,0 +1,24 @@
+# dependencies
+node_modules/
+.pnpm-store/
+
+# test artifacts
+shots_work/
+test-results/
+playwright-report/
+*.log
+
+# build caches / local files
+.DS_Store
+Thumbs.db
+desktop.ini
+.env
+.env.*
+*.local
+.vscode/
+.idea/
+*.bak
+*.tmp
+
+# OS crash dumps
+*.dmp
