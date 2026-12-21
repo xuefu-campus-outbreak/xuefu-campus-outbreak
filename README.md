@@ -7,7 +7,7 @@
 [![Single HTML](https://img.shields.io/badge/build-single%20HTML-edb65e.svg)](#-快速开始)
 [![WebGL2](https://img.shields.io/badge/Three.js-r180-0d211b.svg)](https://threejs.org/)
 
-**[▶ 在线试玩（GitHub Pages）](https://linjialiang888.github.io/xuefu-campus-v5/)** · **[操作说明](docs/操作说明.md)** · **[功能测试报告](docs/功能测试报告.md)**
+**[▶ 在线试玩（GitHub Pages）](https://xuefu-campus-outbreak.github.io/xuefu-campus-v5/)** · **[操作说明](docs/操作说明.md)** · **[功能测试报告](docs/功能测试报告.md)**
 
 > 在线试玩由 GitHub Pages 从主分支直接发布；首次打开需加载约 14 MB 的单文件构建。
 
@@ -52,7 +52,7 @@
 仓库启用 GitHub Pages 后，访问：
 
 ```
-https://linjialiang888.github.io/xuefu-campus-v5/
+https://xuefu-campus-outbreak.github.io/xuefu-campus-v5/
 ```
 
 仓库根目录的 [`index.html`](index.html) 会自动跳转到成品单文件。维护者在仓库 **Settings → Pages → Build and deployment → Source** 选择 **Deploy from a branch → main → / (root)** 即可发布，无需额外服务。
