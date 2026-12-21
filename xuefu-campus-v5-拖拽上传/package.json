@@ -1,0 +1,20 @@
+{
+  "name": "xuefu-campus-v5",
+  "version": "5.0.0",
+  "private": true,
+  "description": "学府校区·第一人称探索·实景五版：离线单文件 3D 校园探索与真实球类物理互动",
+  "license": "MIT",
+  "scripts": {
+    "build": "node build.cjs",
+    "test:hoops": "node tests/test_all_hoops.cjs",
+    "test:rebound": "node tests/manual_rebound_test.cjs",
+    "test:regression": "node tests/regression_test.cjs",
+    "test:touch-guide": "node tests/touch_help_test.cjs"
+  },
+  "dependencies": {
+    "sharp": "0.35.6",
+    "esbuild": "0.28.2",
+    "three": "0.180.0",
+    "playwright-core": "1.56.1"
+  }
+}
