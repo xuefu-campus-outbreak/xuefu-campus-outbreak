@@ -242,3 +242,98 @@ body.touch-mode .keyhints{display:none}
   body.touch-mode #compassBar,body.touch-mode .compass-pin,body.touch-mode .side-tools{display:none}
 }
 body.playing.clean #hud {visibility:hidden!important}
+
+.start-start #tourBtn{display:none} .start-ready .start-start #tourBtn{display:inline-flex;align-items:center;justify-content:center;margin:6px 0 6px 9px;padding:17px 21px;vertical-align:middle;color:#e5fff6;font:600 15px/1.25 var(--sans);background:#143831dd;border:1px solid #8ad2c68c;border-radius:8px 24px 8px 24px;} #startBtn{vertical-align:middle} #tourBtn:hover{filter:brightness(1.35)} @media(max-width:620px),(max-height:570px){#startBtn,.start-ready .start-start #tourBtn{padding:13px 12px;min-width:0;font-size:14px;letter-spacing:.03em;margin:2px 0;line-height:21px}}
+@media(max-height:560px) and (orientation:landscape){body.touch-mode .side-tools{display:flex;right:146px;top:10px;gap:5px;flex-direction:row}}
+.map-card #targets{display:grid;gap:4px;grid-template-columns:repeat(6,1fr);margin-top:11px}
+#targets button{display:flex;align-items:center;justify-content:flex-start;font:500 12px/1.2 var(--sans);padding:6px 4px;background:#f4ffe60d;border:1px solid #eefff317;border-radius:6px;color:#f1f7f4;white-space:nowrap}
+#targets button:hover,#targets button:focus-visible{border-color:#f0c579;background:#f0c57922}
+#targets b{color:#f6cf84;font:700 13px/1.2 var(--sans);width:19px}
+.map-card #bigmap{width:min(100%,58dvh);height:auto;max-height:none}
+.map-card{overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}
+@media(max-width:640px){.map-card #targets{grid-template-columns:repeat(3,1fr)}#targets button{min-height:32px;font-size:11px}.map-card #bigmap{width:min(100%,52dvh)}.map-card h2{font-size:18px}}
+@media(max-height:530px) and (orientation:landscape){.map-card{display:grid;grid-template-columns:1fr auto;gap:6px 14px;padding:10px 14px;max-height:94dvh}.map-card #bigmap{grid-area:1/2/5/3;margin:0 42px 0 0;width:72dvh}.map-card #targets{grid-template-columns:repeat(3,1fr)}.map-card h2{font-size:17px}.map-card .map-legend{padding-top:4px}.map-card #targets button{font-size:11px;padding:5px 0}}
+
+#miniWrap,#mapClose,#targets button{touch-action:manipulation} #mapModal{transition:opacity .16s ease} #mapModal.gone{visibility:hidden;transition:none}
+
+/* ============================================================
+   泉外丧尸危机 · 主菜单（与游戏界面同风格：标题 + 两个入口）
+   ============================================================ */
+#rotateGate{display:none;position:fixed;inset:0;z-index:300;place-items:center;padding:24px;background:radial-gradient(ellipse at 50% 40%,rgba(22,52,42,.97),rgba(3,12,9,.99) 72%);backdrop-filter:blur(12px)}
+body.touch-mode #rotateGate{display:none}
+@media (orientation:portrait) and (max-width:900px){ body.touch-mode #rotateGate{display:grid} }
+.rotate-card{width:min(360px,88vw);text-align:center;padding:28px 24px 24px;border-radius:22px;background:linear-gradient(160deg,rgba(17,52,40,.9),rgba(5,23,17,.96));border:1px solid rgba(239,198,125,.3);box-shadow:0 28px 80px rgba(0,0,0,.55)}
+.rotate-phone{width:62px;height:106px;margin:0 auto 18px;border:3px solid #efc97e;border-radius:14px;position:relative;transform:rotate(-72deg);animation:rotPhone 2.4s ease-in-out infinite}
+.rotate-phone:before{content:"";position:absolute;left:8px;right:8px;top:12px;bottom:18px;border-radius:3px;background:linear-gradient(155deg,#254a3c,#0a1a14)}
+.rotate-phone i{position:absolute;width:8px;height:8px;border-radius:50%;background:#efc97e;left:50%;bottom:6px;margin-left:-4px}
+@keyframes rotPhone{0%,18%{transform:rotate(-72deg)}55%,100%{transform:rotate(0deg)}}
+.rotate-kicker{font:700 10px/1.2 var(--sans);letter-spacing:.24em;color:#efc97e}
+.rotate-card h2{margin:9px 0 10px;font:600 30px/1.25 var(--serif);color:#fff6df;letter-spacing:.08em}
+.rotate-card p{margin:0 auto 18px;max-width:300px;color:#d4e1d5;font-size:13px;line-height:1.8}
+#rotateEnter{appearance:none;border:1px solid rgba(255,247,216,.7);border-radius:999px;padding:12px 28px;font:700 14px/1.2 var(--sans);letter-spacing:.12em;color:#182e25;background:linear-gradient(135deg,#ffe6a1,#dca24e);cursor:pointer;box-shadow:0 10px 26px rgba(0,0,0,.32)}
+#rotateEnter:hover{filter:brightness(1.07)}
+.rotate-card small{display:block;margin-top:14px;color:#9eb6a7;font-size:10.5px;line-height:1.6}
+
+#start{background:radial-gradient(ellipse at 50% 38%,rgba(4,19,14,.25) 0%,rgba(4,18,13,.52) 45%,rgba(2,13,9,.9) 100%),linear-gradient(180deg,rgba(2,16,11,.45),rgba(2,16,11,.05) 38%,rgba(2,16,11,.6) 100%)}
+#start .start-inner{width:min(1240px,94vw);margin:auto;display:flex;justify-content:center;align-items:center;padding:18px 0 36px}
+#start .start-copy{display:flex;flex-direction:column;align-items:center;text-align:center;padding:0}
+#start .start-kicker{display:flex;align-items:center;gap:10px;color:#efd292;font:600 11px/1.4 var(--sans);letter-spacing:.26em}
+#start .start-kicker i{width:26px;height:1px;background:#e5bf79}
+#start .start-title{display:flex;flex-wrap:nowrap;align-items:baseline;justify-content:center;gap:0;margin:18px 0 0;font:600 clamp(68px,11.2vw,156px)/1 var(--serif);letter-spacing:.06em;color:#fff8e4;text-shadow:0 16px 60px rgba(0,0,0,.62)}
+#start .start-title span{display:inline;margin:0;color:#f0c46d}
+#start .start-sub{display:flex;align-items:center;gap:13px;margin-top:16px;color:#fce9c0;font:500 clamp(13px,1.4vw,19px)/1 var(--sans);letter-spacing:.3em}
+#start .start-sub:before{content:"";width:38px;height:1px;background:linear-gradient(90deg,#edc77e,transparent)}
+#start .start-lead{margin:20px 0 0;max-width:590px;color:#f2ead5;font:400 clamp(13px,1.12vw,16px)/1.85 "KaiTi","STKaiti",var(--serif);letter-spacing:.06em;opacity:.94}
+#start .start-start{display:flex;flex-wrap:wrap;align-items:stretch;justify-content:center;gap:16px;margin-top:30px}
+#start .start-start #tourBtn,#start .start-start #startBtn{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:6px;width:min(332px,42vw);min-width:260px;margin:0;padding:20px 58px 18px 24px;border-radius:18px;font:inherit;letter-spacing:0;text-align:left;vertical-align:initial;transition:transform .18s,filter .18s,box-shadow .18s}
+#start .start-start #tourBtn{color:#effff8;background:linear-gradient(145deg,rgba(17,54,43,.93),rgba(5,25,19,.93));border:1px solid rgba(131,237,199,.42);box-shadow:0 16px 44px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.08)}
+#start .start-start #startBtn{color:#1b372d;background:linear-gradient(135deg,#ffe8a6,#dda04c);border:1px solid rgba(255,250,226,.88);box-shadow:0 16px 44px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.7)}
+#start .start-start #tourBtn:hover:not(:disabled),#start .start-start #startBtn:hover:not(:disabled){transform:translateY(-3px);filter:brightness(1.06);box-shadow:0 21px 52px rgba(0,0,0,.46)}
+#start .start-start #tourBtn:active:not(:disabled),#start .start-start #startBtn:active:not(:disabled){transform:translateY(0) scale(.985)}
+#start .start-start #tourBtn:disabled,#start .start-start #startBtn:disabled{opacity:.58;filter:saturate(.5);cursor:progress}
+#start .choice-name{display:block;font:700 27px/1.2 var(--sans);letter-spacing:.12em}
+#start .choice-sub{display:block;font:400 12.5px/1.5 var(--sans);letter-spacing:.02em;opacity:.82}
+#start .choice-k{position:absolute;right:19px;top:17px;font:italic 700 12px/1 Georgia,serif;letter-spacing:.06em;opacity:.52}
+#start .choice-arrow{position:absolute;right:21px;bottom:18px;font:500 25px/1 var(--sans);opacity:.78}
+#start .start-status{flex:0 0 100%;margin-top:15px;min-height:15px;color:#d6e1d1;font-size:11px;letter-spacing:.06em;text-align:center}
+#start .start-bar{flex:0 0 100%;width:180px;height:2px;margin:6px auto 0;background:rgba(255,255,255,.15);border-radius:99px;overflow:hidden}
+#start .start-bar i{display:block;width:42%;height:100%;background:linear-gradient(90deg,transparent,#f1c672,transparent);animation:loadslide 1.25s infinite ease-in-out}
+#start.start-ready .start-bar{display:none}
+#start .start-meta{display:flex;flex-wrap:wrap;justify-content:center;gap:7px 19px;margin-top:20px;color:#e9dcc0;opacity:.82;font-size:11px;letter-spacing:.05em}
+#start .start-meta b{color:#f0c676;font-weight:600;margin-right:4px}
+#start .start-foot{justify-content:center;gap:24px;bottom:16px;font-size:10px;letter-spacing:.06em}
+@media (orientation:landscape) and (max-height:560px){
+  #start .start-inner{padding:6px 0 24px}
+  #start .start-kicker{font-size:9px;letter-spacing:.18em;gap:7px}
+  #start .start-kicker i{width:18px}
+  #start .start-title{font-size:clamp(50px,16.5vh,78px);margin-top:3px;letter-spacing:.05em}
+  #start .start-sub{font-size:11px;letter-spacing:.2em;margin-top:4px;gap:8px}
+  #start .start-sub:before{width:20px}
+  #start .start-lead{font-size:12px;line-height:1.55;margin-top:7px}
+  #start .start-start{margin-top:11px;gap:10px}
+  #start .start-start #tourBtn,#start .start-start #startBtn{width:min(300px,43vw);min-width:0;padding:10px 40px 9px 15px;border-radius:13px;gap:2px}
+  #start .choice-name{font-size:21px}
+  #start .choice-sub{font-size:10px;line-height:1.35}
+  #start .choice-k{top:9px;right:13px;font-size:9px}
+  #start .choice-arrow{right:14px;bottom:15px;font-size:20px}
+  #start .start-status{margin-top:6px;font-size:9.5px;min-height:0}
+  #start .start-bar{width:150px;margin-top:4px}
+  #start .start-meta,#start .start-foot{display:none}
+}
+@media (orientation:landscape) and (max-height:430px){
+  #start .start-kicker{display:none}
+  #start .start-title{font-size:clamp(46px,15.2vh,64px);margin-top:0}
+  #start .start-lead{display:none}
+  #start .start-sub{margin-top:2px}
+  #start .start-start{margin-top:7px}
+  #start .start-start #tourBtn,#start .start-start #startBtn{padding-top:8px;padding-bottom:7px}
+  #start .choice-name{font-size:19px}
+  #start .start-status{display:none}
+  #start .start-bar{margin-top:6px}
+}
+
+/* v8.0：网页端下载 APK 的快捷入口（本地 file:// 由 JS 隐藏） */
+.apk-link{position:absolute;z-index:2;right:22px;top:18px;display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border-radius:999px;color:#ffe1a6;background:rgba(7,26,20,.62);border:1px solid rgba(255,226,174,.42);font:600 11px/1.2 var(--sans);letter-spacing:.04em;text-decoration:none;backdrop-filter:blur(10px);box-shadow:0 8px 22px rgba(0,0,0,.25);transition:background .16s,transform .16s,border-color .16s}
+.apk-link:hover,.apk-link:focus-visible{background:rgba(255,217,146,.16);border-color:rgba(255,226,174,.8);transform:translateY(-1px);outline:none}
+@media (orientation:landscape) and (max-height:560px){.apk-link{right:14px;top:10px;padding:7px 11px;font-size:10px}}
+@media (max-height:430px) and (orientation:landscape){.apk-link{font-size:9.5px;padding:6px 10px}}

@@ -8,6 +8,14 @@ test-results/
 playwright-report/
 *.log
 
+# local Android build outputs / toolchains / signing keys
+android/build/
+android/.gradle/
+*.jks
+*.keystore
+*.apk.idsig
+*.idsig
+
 # build caches / local files
 .DS_Store
 Thumbs.db
@@ -19,6 +27,4 @@ desktop.ini
 .idea/
 *.bak
 *.tmp
-
-# OS crash dumps
 *.dmp

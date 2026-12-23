@@ -2,14 +2,15 @@
 <!-- 这个 PR 解决了什么？ -->
 
 ## 主要修改
-- 
+-
 
 ## 测试
-- [ ] `node build.cjs` 成功
-- [ ] `node tests/manual_rebound_test.cjs` 通过
-- [ ] `node tests/test_all_hoops.cjs` 通过
-- [ ] `node tests/regression_test.cjs` 通过
-- [ ] 若改动手机布局：已用 390×844 检查（附截图）
+- [ ] `npm run build` 成功
+- [ ] `npm test` 通过（17 个功能/回归脚本）
+- [ ] 若改动丧尸/渲染/性能：`npm run test:stress` 通过
+- [ ] 若改动手机布局：已用 844×390 横屏与 390×844 竖屏检查（附截图）
+- [ ] 若改动 Android 壳：已在真机验证安装、启动、横屏、返回键（注明机型 / Android / WebView 版本）
+- [ ] 未提交签名私钥、未提交 `shots_work/` 或 `node_modules/`
 
 ## 截图 / 备注
-<!-- 可选 -->
+<!-- 可选；UI 改动尽量附 WebP 截图 -->

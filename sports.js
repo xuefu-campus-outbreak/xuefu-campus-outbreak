@@ -346,6 +346,17 @@ export function createCampusSports(ctx) {
   const gridTargetMesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), gridPlaneMat); gridTargetMesh.name = '九宫格目标 · 高亮区'; gridTargetMesh.renderOrder = 5; scene.add(gridTargetMesh);
   const gridEdges = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.PlaneGeometry(1, 1)), new THREE.LineBasicMaterial({ color: 0xffe7a0, transparent: true, opacity: .95 }));
   gridTargetMesh.add(gridEdges); gridTargetMesh.visible = false;
+  // Broad corners with contrasting outlines stay readable against the bright net.
+  const cornerCanvas=document.createElement('canvas');cornerCanvas.width=256;cornerCanvas.height=104;
+  const cc=cornerCanvas.getContext('2d');
+  for(const x of [-1,1])for(const y of [-1,1]){
+    cc.save();cc.translate(128,52);cc.scale(x,y);
+    cc.beginPath();cc.moveTo(77,45);cc.lineTo(121,45);cc.lineTo(121,15);
+    cc.strokeStyle='#483109';cc.lineWidth=12;cc.stroke();cc.strokeStyle='#ffd050';cc.lineWidth=7;cc.stroke();cc.restore();
+  }
+  const cornerMap=new THREE.CanvasTexture(cornerCanvas);cornerMap.colorSpace=THREE.SRGBColorSpace;
+  const corners=new THREE.Mesh(gridTargetMesh.geometry,new THREE.MeshBasicMaterial({map:cornerMap,transparent:true,depthWrite:false,side:THREE.DoubleSide,toneMapped:false}));
+  corners.position.z=.009;corners.renderOrder=6;gridTargetMesh.add(corners);
 
   /* ————————————————— 守门员 ————————————————— */
   const keeperMats = {
@@ -388,8 +399,10 @@ export function createCampusSports(ctx) {
   let clock = 0, accumulator = 0, nextBallId = 1, shotSeq = 0;
   const balls = [], ballMap = new Map();
   let heldBallId = null;
-  const charge = { active: false, kind: null, startedAt: 0, source: '' };
-  let activeZoneId = null, insideZoneId = null, uiCollapsed = false;
+  const charge = { active: false, kind: null, startedAt: 0, source: '', displayed: 0, displayedAt: -1, guide: null };
+  let activeZoneId = null, insideZoneId = null, uiCollapsed = true;
+  let lastTour=null;
+  function defaultCollapsed(){return IS_TOUCH||!document.body.classList.contains('z-safe');}
   let uiDirty = true, lastSubAt = 0, lastNow = 0, lastFrameDt = 0;
   let calloutTimer = 0, calloutUntil = 0;
   let prevPlayer = null;
@@ -487,7 +500,7 @@ export function createCampusSports(ctx) {
   const ckey = (i, j) => (i + 512) * 4096 + (j + 512);
   function addStaticBox(b) {
     staticBoxes.push(b);
-    const i0 = Math.floor(b.x0 / 5), i1 = Math.floor(b.x1 / 5), j0 = Math.floor(b.z0 / 5), j1 = Math.floor(b.z1 / 5);
+    const i0 = Math.floor((b.x0-BB_R) / 5), i1 = Math.floor((b.x1+BB_R) / 5), j0 = Math.floor((b.z0-BB_R) / 5), j1 = Math.floor((b.z1+BB_R) / 5);
     for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) { const k = ckey(i, j); let arr = staticGrid.get(k); if (!arr) { arr = []; staticGrid.set(k, arr); } arr.push(b); }
   }
   function buildStaticGrid() {
@@ -747,25 +760,12 @@ export function createCampusSports(ctx) {
   }
 
   function integrateBall(ball, dt) {
-    const p = getPlayer(), kind = ball.kind, r = ball.radius;
-    if (kind === 'soccer' && ball.id === soccer.controlledId) applyDribbleControl(ball, dt, p);
+    const kind = ball.kind, r = ball.radius;
+    if (kind === 'soccer' && ball.id === soccer.controlledId) applyDribbleControl(ball, dt, getPlayer());
     ball.prevPos.copy(ball.pos);
     if (ball.state === 'held' || ball.state === 'recovering') return;
     const g = kind === 'basketball' ? BB_G : FB_G;
-    // gravity + light quadratic-like drag
-    ball.vel.y -= g * dt;
-    const drag = kind === 'basketball' ? .018 : .038;
-    const damp = Math.max(0, 1 - drag * dt); ball.vel.x *= damp; ball.vel.y *= damp; ball.vel.z *= damp;
-    // tiny Magnus coupling: spinning shots curve a little, windless and deterministic.
-    const mag = kind === 'basketball' ? .0022 : .0009;
-    if (ball.angVel.lengthSq() > .1) {
-      const cx = ball.angVel.y * ball.vel.z - ball.angVel.z * ball.vel.y;
-      const cy = ball.angVel.z * ball.vel.x - ball.angVel.x * ball.vel.z;
-      const cz = ball.angVel.x * ball.vel.y - ball.angVel.y * ball.vel.x;
-      ball.vel.x += cx * mag * dt; ball.vel.y += cy * mag * dt; ball.vel.z += cz * mag * dt;
-    }
-    ball.pos.x += ball.vel.x * dt; ball.pos.y += ball.vel.y * dt; ball.pos.z += ball.vel.z * dt;
-
+    integrateFlight(ball.pos,ball.vel,ball.angVel,kind,dt);
     // integrate rotation using the current angular velocity
     const ang = ball.angVel.length();
     if (ang > 1e-4) { _o1.copy(ball.angVel).multiplyScalar(1 / ang); ball.mesh.rotateOnWorldAxis(_o1, ang * dt); }
@@ -810,9 +810,11 @@ export function createCampusSports(ctx) {
     for (let i = 0; i < balls.length; i++) {
       const a = balls[i]; if (a.state === 'held' || a.state === 'recovering') continue;
       for (let j = i + 1; j < balls.length; j++) {
-        const b = balls[j]; if (b.state === 'held' || b.state === 'recovering') continue;
+        const b = balls[j]; if (b.state === 'held' || b.state === 'recovering' || b.zoneId!==a.zoneId) continue;
         const dx = b.pos.x - a.pos.x, dy = b.pos.y - a.pos.y, dz = b.pos.z - a.pos.z, sum = a.radius + b.radius;
         const d2 = dx * dx + dy * dy + dz * dz; if (d2 >= sum * sum || d2 < 1e-12) continue;
+        if(a.state==='ready')a.state='free';
+        if(b.state==='ready')b.state='free';
         const d = Math.sqrt(d2), nx = dx / d, ny = dy / d, nz = dz / d, pen = sum - d;
         a.pos.x -= nx * pen * .5; a.pos.y -= ny * pen * .5; a.pos.z -= nz * pen * .5;
         b.pos.x += nx * pen * .5; b.pos.y += ny * pen * .5; b.pos.z += nz * pen * .5;
@@ -859,8 +861,8 @@ export function createCampusSports(ctx) {
       if (!((a > 0 && b <= 0) || (a < 0 && b >= 0))) continue;
       if (goal.dir * ball.vel.x <= .25) continue;
       const t = a / (a - b || 1e-6); const y = lerp(prev.y, pos.y, t), z = lerp(prev.z, pos.z, t);
-      if (z <= goal.zL + .055 || z >= goal.zR - .055) continue;
-      if (y <= goal.floor + .02 || y >= goal.floor + goal.height - .045) continue;
+      if (z <= goal.zL + r || z >= goal.zR - r) continue;
+      if (y <= goal.floor + .02 || y >= goal.floor + goal.height - r) continue;
       ball.lastGoalClock = clock;
       const cell = gridCellForCrossing(goal, y, z);
       kickGoalNet(goal, Math.max(2.4, Math.abs(ball.vel.x) * .82 + Math.abs(ball.vel.y) * .28), ball.vel);
@@ -881,11 +883,13 @@ export function createCampusSports(ctx) {
     for (const g of goals) updateKeeper(g, dt);
     for (const ball of balls) {
       if (ball.state === 'held' || ball.state === 'recovering') continue;
+      if(ball.state==='ready' && ball.grounded && !ball.vel.lengthSq() && !ball.angVel.lengthSq() && !ball.outTime)continue;
       integrateBall(ball, dt);
       collideStatic(ball);
       if (ball.kind === 'basketball') collideHoops(ball);
       else {
-        for (const g of goals) { collideGoalFrame(ball, g); collideKeeper(ball, dt); }
+        for (const g of goals) collideGoalFrame(ball,g);
+        collideKeeper(ball,dt);
       }
     }
     collideBallsPairwise();
@@ -895,6 +899,9 @@ export function createCampusSports(ctx) {
       else {
         for (const g of goals) collideGoalNets(ball, g, dt);
         detectSoccerGoal(ball);
+      }
+      if(ball.kind==='basketball'&&ball.shot?.result&&ball.shot.mode!=='free'&&ball.shot.mode===bball.mode&&clock-ball.shot.resolvedAt>.58 && !bball.session.roundOver && !basketTimeUp()){
+        scheduleBallReturn(ball,.23,'autoControl');continue;
       }
       const hs = Math.hypot(ball.vel.x, ball.vel.z);
       if (ball.grounded && hs < .13 && Math.abs(ball.vel.y) < .12) ball.restTime += dt; else ball.restTime = 0;
@@ -941,7 +948,8 @@ export function createCampusSports(ctx) {
     const sh = ball.shot; if (!sh || sh.result) return;
     sh.result = 'made'; sh.hoopId = hoop.id; sh.resolvedAt = clock;
     const mode = sh.mode, ses = bball.session;
-    let actualThree = Math.hypot(sh.origin.x - hoop.center.x, sh.origin.z - hoop.center.z) >= 6.72;
+    const releasePoint=sh.feetPoint || sh.origin;
+    let actualThree = Math.hypot(releasePoint.x - hoop.center.x, releasePoint.z - hoop.center.z) >= 6.75;
     if (mode === 'three' && !actualThree) sh.counted = false;
     const pts = actualThree ? 3 : 2, swish = !sh.touchedRim && !sh.touchedBoard, bank = sh.touchedBoard && !swish;
     sh.style = swish ? 'swish' : bank ? 'bank' : 'rim';
@@ -1024,6 +1032,7 @@ export function createCampusSports(ctx) {
     sh.result = outcome; sh.resolvedAt = clock; if (goal) sh.actualGoalId = goal.id;
     const ses = soccer.session, mode = sh.mode;
     let targetCell = null;
+    if(goal&&mode!=='free'&&goal.id!==sh.targetGoalId&&outcome==='goal'){sh.result=outcome='off-target';}
     if (mode === 'grid' && ses.gridSeq.length) targetCell = ses.gridSeq[clamp(ses.gridTaken - 1, 0, ses.gridSeq.length - 1)];
     if (outcome === 'goal') {
       ses.goals++; save.soccer.totals.goals++;
@@ -1073,14 +1082,16 @@ export function createCampusSports(ctx) {
   }
   function frontSpotForBall(ball, ahead = .82, side = .16) {
     const p = getPlayer(), f = currentForward(p), rt = currentRight(p), zone = ballZone(ball);
-    let gx = p.px + f.x * ahead + rt.x * side, gy = p.py + f.y * ahead + rt.y * side;
+    let gx = p.px + f.x * ahead + rt.x * side, gy = p.py - f.z * ahead - rt.z * side;
     const rec = zone.recover, d = ball.radius + .06;
     if (gx < rec.x0 + d || gx > rec.x1 - d || gy < rec.y0 + d || gy > rec.y1 - d) { gx = ball.home.x; gy = -ball.home.z; }
     return [gx, gy];
   }
   function finishBallReturn(ball) {
     const action = ball.returnAction; ball.returnAction = null;
-    if (action === 'autoControl' && ball.kind === 'soccer' && soccer.mode !== 'free' && !soccer.session.roundOver) {
+    if (action==='autoControl' && ball.kind==='basketball' && bball.mode!=='free' && !bball.session.roundOver && !basketTimeUp() && !heldBallId && !soccer.controlledId && insideZoneId===ball.zoneId){
+      resetBallHome(ball);giveHeld(ball,true);
+    }else if (action === 'autoControl' && !heldBallId && !soccer.controlledId && insideZoneId==='field' && ball.kind === 'soccer' && soccer.mode !== 'free' && !soccer.session.roundOver) {
       if (soccer.mode === 'timed' && soccer.session.started && clock >= soccer.session.endsAt) { resetBallHome(ball); checkSoccerTimer(); return; }
       const [gx, gy] = frontSpotForBall(ball, .74, .1); resetBallHome(ball, gx, gy); giveSoccerControl(ball, true);
     } else resetBallHome(ball);
@@ -1094,13 +1105,13 @@ export function createCampusSports(ctx) {
     }
     if (ball.state === 'recovering') return;
     if (ball.kind === 'soccer' && ball.id === soccer.controlledId) releaseSoccerControl(false);
-    scheduleBallReturn(ball, .52, 'home');
+    scheduleBallReturn(ball, .52, ball.kind==='basketball'&&bball.mode!=='free'&&ball.shot?'autoControl':'home');
   }
   function releaseSoccerControl(showToast = true) {
     if (!soccer.controlledId) return;
     const ball = ballMap.get(soccer.controlledId); soccer.controlledId = null; soccer.controlCooldown = clock + .35;
     if (ball && ball.shot && !ball.shot.result) resolveSoccerShot(ball, 'miss', null, { released: true });
-    if (!heldBallId && !soccer.controlledId) document.body.classList.remove('sports-held');
+    if (!heldBallId && !soccer.controlledId) document.body.classList.remove('sports-held','sports-soccer-held');
     uiDirty = true; if (showToast) toast('已放下足球 · 校园漫步继续');
   }
   function releaseHeldBasketball(forceDrop = true, velocity = null) {
@@ -1129,7 +1140,7 @@ export function createCampusSports(ctx) {
     showHeldVisuals(); document.body.classList.add('sports-held', 'sports-basket-held'); document.body.classList.remove('sports-soccer-held');
     if (IS_TOUCH) uiCollapsed = true; // on phones the mode sheet gets out of the way of the shoot controls
     if (ctx.initAudio) { try { ctx.initAudio(); } catch (_) {} }
-    if (!silent) toast('已持球 · 按住左键蓄力，松开投篮；Q 放下');
+    if (!silent) toast(IS_TOUCH?'拖动视角瞄准，长按投篮，力度到白线时松开':'已持球 · 左键蓄力，到白线时松开 · Q 放下');
     uiDirty = true; updateUI();
   }
   function giveSoccerControl(ball, silent = false) {
@@ -1140,7 +1151,7 @@ export function createCampusSports(ctx) {
     document.body.classList.add('sports-held', 'sports-soccer-held'); document.body.classList.remove('sports-basket-held');
     if (IS_TOUCH) uiCollapsed = true;
     if (ctx.initAudio) { try { ctx.initAudio(); } catch (_) {} }
-    if (!silent) toast('已控球 · WASD 带球，Shift 加速；左键蓄力射门，右键短传');
+    if (!silent) toast(IS_TOUCH?'摇杆带球，长按射门，力度到白线时松开':'已控球 · WASD 带球，左键蓄力射门，右键短传');
     uiDirty = true; updateUI();
   }
 
@@ -1148,11 +1159,13 @@ export function createCampusSports(ctx) {
   const BB_MIN_SPEED = 5.2, BB_MAX_SPEED = 11.7, FB_MIN_SPEED = 5.5, FB_MAX_SPEED = 25.0, CHARGE_MS = 1150;
   function chooseHoop(p) {
     const fx = Math.sin(p.heading), fy = Math.cos(p.heading); let best = null, bc = 1e18;
+    const zone = ballMap.get(heldBallId)?.zoneId || zoneAt(p.px,p.py)?.id;
     for (const h of hoops) {
+      if(zone && zone!=="field" && h.zoneId!==zone)continue;
       const dx = h.center.x - p.px, dy = -h.center.z - p.py, dist = Math.hypot(dx, dy) || .001, dot = (dx * fx + dy * fy) / dist;
       // Favour nearby rings strongly; turning straight toward another ring easily overrides the distance term.
       // (A pure angle cost can select a ring 70 m away through several buildings when facing a blank wall.)
-      const cost = dist * (1 + 2.6 * (1 - dot));
+      const cost = (dot<0 ? 75 : 0) + dist * (1 + 4 * (1 - dot));
       if (cost < bc) { bc = cost; best = h; }
     }
     return best;
@@ -1161,7 +1174,7 @@ export function createCampusSports(ctx) {
     const fx = Math.sin(p.heading), fy = Math.cos(p.heading); let best = null, bc = 1e18;
     for (const g of goals) {
       const dx = g.mouthX - p.px, dy = 30 - p.py, dist = Math.hypot(dx, dy) || .001, dot = (dx * fx + dy * fy) / dist;
-      const cost = dist * (1 + 2.3 * (1 - dot));
+      const cost = (dot<0 ? 65 : 0) + dist * (1 + 2.3 * (1 - dot));
       if (cost < bc) { bc = cost; best = g; }
     }
     return best;
@@ -1187,7 +1200,7 @@ export function createCampusSports(ctx) {
     return { origin, vel, loft, speed };
   }
   function soccerShotParams(p, power, ball, target) {
-    const loft = clamp(p.pitch * RAD + 6, 3, 54) * DEG;
+    const loft = clamp(p.pitch * RAD + 20.5, 3, 54) * DEG;
     const speed = lerp(FB_MIN_SPEED, FB_MAX_SPEED, clamp(power, 0, 1));
     const sh = Math.sin(p.heading), ch = Math.cos(p.heading), cl = Math.cos(loft), sl = Math.sin(loft);
     const origin = ball ? ball.pos.clone() : new THREE.Vector3(p.px + sh * .5, p.feet + .2, -p.py - ch * .5);
@@ -1200,34 +1213,96 @@ export function createCampusSports(ctx) {
     const vel = new THREE.Vector3(dirX * cl * speed, sl * speed + Math.max(0, p.vy) * .1, dirZ * cl * speed);
     return { origin, vel, loft, speed };
   }
-  function trajectoryPreview(kind, origin, vel, target) {
-    const pts = [], pp = origin.clone(), vv = vel.clone(), r = kind === 'basketball' ? BB_R : FB_R, g = kind === 'basketball' ? BB_G : FB_G, drag = kind === 'basketball' ? .018 : .038;
-    const dt = 1 / 36; let hitPoint = null, closestPoint = null, closestD = Infinity, prev = origin.clone();
-    for (let i = 0; i < 108; i++) {
-      vv.y -= g * dt; const damp = Math.max(0, 1 - drag * dt); vv.x *= damp; vv.y *= damp; vv.z *= damp;
-      pp.x += vv.x * dt; pp.y += vv.y * dt; pp.z += vv.z * dt; pts.push(pp.clone());
-      if (kind === 'basketball' && target) { const dh = Math.hypot(pp.x - target.center.x, pp.z - target.center.z); if (dh < closestD) { closestD = dh; closestPoint = pp.clone(); } }
-      if (kind === 'basketball' && target && !hitPoint && vv.y < 0 && prev.y > target.center.y + .004 && pp.y <= target.center.y + .004) {
-        const t = (prev.y - target.center.y) / Math.max(1e-5, prev.y - pp.y);
-        const q = new THREE.Vector3(lerp(prev.x, pp.x, t), target.center.y, lerp(prev.z, pp.z, t));
-        if (Math.hypot(q.x - target.center.x, q.z - target.center.z) < .9) hitPoint = q;
-      }
-      if (kind === 'soccer' && target && !hitPoint) {
-        const a = prev.x - target.mouthX, b = pp.x - target.mouthX;
-        if ((a > 0 && b <= 0) || (a < 0 && b >= 0)) {
-          const t = a / (a - b || 1e-5), y = lerp(prev.y, pp.y, t), z = lerp(prev.z, pp.z, t);
-          if (target.dir * vv.x > 0 && z > target.zL - .4 && z < target.zR + .4 && y > target.floor - .05 && y < target.floor + target.height + .6) hitPoint = new THREE.Vector3(target.mouthX, y, z);
+  // Keep the guide and actual shot on the same 120 Hz drag and spin model.
+  function integrateFlight(pos,vel,spin,kind,dt){
+    const bb=kind==='basketball', damp=1-(bb?.018:.038)*dt;
+    vel.y-=(bb?BB_G:FB_G)*dt;
+    vel.multiplyScalar(damp);
+    if(spin.lengthSq()>.1){
+      const mag=(bb?.0022:.0009)*dt;
+      const {x,y,z}=vel;
+      vel.x+=(spin.y*z-spin.z*y)*mag;
+      vel.y+=(spin.z*x-spin.x*z)*mag;
+      vel.z+=(spin.x*y-spin.y*x)*mag;
+    }
+    pos.addScaledVector(vel,dt);
+  }
+  const previewBuffer=new THREE.BufferAttribute(new Float32Array(3*124),3).setUsage(THREE.DynamicDrawUsage);
+  const pp=new THREE.Vector3(),vv=new THREE.Vector3(),ww=new THREE.Vector3(),lastP=new THREE.Vector3();
+  function trajectoryPreview(kind,params,target,p,power,quick=false) {
+    const bb=kind==='basketball',r=bb?BB_R:FB_R;
+    pp.copy(params.origin);vv.copy(params.vel);
+    if(bb)ww.set(Math.cos(p.heading),0,Math.sin(p.heading)).multiplyScalar(10+power*6);
+    else ww.set(-vv.z,0,vv.x).multiplyScalar(.45/r);
+    let n=0,crossed=false,hit=quick?null:new THREE.Vector3(),best=Infinity;
+    if(!quick)previewBuffer.setXYZ(n++,pp.x,pp.y,pp.z);
+    for(let i=1;i<=360;i++){
+      lastP.copy(pp);integrateFlight(pp,vv,ww,kind,FIXED);ww.multiplyScalar(1-.045*FIXED);
+      if(bb){
+        if(!quick && !crossed){
+          const d=pp.distanceToSquared(target.center);
+          if(d<best){hit.copy(pp);best=d;}
+        }
+        const y=target.center.y;
+        if(lastP.y>=y&&pp.y<=y&&vv.y<0){
+          const t=(lastP.y-y)/Math.max(.000001,lastP.y-pp.y);
+          if(quick)return Math.hypot(lerp(lastP.x,pp.x,t)-params.origin.x,lerp(lastP.z,pp.z,t)-params.origin.z);
+          hit.lerpVectors(lastP,pp,t);crossed=true;
+          previewBuffer.setXYZ(n++,hit.x,hit.y,hit.z);break;
+        }
+        if(quick&&vv.y<0&&pp.y<y)return -1;
+      }else{
+        const edge=target.mouthX+target.dir*FB_R;
+        if((lastP.x-edge)*target.dir<=0&&(pp.x-edge)*target.dir>=0&&vv.x*target.dir>0){
+          const t=(edge-lastP.x)/(pp.x-lastP.x);
+          if(quick)return lerp(lastP.y,pp.y,t)-target.floor;
+          hit.lerpVectors(lastP,pp,t);crossed=true;
+          previewBuffer.setXYZ(n++,hit.x,hit.y,hit.z);break;
         }
       }
-      const floor = floorAtWorld(pp.x, pp.z) + r;
-      if (pp.y <= floor) { pp.y = floor; pts.push(pp.clone()); break; }
-      prev.copy(pp);
+      if(quick){
+        if(!bb&&(pp.y<=target.floor+r||vv.x*target.dir<=0))return -1;
+        continue;
+      }
+      const floor=floorAtWorld(pp.x,pp.z)+r;
+      if(pp.y<=floor){
+        pp.y=floor; if(!bb)hit.copy(pp);
+        previewBuffer.setXYZ(n++,pp.x,pp.y,pp.z);break;
+      }
+      if(i%3===0)previewBuffer.setXYZ(n++,pp.x,pp.y,pp.z);
     }
-    if (!pts.length) pts.push(origin.clone());
-    // For basketball a ground landing many metres behind the board is not a useful aim marker.
-    // If the preview misses the ring, show the point on the arc that passes closest to the rim centre.
-    if (!hitPoint) hitPoint = (kind === 'basketball' && closestPoint) ? closestPoint : pts[pts.length - 1].clone();
-    return { pts, target: hitPoint };
+    if(quick)return -1;
+    return {pts:n,target:hit,crossed};
+  }
+  function guideStrength(p,target,dist){
+    let lo=0,hi=1;
+    for(let i=0;i<11;i++){
+      const mid=i===0?1:(lo+hi)*.5;
+      const shot=basketballShotParams(p,mid,target);
+      const range=trajectoryPreview('basketball',shot,target,p,mid,true);
+      if(i===0&&range<dist)return null;
+      if(range<dist)lo=mid;else hi=mid;
+    }
+    return (lo+hi)*.5;
+  }
+  // Find the power that places a direct kick at the marked row's centre.
+  // Wall, keeper and frame contacts are deliberately left to live ball physics.
+  function gridTarget(){
+    return soccer.mode==='grid'?soccer.session.gridSeq[soccer.session.gridResults.length]??null:null;
+  }
+  function kickGuide(p,ball,goal){
+    if(!ball||!goal||Math.sin(p.heading)*goal.dir<.55||(goal.mouthX-ball.pos.x)*goal.dir<.25)return null;
+    const k=gridTarget();
+    const height=k==null?goal.height*.38:goal.height*(2.5-Math.floor(k/3))/3;
+    let lo=0,hi=1;
+    for(let i=0;i<11;i++){
+      const mid=i===0?1:(lo+hi)*.5;
+      const shot=soccerShotParams(p,mid,ball,goal);
+      const y=trajectoryPreview('soccer',shot,goal,p,mid,true);
+      if(i===0&&y<height)return null;
+      if(y<height)lo=mid;else hi=mid;
+    }
+    return (lo+hi)*.5;
   }
   const previewMat = new THREE.LineBasicMaterial({ color: 0xffdc82, transparent: true, opacity: .58, depthWrite: false, depthTest: true });
   const previewLine = new THREE.Line(new THREE.BufferGeometry(), previewMat); previewLine.frustumCulled = false; previewLine.renderOrder = 6; previewLine.visible = false; scene.add(previewLine);
@@ -1236,20 +1311,41 @@ export function createCampusSports(ctx) {
   dg.fillStyle = dgr; dg.fillRect(0, 0, 64, 64);
   const previewDotTex = new THREE.CanvasTexture(dotCv); previewDotTex.colorSpace = THREE.SRGBColorSpace;
   const previewDots = new THREE.Points(new THREE.BufferGeometry(), new THREE.PointsMaterial({ map: previewDotTex, color: 0xffe8b0, size: .075, sizeAttenuation: true, transparent: true, opacity: .96, depthWrite: false, depthTest: true, alphaTest: .015 })); previewDots.frustumCulled = false; previewDots.renderOrder = 6; previewDots.visible = false; scene.add(previewDots);
-  let previewFrame = 0;
-  function updateTrajectoryLines(pts, show) {
-    previewLine.visible = show; previewDots.visible = show;
-    if (!show) return;
-    // points are already spaced at 1/36 s; draw the complete flight path but keep the preview airy
-    previewLine.geometry.setFromPoints(pts); previewDots.geometry.setFromPoints(pts);
+  for(const obj of [previewLine,previewDots])obj.geometry.setAttribute('position',previewBuffer);
+  function updateTrajectoryLines(count, show) {
+    previewLine.visible=previewDots.visible=show;
+    if(!show)return;
+    previewBuffer.needsUpdate=true;
+    previewLine.geometry.setDrawRange(0,count);
+    previewDots.geometry.setDrawRange(0,count);
   }
-
+  const powerGuide=document.createElement('span');
+  powerGuide.className='sports-guide';
+  ui.powerBar.parentElement.appendChild(powerGuide);
   /* ————————————————— 蓄力 / 出手 ————————————————— */
-  function currentPower(now = performance.now()) { return charge.active ? clamp((now - charge.startedAt) / CHARGE_MS, 0, 1) : 0; }
+  function currentPower(now=performance.now()){
+    if(!charge.active)return 0;
+    const f=clamp((now-charge.startedAt)/CHARGE_MS,0,1),guide=charge.guide;
+    if(guide==null||guide<.1||guide>.9)return f;
+    // A slower manual release window. No launch direction or score correction.
+    const a=guide-.075,b=guide+.075;
+    if(f<=a||f>=b)return f;
+    const x=(f-guide)/.075;
+    return guide+.075*x*(.12+.88*x*x);
+  }
   function beginCharge(source = 'mouse') {
     if (!state.started || state.paused || state.mapOpen || state.helpOpen || (!heldBallId && !soccer.controlledId)) return false;
     if (charge.active) return true;
-    if (soccer.controlledId && soccer.controlCooldown > clock) { /* still allow: user picked it up less than 0.35s ago */ }
+    charge.guide=null;charge.displayedAt=-1;
+    if(heldBallId){
+      const p=getPlayer(),h=chooseHoop(p);
+      if(h){const shot=basketballShotParams(p,.5,h);
+        charge.guide=guideStrength(p,h,Math.hypot(shot.origin.x-h.center.x,shot.origin.z-h.center.z));}
+    }
+    if(soccer.controlledId){
+      const p=getPlayer(),goal=soccer.mode==='free'?chooseGoal(p):GOAL_BY_ID[soccer.targetGoalId];
+      charge.guide=kickGuide(p,ballMap.get(soccer.controlledId),goal);
+    }
     charge.active = true; charge.kind = heldBallId ? 'basketball' : 'soccer'; charge.startedAt = performance.now(); charge.source = source;
     document.body.classList.add('sports-charging'); ui.aim.classList.add('charging'); uiDirty = true;
     return true;
@@ -1260,7 +1356,11 @@ export function createCampusSports(ctx) {
   }
   function releaseCharge() {
     if (!charge.active) return false;
-    const power = currentPower(performance.now()); const kind = charge.kind;
+    // On a slow display the last visible bar can trail the pointer-up event by
+    // a complete frame. Use exactly the value shown for normal rendering delays.
+    const now=performance.now();
+    const power=charge.displayedAt>=charge.startedAt && now-charge.displayedAt<115 ? charge.displayed : currentPower(now);
+    const kind = charge.kind;
     charge.active = false; charge.kind = null; charge.source = '';
     document.body.classList.remove('sports-charging'); ui.aim.classList.remove('charging'); updateTrajectoryLines([], false);
     if (kind === 'basketball' && heldBallId) shootBasketball(power);
@@ -1294,11 +1394,11 @@ export function createCampusSports(ctx) {
     if (basketTimeUp()) { cancelCharge(); toast('时间到！'); return false; }
     const target = chooseHoop(p); if (!target) return false;
     const params = basketballShotParams(p, power, target);
-    const dist = Math.hypot(params.origin.x - target.center.x, params.origin.z - target.center.z);
+    const dist = Math.hypot(p.px-target.center.x,-p.py-target.center.z);
     let counted = true, invalidReason = '';
-    if (mode === 'three' && dist < 6.72) { counted = false; invalidReason = 'inside'; }
+    if (mode === 'three' && dist < 6.75) { counted = false; invalidReason = 'inside'; }
     if (counted && (mode === 'timed' || mode === 'three') && !ses.started) { ses.started = true; ses.endsAt = clock + 60; }
-    const sh = { id: ++shotSeq, kind: 'basketball', mode, counted, invalidReason, origin: params.origin.clone(), hoopId: target.id, targetId: target.id, distance: dist, startClock: clock, power, loftDeg: params.loft * RAD, speed: params.speed, points: dist >= 6.72 ? 3 : 2, touchedRim: false, touchedBoard: false, result: null };
+    const sh = { id: ++shotSeq, kind: 'basketball', mode, counted, invalidReason, feetPoint:{x:p.px,z:-p.py}, origin: params.origin.clone(), hoopId: target.id, targetId: target.id, distance: dist, startClock: clock, power, loftDeg: params.loft * RAD, speed: params.speed, points: dist >= 6.75 ? 3 : 2, touchedRim: false, touchedBoard: false, result: null };
     releaseHeldBasketball(false);
     ball.pos.copy(params.origin); ball.prevPos.copy(params.origin); ball.vel.copy(params.vel); ball.state = 'flying'; ball.grounded = false; ball.outTime = 0; ball.shot = sh;
     const right = new THREE.Vector3(Math.cos(p.heading), 0, Math.sin(p.heading)); ball.angVel.copy(right).multiplyScalar(10 + power * 6);
@@ -1324,13 +1424,14 @@ export function createCampusSports(ctx) {
     registerSoccerRelease(ball, target, { counted: true, power, loftDeg: params.loft * RAD, speed: params.speed });
     if (save.soccer.settings.keeper) predictKeeperShot(target, params.origin, params.vel);
     sfx('kick', ball.pos, clamp(.45 + power * .7, .4, 1.3));
-    uiDirty = true; updateUI(); return true;
+    uiDirty = true; persist(); updateUI(); return true;
   }
 
   function passSoccer() {
     if (!soccer.controlledId || !state.started || state.paused || state.mapOpen || state.helpOpen) return false;
     const ball = ballMap.get(soccer.controlledId), p = getPlayer(), mode = soccer.mode, ses = soccer.session;
     if (ses.roundOver && mode !== 'free') { toast('本轮挑战已结束，点击模式重新开始'); return false; }
+    cancelCharge();
     const shin = Math.sin(p.heading), ch = Math.cos(p.heading);
     const speed = p.sprinting ? 6.8 : 5.6, loft = (5.5 + Math.max(0, p.pitch) * 8) * DEG;
     releaseSoccerToShot(ball);
@@ -1356,9 +1457,14 @@ export function createCampusSports(ctx) {
     const p = getPlayer(); let best = null, bd = 2.15;
     for (const b of balls) {
       if (b.state !== 'ready' && b.state !== 'free') continue;
+      const group=b.kind==='basketball'?bball:soccer;
+      if(group.session.roundOver)continue;
+      if(b.kind==='basketball'&&group.mode!=='free'&&(basketPendingCount()||balls.some(q=>q.kind==='basketball'&&q.returnAction==='autoControl')))continue;
       const d = Math.hypot(b.pos.x - p.px, b.pos.z + p.py);
       if (d >= bd) continue;
       const floor = floorAtWorld(b.pos.x, b.pos.z);
+      if(Math.abs(floor-p.feet)>1.3)continue;
+      if(b.kind==='soccer'&&soccer.mode!=='free'&&(soccerPendingCount()||balls.some(q=>q.kind==='soccer'&&q.returnAction==='autoControl')))continue;
       if (b.pos.y - floor > b.radius + 1.25) continue;
       if (b.shot && !b.shot.result) continue;
       bd = d; best = b;
@@ -1398,6 +1504,8 @@ export function createCampusSports(ctx) {
   function resetActiveBalls() {
     cancelCharge();
     const z = displayedZone() || zoneAt(getPlayer().px, getPlayer().py);
+    if(z?.kind==='basketball'&&bball.mode!=='free')return selectBasketMode(bball.mode);
+    if(z?.kind==='soccer'&&soccer.mode!=='free')return selectSoccerMode(soccer.mode);
     recallBalls(z ? z.id : null, z ? z.kind : null);
     toast(z ? '已重置' + z.short + '用球' : '已重置全部用球', 1400);
     updateUI(); return true;
@@ -1408,9 +1516,17 @@ export function createCampusSports(ctx) {
     const z = (live && live.kind === 'basketball') ? live : dz0; if (!z || z.kind !== 'basketball') { toast('请先进入篮球场，再选择篮球模式'); return false; }
     cancelCharge();
     if (soccer.controlledId) releaseSoccerControl(false);
+    // A loose free-play ball from another court must never post to a new match.
+    for(const b of balls)if(b.kind==='basketball'&&b.zoneId!==z.id&&(b.returnAction||b.shot&&!b.shot.result))resetBallHome(b);
     recallBalls(z.id, 'basketball');
     bball.mode = mode; bball.session = newBasketSession(mode);
     if (mode !== 'free') {
+      // Start within shooting range, facing the court's own basket.
+      const hoop=chooseHoop(getPlayer());
+      if(hoop){
+        const d=mode==='three'?7.35:5.25;
+        setPlayer(hoop.center.x+hoop.normal.x*d,-hoop.center.z-hoop.normal.z*d,Math.atan2(-hoop.normal.x,hoop.normal.z)*RAD,Math.atan2(1.45,d));
+      }
       const ball = balls.find(b => b.zoneId === z.id && b.kind === 'basketball');
       if (ball) {
         const [gx, gy] = frontSpotForBall(ball, .82, .16); resetBallHome(ball, gx, gy); giveHeld(ball, true);
@@ -1420,13 +1536,13 @@ export function createCampusSports(ctx) {
       else if (mode === 'streak') toast('连续命中挑战：投失即清零，点击「自由」可结束挑战', 2300);
     } else {
       showCallout('自由投篮', 'small', 1100);
-      toast('自由投篮：走近篮球按 E 拾取', 1800);
+      toast(IS_TOUCH?'走近篮球点互动拾球':'走近篮球按 E 拾取', 1800);
     }
     uiDirty = true; updateUI(); persist(); return true;
   }
   function soccerAnchor(goal, mode) {
     const dist = mode === 'penalty' ? 9 : mode === 'grid' ? 10 : 12;
-    return { x: goal.mouthX - goal.dir * dist, y: 30, headingDeg: goal.dir * 90, pitch: mode === 'penalty' ? .10 : .105 };
+    return { x: goal.mouthX - goal.dir * dist, y: 30, headingDeg: goal.dir * 90, pitch: ((mode==='grid'?18.8:mode==='penalty'?13:14)-20.5)*DEG };
   }
   function selectSoccerMode(mode) {
     if (!FB_MODE_NAMES[mode]) return false;
@@ -1439,10 +1555,11 @@ export function createCampusSports(ctx) {
     soccer.mode = mode; soccer.session = newSoccerSession(mode);
     const nearest = chooseGoal(p) || goals[0];
     soccer.targetGoalId = nearest.id;
+    for(const g of goals){g.keeper.active=false;g.keeper.wz=g.wz;g.keeper.vz=0;g.keeper.saveCooldown=0}
     for (const b of balls) if (b.kind === 'soccer') resetBallHome(b);
     if (mode === 'free') {
       showCallout('自由带球射门', 'small', 1100);
-      toast('自由足球：靠近足球按 E 控球 · 左键射门 · 右键短传', 2300);
+      toast(IS_TOUCH?'靠近足球点互动控球，长按射门蓄力':'靠近足球按 E 控球 · 左键射门 · 右键短传', 2300);
     } else {
       const goal = GOAL_BY_ID[soccer.targetGoalId], anchor = soccerAnchor(goal, mode);
       setPlayer(anchor.x, anchor.y, anchor.headingDeg, anchor.pitch);
@@ -1485,7 +1602,7 @@ export function createCampusSports(ctx) {
       const air = p.jumpY > .055 && !p.grounded;
       // On portrait phones the horizontal field of view is much narrower, so bring the first-person
       // rig toward the optical axis; on widescreen it keeps the classic lower-right sports-game framing.
-      const handPos = _ha.set(lerp(.42, .11, narrow), -.16, -.78), pocket = _hb.set(lerp(.235, .065, narrow) + Math.sin(now * .022) * .012 * cp, -.045 + .02 * cp, -.70), tuck = new THREE.Vector3(lerp(.2, .06, narrow), -.05, -.68);
+      const handPos = _ha.set(lerp(.42, .11, narrow), -.16, -.78), pocket = _hb.set(lerp(.235, .065, narrow) + Math.sin(now * .022) * .012 * cp, -.045 + .02 * cp - narrow * .16, -.70), tuck = new THREE.Vector3(lerp(.2, .06, narrow), -.05 - narrow * .14, -.68);
       let want;
       if (charging) want = pocket;
       else if (air) want = tuck;
@@ -1521,7 +1638,7 @@ export function createCampusSports(ctx) {
       ui.aim.classList.remove('show'); updateTrajectoryLines([], false); aimVisible = false;
       return;
     }
-    const holding = charge.active ? Math.max(.1, currentPower(now)) : .62;
+    let holding = charge.active ? currentPower(now) : .62;
     let params, target, dist;
     if (activeKind === 'basketball') {
       target = chooseHoop(p); params = basketballShotParams(p, holding, target); dist = Math.hypot(params.origin.x - target.center.x, params.origin.z - target.center.z);
@@ -1529,7 +1646,35 @@ export function createCampusSports(ctx) {
       const b = ballMap.get(soccer.controlledId); target = (soccer.mode !== 'free' && GOAL_BY_ID[soccer.targetGoalId]) ? GOAL_BY_ID[soccer.targetGoalId] : chooseGoal(p); params = soccerShotParams(p, holding, b, target);
       dist = Math.hypot(b.pos.x - target.mouthX, b.pos.z - target.wz);
     }
-    const pre = trajectoryPreview(activeKind, params.origin, params.vel, target);
+    const bb=activeKind==='basketball';
+    const guide=bb?guideStrength(p,target,dist):kickGuide(p,ballMap.get(soccer.controlledId),target);
+    powerGuide.hidden=guide===null;
+    if(guide!==null){
+      powerGuide.style.left=(guide*100).toFixed(1)+'%';
+      if(!charge.active){holding=guide;params=bb?basketballShotParams(p,holding,target):soccerShotParams(p,holding,ballMap.get(soccer.controlledId),target);}
+    }
+    if(charge.active)charge.guide=guide;
+    const pre=trajectoryPreview(activeKind,params,target,p,holding);
+    const lateral=bb?(target.center.x-p.px)*Math.cos(p.heading)+(target.center.z+p.py)*Math.sin(p.heading):0;
+    const facing=!bb?Math.sin(p.heading)*target.dir>.05:((target.center.x-p.px)*Math.sin(p.heading)-(target.center.z+p.py)*Math.cos(p.heading))>0;
+    const insideGoal=!bb&&pre.crossed&&pre.target.y<target.floor+target.height-FB_R-target.tube&&Math.abs(pre.target.z-target.wz)<target.halfW-FB_R-target.tube;
+    const grid=bb?null:gridTarget();
+    const predicted=insideGoal?gridCellForCrossing(target,pre.target.y,pre.target.z):null;
+    const onGrid=grid==null || predicted===grid;
+    const aimGood=bb?pre.crossed&&pre.target.distanceTo(target.center)<target.radius-target.tube-BB_R:insideGoal&&onGrid;
+    let kickHelp='';
+    if(!bb){
+      const desiredZ=target.wz+(grid==null?0:((grid%3)-1)*target.halfW*2/3*target.dir);
+      const err=(target.mouthX-p.px)*Math.cos(p.heading)+(desiredZ+p.py)*Math.sin(p.heading);
+      kickHelp=!facing?'转向球门':Math.abs(err)>(grid==null?target.halfW-.22:target.halfW/3-.13)
+        ?(err>0?'向右调整':'向左调整'):guide==null?'抬高视角或靠近':aimGood?'方向已对准':'调整力度';
+    }
+    previewMat.color.setHex(aimGood?0x60ffc5:0xffdc82);
+    ui.aim.classList.toggle('on-course',aimGood);
+    ui.powerBar.classList.toggle('on-course',aimGood&&charge.active);
+    const aimHelp=bb?(!facing?'转向篮筐':Math.abs(lateral)>.106?(lateral>0?'向右调整':'向左调整'):guide===null?'调整仰角或靠近':'方向已对准'):insideGoal?GRID_NAMES[predicted]:'';
+    const releaseLabel=guide===null?'':('参考 '+Math.round(100*guide)+'%');
+    
     const ndc = pre.target.clone().project(camera);
     const dx = ndc.x * .5 * window.innerWidth, dy = -ndc.y * .5 * window.innerHeight;
     const inView = ndc.z > -1 && ndc.z < 1 && Math.abs(ndc.x) < 1.16 && Math.abs(ndc.y) < 1.16;
@@ -1537,10 +1682,11 @@ export function createCampusSports(ctx) {
     aimVisible = inView;
     ui.aim.classList.toggle('show', inView);
     ui.aim.style.transform = 'translate(' + dx.toFixed(1) + 'px,' + dy.toFixed(1) + 'px)';
-    const cur = charge.active ? currentPower(now) : 0;
-    const aimWord = activeKind === 'basketball' ? '过筐点' : '落点';
-    ui.aimLabel.textContent = charge.active ? aimWord + ' · ' + Math.round(cur * 100) + '%' : '预计' + aimWord;
+    const cur = charge.active ? holding : 0;
+    const aimWord=bb?(pre.crossed?'过筐高度':'弧线最近点'):(insideGoal?aimHelp:pre.crossed?'偏出':'首次落地');
+    ui.aimLabel.textContent = charge.active ? (aimGood?(bb?'松开投篮':'松开射门'):aimWord+' · '+Math.round(cur*100)+'%') : bb?aimHelp:aimGood?'预计'+aimWord:kickHelp;
     updateTrajectoryLines(pre.pts, charge.active);
+    if(charge.active){charge.displayedAt=now;charge.displayed=cur;}
     ui.powerBar.style.transform = 'scaleX(' + cur.toFixed(3) + ')';
     ui.powerVal.textContent = Math.round(cur * 100) + '%';
     const sesB = bball.session, sesS = soccer.session;
@@ -1548,19 +1694,39 @@ export function createCampusSports(ctx) {
       ui.hudMode.textContent = '篮球 · ' + BB_MODE_NAMES[bball.mode] + ((bball.mode === 'timed' || bball.mode === 'three') ? ' · ' + (sesB.started ? Math.max(0, sesB.endsAt - clock).toFixed(1) + 's' : '待开始') : '');
       ui.hudScore.textContent = '得分 ' + sesB.score + ' · 连中 ' + sesB.streak;
       ui.hudAim.textContent = '仰角 ' + Math.round(params.loft * RAD) + '° · 距篮 ' + dist.toFixed(1) + 'm';
-      ui.hudHint.textContent = charge.active ? '松开左键投篮 · 空格可跳投' : '按住左键蓄力 · 松开投篮';
+      ui.hudHint.textContent = bball.mode==='three'&&Math.hypot(p.px-target.center.x,p.py+target.center.z)<6.75?'退到三分线外再投':releaseLabel+(guide!==null?' · ':'')+(charge.active?(aimGood?'松开投篮':aimHelp):guide===null?aimHelp:IS_TOUCH?'长按投篮':'按住左键');
     } else {
       ui.hudMode.textContent = '足球 · ' + FB_MODE_NAMES[soccer.mode] + (soccer.mode === 'timed' ? ' · ' + (sesS.started ? Math.max(0, sesS.endsAt - clock).toFixed(1) + 's' : '待开始') : '');
       ui.hudScore.textContent = soccer.mode === 'grid' ? '目标分 ' + sesS.score : '得分 ' + sesS.score;
       ui.hudAim.textContent = '仰角 ' + Math.round(params.loft * RAD) + '° · 距门 ' + dist.toFixed(1) + 'm';
-      ui.hudHint.textContent = charge.active ? '松开左键射门 · 右键短传' : '按住左键蓄力 · 右键短传';
+      const instruction=aimGood?(charge.active?'松开射门':IS_TOUCH?'长按射门':'左键蓄力'):kickHelp;
+      ui.hudHint.textContent=(grid!=null?GRID_NAMES[grid]+' · ':'' )+(guide!=null?Math.round(100*guide)+'% · ':'')+instruction;
     }
   }
+  function endMatch(kind){
+    const group=kind==='basketball'?bball:soccer;
+    if(group.mode==='free')return;
+    group.mode='free';
+    group.session=kind==='basketball'?newBasketSession('free'):newSoccerSession('free');
+    for(const b of balls)if(b.kind===kind&&(b.returnAction||b.shot&&!b.shot.result))resetBallHome(b);
+    uiDirty=true;
+  }
   function updateZoneState() {
-    const p = getPlayer(), z = zoneAt(p.px, p.py), nid = z ? z.id : null;
+    const tour=state.started&&document.body.classList.contains('z-safe');
+    if(state.started && tour!==lastTour){
+      lastTour=tour;uiCollapsed=defaultCollapsed();uiDirty=true;
+    }
+    const p = getPlayer(), z = zoneAt(p.px, p.py), nid = z&&Math.abs(z.floor-p.feet)<1.3 ? z.id : null;
+    if(insideZoneId && nid!==insideZoneId){
+      cancelCharge();
+      if(heldBallId && ballMap.get(heldBallId).zoneId!==nid)releaseHeldBasketball(true);
+      if(soccer.controlledId&&nid!=='field')releaseSoccerControl(false);
+      if(insideZoneId==='field' && soccer.mode!=='free')endMatch('soccer');
+      else if(insideZoneId!=='field'&&bball.mode!=='free')endMatch('basketball');
+    }
     if (nid !== insideZoneId) {
       insideZoneId = nid;
-      if (nid) { uiCollapsed = false; if (state.started && !state.paused) { const nz = ZONE_BY_ID[nid]; toast(nz.enter, 2800); } }
+      if (nid) { uiCollapsed = defaultCollapsed(); if (state.started && !state.paused) { const nz = ZONE_BY_ID[nid]; toast(IS_TOUCH?nz.enter.replace('按 E','点互动').replace('左键蓄力投篮','长按投篮蓄力').replace('左键蓄力射门','长按射门蓄力'):nz.enter, 2800); } }
     }
     const dz = displayedZone(); const nid2 = dz ? dz.id : null;
     if (nid2 !== activeZoneId) { activeZoneId = nid2; uiDirty = true; }
@@ -1583,27 +1749,27 @@ export function createCampusSports(ctx) {
   }
   function basketSubText() {
     const ses = bball.session, mode = bball.mode;
-    if (mode === 'free') return 'E 拾取 · 左键蓄力松开投篮 · 空格跳投 · Q 放下 · 球落地后跑过去按 E 捡起再投';
+    if (mode === 'free') return document.body.classList.contains('touch-mode') ? '靠近篮球点互动拾球，拖动视角瞄准，长按投篮，力度条到白线时松开。' : 'E 拾取 · 左键蓄力松开投篮 · 空格跳投 · Q 放下 · 球落地后跑过去按 E 捡起再投';
     if (mode === 'streak') {
       if (ses.roundOver) return '连续命中挑战已结束 · 点击「连中」重新开始';
-      return '当前连中 ' + ses.streak + ' 球 · 本轮最高 ' + ses.bestStreak + ' 球 · 投失清零 · 球落地后自己跑过去捡';
+      return '当前连中 ' + ses.streak + ' 球 · 本轮最高 ' + ses.bestStreak + ' 球 · 投失清零 · 自动回球';
     }
     if (ses.roundOver) return '挑战结束 · 点击「' + (mode === 'timed' ? '60秒' : '三分') + '」重新开始';
     const tl = ses.started ? Math.max(0, ses.endsAt - clock) : 60;
     const prefix = (ses.started ? '剩余 ' + tl.toFixed(1) + ' 秒' : '60 秒计时 · 第一次出手后开始') + ' · ';
-    return prefix + (mode === 'three' ? '只在三分线外（≥6.75m）出手才计分' : '每次命中按 2 / 3 分计') + ' · 投出后自己跑去捡球再投';
+    return prefix + (mode === 'three' ? '只在三分线外（≥6.75m）出手才计分' : '每次命中按 2 / 3 分计') + ' · 自动回球 · T 重试';
   }
   function soccerSubText() {
     const ses = soccer.session, mode = soccer.mode;
-    if (mode === 'free') return 'E 控球 · WASD 带球 · Shift 加速 · 左键蓄力射门 · 右键短传 · 射门后自己跑去捡球';
+    if (mode === 'free') return document.body.classList.contains('touch-mode') ? '靠近足球点互动控球，摇杆带球，拖动视角瞄准，长按射门蓄力后松开。' : 'E 控球 · WASD 带球 · Shift 加速 · 左键蓄力射门 · 右键短传 · 射门后自己跑去捡球';
     if (mode === 'penalty') {
       if (ses.roundOver) return '点球结束 · 点击「点球」重新开始';
       return '第 ' + Math.min(ses.roundTaken + 1, ses.roundsTotal) + ' / ' + ses.roundsTotal + ' 球 · 已进 ' + ses.score + ' 球 · 左键蓄力射门';
     }
     if (mode === 'grid') {
       if (ses.roundOver) return '九宫格结束 · 点击「九宫格」重新开始';
-      const target = ses.gridSeq[Math.min(ses.gridTaken, 8)];
-      return '第 ' + Math.min(ses.gridTaken + 1, 9) + ' / 9 球 · 目标「' + GRID_NAMES[target] + '」· 命中 ' + ses.gridHits + ' 格';
+      const target = ses.gridSeq[Math.min(ses.gridResults.length, 8)];
+      return '第 ' + Math.min(ses.gridResults.length + 1, 9) + ' / 9 球 · 目标「' + GRID_NAMES[target] + '」· 命中 ' + ses.gridHits + ' 格';
     }
     if (ses.roundOver) return '限时结束 · 点击「限时」重新开始';
     const tl = ses.started ? Math.max(0, ses.endsAt - clock) : 60;
@@ -1611,7 +1777,8 @@ export function createCampusSports(ctx) {
   }
   function refreshTimerText() {
     const z = displayedZone(); if (!z) { if (ui.sub.textContent) ui.sub.textContent = ''; return; }
-    const txt = z.kind === 'basketball' ? basketSubText() : soccerSubText();
+    let txt = z.kind === 'basketball' ? basketSubText() : soccerSubText();
+    if (document.body.classList.contains('touch-mode')) txt = txt.replace('T 重试', '点重新挑战').replace('左键蓄力射门', '长按射门蓄力');
     if (ui.sub.textContent !== txt) ui.sub.textContent = txt;
   }
   function updateGridUI() {
@@ -1623,8 +1790,8 @@ export function createCampusSports(ctx) {
     for (let i = 0; i < 9; i++) {
       const r = byTarget.get(i); if (r) gridCells[i].classList.add(r.hit ? 'hit' : 'miss');
     }
-    if (!ses.roundOver && ses.gridTaken < 9 && ses.gridSeq.length) {
-      const target = ses.gridSeq[ses.gridTaken]; gridCells[target].classList.add('target');
+    if (!ses.roundOver && ses.gridResults.length < 9 && ses.gridSeq.length) {
+      const target = ses.gridSeq[ses.gridResults.length]; gridCells[target].classList.add('target');
       const goal = GOAL_BY_ID[soccer.targetGoalId] || goals[0];
       const col = target % 3, row = Math.floor(target / 3), cw = goal.halfW * 2 / 3, ch = goal.height / 3;
       const lat = -goal.halfW + (col + .5) * cw; // positive = shooter's right
@@ -1634,15 +1801,18 @@ export function createCampusSports(ctx) {
     } else gridTargetMesh.visible = false;
   }
   function updateUI() {
-    uiDirty = false;
+    uiDirty = false;syncTouchLabels();
     const z = displayedZone(); activeZoneId = z ? z.id : null;
     const started = state.started, panelOn = started && !!z && !uiCollapsed;
+    if(!IS_TOUCH)ui.open.innerHTML='校园运动 <b>U / Z</b>';
     ui.panel.classList.toggle('show', panelOn); ui.open.hidden = !(started && !!z && uiCollapsed);
     document.body.classList.toggle('sports-active', !!(started && (z || heldBallId || soccer.controlledId)));
     if (!z) { updateTrajectoryLines([], false); ui.aim.classList.remove('show'); return; }
-    ui.zoneName.textContent = z.name; ui.zoneSub.textContent = z.sub;
+    ui.zoneName.textContent = IS_TOUCH&&z.kind==='soccer'?z.short:z.name; ui.zoneSub.textContent = z.sub;
     ui.icon.className = 'sports-ball-icon ' + (z.kind === 'basketball' ? 'bball' : 'soccer');
     const isB = z.kind === 'basketball';
+    const isMatch=(isB?bball:soccer).mode!=='free';
+    ui.reset.innerHTML=(isMatch?'重新挑战':'重置用球')+' <kbd>T</kbd>';
     ui.basketTabs.style.display = isB ? 'grid' : 'none'; ui.soccerTabs.style.display = isB ? 'none' : 'grid';
     ui.soccerOptions.style.display = isB ? 'none' : 'block';
     for (const b of bbTabBtns) b.classList.toggle('active', b.dataset.bbmode === bball.mode);
@@ -1661,6 +1831,7 @@ export function createCampusSports(ctx) {
       ui.shots.textContent = s.shots; ui.goals.textContent = s.goals; ui.acc.textContent = fmtPct(s.goals, s.shots); ui.score.textContent = s.score;
       ui.best.textContent = soccerBestText(soccer.mode); ui.tip.textContent = 'Z 切模式 · X 守门员'; refreshTimerText();
     }
+    if(document.body.classList.contains('touch-mode')) ui.tip.textContent = '点上方选项切换玩法';
     updateGridUI();
     if (!heldBallId && !soccer.controlledId) { ui.aim.classList.remove('show'); updateTrajectoryLines([], false); }
   }
@@ -1674,7 +1845,6 @@ export function createCampusSports(ctx) {
     for (const b of balls) {
       if (b.state === 'recovering' && clock >= b.returnAt) finishBallReturn(b);
     }
-    if (soccer.controlCooldown > 0) soccer.controlCooldown -= dt;
     if (soccer.mode === 'timed' && soccer.session.started && !soccer.session.roundOver && clock >= soccer.session.endsAt) {
       if (soccerPendingCount() === 0) finishSoccerRound();
     }
@@ -1710,13 +1880,15 @@ export function createCampusSports(ctx) {
   function handleKeyDown(e) {
     if (!state.started || state.paused || state.mapOpen || state.helpOpen) return false;
     if (e.code === 'KeyU' && !IS_TOUCH) {
+      cancelCharge();
       if (document.pointerLockElement === els.scene) {
+        if(displayedZone()){uiCollapsed=false;uiDirty=true;updateUI();}
         state.uiFree = true;
         try { document.exitPointerLock(); } catch (_) {}
         toast('鼠标已释放 · 可点击运动面板，点击画面或按 U 继续环顾', 2600);
         return true;
       }
-      if (state.uiFree) { if (ctx.requestLock) ctx.requestLock(); else toast('点击画面继续环顾'); return true; }
+      if (state.uiFree) { if(defaultCollapsed()){uiCollapsed=true;uiDirty=true;} if (ctx.requestLock) ctx.requestLock(); else toast('点击画面继续环顾'); return true; }
     }
     const dz = displayedZone();
     if (e.code === 'KeyZ' && dz) {
@@ -1738,22 +1910,22 @@ export function createCampusSports(ctx) {
   }
   function pointerUp(e) {
     if (!state.started || state.paused || state.mapOpen || state.helpOpen || e.pointerType === 'touch') return false;
-    if (state.uiFree) return false;
+    if (state.uiFree || e.type==='pointercancel') {cancelCharge();return false;}
     if (e.button === 0 && charge.active && charge.source === 'mouse') { releaseCharge(); return true; }
     return false;
   }
-  function onPlayerReset() {
+  function onPlayerReset() { endMatch("soccer");endMatch("basketball");
     cancelCharge();
     if (heldBallId) releaseHeldBasketball(true);
     if (soccer.controlledId) releaseSoccerControl(false);
-    uiCollapsed = false; uiDirty = true;
+    uiCollapsed = defaultCollapsed(); uiDirty = true;
   }
-  function onPlayerTeleport() { if (heldBallId) releaseHeldBasketball(true); if (soccer.controlledId) releaseSoccerControl(false); cancelCharge(); uiCollapsed = false; uiDirty = true; }
+  function onPlayerTeleport() { endMatch("soccer");endMatch("basketball"); if (heldBallId) releaseHeldBasketball(true); if (soccer.controlledId) releaseSoccerControl(false); cancelCharge(); uiCollapsed = defaultCollapsed(); uiDirty = true; }
   function cancelAllInputs() { cancelCharge(); }
   function onVisibilityLost() { cancelCharge(); }
 
   function clickBind(el, fn) { if (!el) return; el.addEventListener('click', e => { fn(e); try { el.blur(); } catch (_) {} }); }
-  clickBind(ui.collapse, () => { uiCollapsed = true; cancelCharge(); if (heldBallId) releaseHeldBasketball(true); if (soccer.controlledId) releaseSoccerControl(false); uiDirty = true; updateUI(); });
+  clickBind(ui.collapse, () => { uiCollapsed = true; cancelCharge(); uiDirty = true; updateUI(); });
   clickBind(ui.open, () => { uiCollapsed = false; uiDirty = true; updateUI(); });
   clickBind(ui.reset, () => resetActiveBalls());
   for (const b of bbTabBtns) clickBind(b, () => selectBasketMode(b.dataset.bbmode));
@@ -1762,13 +1934,17 @@ export function createCampusSports(ctx) {
   for (const b of diffBtns) clickBind(b, () => setKeeperDifficulty(+b.dataset.diff));
   // Touch controls for held ball. Pointer events cover both real touch screens and Playwright touch taps.
   if (ui.tShoot) {
+    let shootId=null;
     ui.tShoot.addEventListener('pointerdown', e => {
+      if(shootId!==null||charge.active)return;
       if (!state.started || state.paused || state.mapOpen || state.helpOpen) return; e.preventDefault();
+      shootId=e.pointerId;
       try { ui.tShoot.setPointerCapture(e.pointerId); } catch (_) {}
       ui.tShoot.classList.add('down'); beginCharge('touch');
     });
-    const endTouch = e => { ui.tShoot.classList.remove('down'); if (e) { try { e.preventDefault(); } catch (_) {} } if (charge.active && charge.source === 'touch') releaseCharge(); };
+    const endTouch = e => { if(e.pointerId!==shootId)return;shootId=null; ui.tShoot.classList.remove('down'); if (e) { try { e.preventDefault(); } catch (_) {} } if (charge.active && charge.source === 'touch') { if(e.type==='pointerup')releaseCharge();else cancelCharge(); } };
     ui.tShoot.addEventListener('pointerup', endTouch); ui.tShoot.addEventListener('pointercancel', endTouch); ui.tShoot.addEventListener('lostpointercapture', endTouch);
+    window.addEventListener('blur',()=>{shootId=null;ui.tShoot.classList.remove('down')});
     ui.tShoot.addEventListener('contextmenu', e => e.preventDefault());
   }
   clickBind(ui.tDrop, () => dropOrRelease());
@@ -1805,7 +1981,7 @@ export function createCampusSports(ctx) {
       origin.y = floorAtWorld(origin.x, origin.z) + (opts.height ?? 1.52);
       const target = h.center.clone().addScaledVector(h.right, opts.aimDx ?? 0).addScaledVector(UP, opts.aimDy ?? 0).addScaledVector(h.normal, -(opts.aimN ?? 0));
       const vel = solveLaunch(origin, target, time, .018, BB_G);
-      const dHor = Math.hypot(origin.x - h.center.x, origin.z - h.center.z), actualThree = dHor >= 6.72;
+      const dHor = Math.hypot(origin.x - h.center.x, origin.z - h.center.z), actualThree = dHor >= 6.75;
       const counted = opts.counted !== false && !(mode === 'three' && !actualThree);
       const sh = { id: ++shotSeq, kind: 'basketball', mode, counted, invalidReason: counted ? '' : 'inside', origin: origin.clone(), hoopId: h.id, targetId: h.id, distance: dHor, startClock: clock, power: opts.power ?? .7, loftDeg: Math.asin(clamp(vel.y / vel.length(), -1, 1)) * RAD, speed: vel.length(), points: actualThree ? 3 : 2, touchedRim: false, touchedBoard: false, result: null, debug: true };
       ball.pos.copy(origin); ball.prevPos.copy(origin); ball.vel.copy(vel); ball.angVel.copy(h.right).multiplyScalar(opts.spin ?? .15); ball.state = 'flying'; ball.grounded = false; ball.outTime = 0; ball.restTime = 0; ball.shot = sh;
@@ -1863,6 +2039,10 @@ export function createCampusSports(ctx) {
     beginCharge, cancelCharge, releaseCharge, currentPower, shootBasketball, shootSoccer, passSoccer,
     onPlayerReset, onPlayerTeleport, cancelAllInputs, onVisibilityLost,
     get state() { syncTouchLabels(); return snapshot(); },
+    get playingSport(){
+      return !!(heldBallId || soccer.controlledId || balls.some(b=>b.shot&&!b.shot.result||b.returnAction==='autoControl') ||
+        (insideZoneId==='field' ? soccer.mode!=='free'&&!soccer.session.roundOver : insideZoneId&&bball.mode!=='free'&&!bball.session.roundOver));
+    },
     get heldBallId() { return heldBallId; }, get controlledBallId() { return soccer.controlledId; },
     get zones() { return ZONES.map(z => ({ id: z.id, kind: z.kind, name: z.name, x0: z.x0, x1: z.x1, y0: z.y0, y1: z.y1, floor: z.floor })); },
     get hoops() { return hoops; }, get goals() { return goals; }, get balls() { return balls; },
@@ -1878,6 +2058,6 @@ export function createCampusSports(ctx) {
   window.addEventListener('pagehide', () => { if (saveDirty) persist(true); });
   document.addEventListener('visibilitychange', () => { if (document.hidden && saveDirty) persist(true); });
   // Refresh labels when the ball kind changes, even on frames with no UI state change.
-  const labelInterval = setInterval(syncTouchLabels, 160);
+
   return api;
 }

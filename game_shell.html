@@ -3,9 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="screen-orientation" content="landscape">
+<meta name="x5-orientation" content="landscape">
+<meta name="full-screen" content="yes">
+<meta name="x5-fullscreen" content="true">
 <meta name="theme-color" content="#0d211b">
-<meta name="description" content="《学府校区·丧尸危机》：在真实还原的校园里拾取手枪、冲锋枪、霰弹枪、步枪、狙击枪、手榴弹、啤酒瓶与撬棍，击退五波丧尸，同时保留篮球、足球、校园探索与手机触控。">
-<title>学府校区·丧尸危机 | 那年学府路</title>
+<meta name="description" content="《学府校区·丧尸危机》：在真实还原的校园里拾取手枪、冲锋枪、霰弹枪、步枪、狙击枪、手榴弹、空玻璃瓶与撬棍，击退五波丧尸，同时保留篮球、足球、校园探索与手机触控。">
+<title>泉外丧尸危机 · 学府校区实景重制版</title>
 <style>/*__GAME_CSS__*/</style>
 </head>
 <body>
@@ -74,7 +78,7 @@
   <div class="touch-help-card">
     <div class="touch-help-kicker">TOUCH GUIDE · 触屏操作指南</div>
     <h2 id="touchHelpTitle">轻点任意按键，继续逛校园</h2>
-    <p class="touch-help-sub">轻点画面即可查看本页 · 点按下面任意按键或按物理键盘任意键收起（查看时游戏暂停）</p>
+    <p class="touch-help-sub">点右下「指南」可再次打开本页 · 点按下面任意按键或按物理键盘任意键收起（查看时游戏暂停）</p>
     <div class="touch-help-grid">
       <button class="th-item" type="button"><span class="th-keys"><kbd>左摇杆</kbd><em>W A S D</em></span><b>移动</b></button>
       <button class="th-item" type="button"><span class="th-keys"><kbd>滑动画面</kbd><em>鼠标</em></span><b>环顾</b></button>
@@ -89,7 +93,7 @@
       <button class="th-item" type="button"><span class="th-keys"><kbd>AI 守门员</kbd><em>X</em></span><b>足球挑战开关</b></button>
       <button class="th-item" type="button"><span class="th-keys"><kbd>地图</kbd><em>M</em></span><b>打开校园地图</b></button>
     </div>
-    <div class="touch-help-foot"><span>轻点任意按键收起</span><span>实景五版 · 电脑端按键盘任意键也可收起</span></div>
+    <div class="touch-help-foot"><span>轻点任意按键收起</span><span>实景重制版 · 电脑端按键盘任意键也可收起</span></div>
   </div>
 </div>
 
@@ -121,7 +125,7 @@
 <div id="touchUI" aria-label="触屏操作">
   <div class="stick" id="stick"><div class="knob" id="knob"></div></div>
   <div class="touch-actions">
-    <div class="t-row"><button class="tbtn" id="btnRunTouch" type="button">疾跑</button><button class="tbtn" id="btnJumpTouch" type="button">跳跃</button></div>
+    <div class="t-row"><button class="tbtn" id="btnRunTouch" type="button">疾跑</button><button class="tbtn" id="btnJumpTouch" type="button">跳跃</button><button class="tbtn touch-help-btn" id="btnHelpTouch" type="button" aria-label="查看触屏操作指南">指南</button></div>
     <button class="tbtn interact" id="btnInteractTouch" type="button" disabled>互动</button>
   </div>
   <div id="sportTouch" class="sport-touch">
@@ -131,55 +135,54 @@
   </div>
 </div>
 
+<div id="rotateGate" role="dialog" aria-modal="true" aria-label="请横屏游玩">
+  <div class="rotate-card">
+    <div class="rotate-phone" aria-hidden="true"><i></i></div>
+    <div class="rotate-kicker">LANDSCAPE · 默认横屏</div>
+    <h2>请把手机横过来</h2>
+    <p>《泉外丧尸危机》默认横屏游玩，视野更宽，移动、瞄准与开火也更顺手。</p>
+    <button id="rotateEnter" type="button">横屏进入</button>
+    <small>若浏览器没有自动旋转，请解锁手机旋转后横持；桌面端请直接使用键盘鼠标。</small>
+  </div>
+</div>
+
 <div id="start" class="overlay">
+  <a id="apkDownload" class="apk-link" href="downloads/quanwai-outbreak-v8.0.0.apk" download>↓ 安卓 APK 下载</a>
   <div class="start-inner">
     <div class="start-copy">
       <div class="start-kicker"><i></i>福建泉州外国语学校 · 学府校区</div>
-      <h1 class="start-title">那年<span>学府路</span></h1>
-      <div class="start-sub">丧尸危机 · 3D 校园求生</div>
-      <p class="start-lead">晚自习的铃声响过，学府校区却再也没有安静下来。<br>捡起发光的枪械、撬棍与手榴弹，守住五波感染潮——<br>球场上还可以投一记篮、踢一脚球，等你活着回来。</p>
+      <h1 class="start-title">泉外<span>丧尸危机</span></h1>
+      <div class="start-sub">学府校区 · 实景重制版</div>
+      <p class="start-lead">五波感染潮已经漫进学府。<br>守住球场，还是先在校园里走一圈？</p>
       <div class="start-start">
-        <button id="startBtn" type="button" disabled>正在搭建校园 <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+        <button id="tourBtn" type="button" class="mode-choice mode-roam" disabled>
+          <span class="choice-k">01</span>
+          <span class="choice-name">漫游地图</span>
+          <span class="choice-sub">安全漫游 · 校园探索与球类挑战</span>
+          <span class="choice-arrow" aria-hidden="true">→</span>
+        </button>
+        <button id="startBtn" type="button" class="mode-choice mode-combat" disabled>
+          <span class="choice-k">02</span>
+          <span class="choice-name">丧尸危机</span>
+          <span class="choice-sub">五波感染潮 · 拾取武器求生</span>
+          <span class="choice-arrow" aria-hidden="true">→</span>
+        </button>
         <span class="start-status" id="startStatus">正在载入 3D 模型与环校跑道…</span>
         <span class="start-bar"><i></i></span>
       </div>
-      <div class="start-meta"><span><b>P</b> 切换画质</span><span><b>10</b> 枚校园印记</span><span><b>473 m</b> 环校跑道</span><span><b>F</b> 自由穿行</span></div>
+      <div class="start-meta"><span><b>鼠标</b>环顾</span><span><b>WASD</b>移动</span><span><b>E</b>拾取</span><span><b>Tab</b>切枪</span><span><b>右键</b>瞄准</span><span><b>Esc</b>暂停</span></div>
     </div>
-    <aside class="start-side">
-      <div class="side-card feature-card">
-        <div class="side-label"><span>探索手册</span><small>EXPLORER'S NOTES</small></div>
-        <div class="feature"><span class="num">01</span><div><b>先武装自己</b><p>出生点附近有 9mm 手枪、红色撬棍和急救包。走近发光武器按 E 拾取；弹药、手榴弹、啤酒瓶散落在校园各运动场。</p></div></div>
-        <div class="feature"><span class="num">02</span><div><b>五把枪，各有手感</b><p>哨兵手枪 · 疾风冲锋枪 · 守门员霰弹枪 · 卫士步枪 · 钟楼狙击枪。Tab 或滚轮切换，R 换弹，爆头有额外伤害。</p></div></div>
-        <div class="feature"><span class="num">03</span><div><b>不只是开枪</b><p>手榴弹范围爆破、啤酒瓶撞击碎裂、红色撬棍近战击退。C 可快速切出撬棍，弹药箱和急救包都能按 E 拾取。</p></div></div>
-        <div class="feature"><span class="num">04</span><div><b>守住五波，还能打球</b><p>游荡者、疾行者、巨躯者共五波感染潮。清完可继续投篮、踢球、逛校园；数字键仍可直达各运动场。</p></div></div>
-      </div>
-      <div class="side-card controls-card">
-        <div class="side-label"><span>操作方式</span><small>CONTROLS</small></div>
-        <div class="controls-grid desktop-only">
-          <span><kbd>W A S D</kbd>移动</span><span><kbd>鼠标</kbd>环顾</span>
-          <span><kbd>左键</kbd>开火 / 挥棍 / 投掷</span><span><kbd>右键</kbd>足球短传</span>
-          <span><kbd>E</kbd>拾取武器 / 弹药 / 球</span><span><kbd>Tab / 滚轮</kbd>切换武器</span>
-          <span><kbd>R</kbd>装弹（持枪时）</span><span><kbd>C</kbd>快速切出撬棍</span>
-          <span><kbd>1–9 / 0</kbd>运动场直达</span><span><kbd>Y</kbd>通关后重新开始</span>
-          <span><kbd>Shift</kbd>奔跑 / 加速带球</span><span><kbd>空格</kbd>跳跃 / 跳投</span>
-          <span><kbd>Q</kbd>放下球</span><span><kbd>T</kbd>重置用球</span>
-          <span><kbd>Z</kbd>切换运动模式</span><span><kbd>X</kbd>开关 AI 守门员</span>
-          <span><kbd>M</kbd>校园地图</span><span><kbd>U</kbd>释放 / 锁定鼠标</span>
-          <span><kbd>Esc</kbd>暂停</span><span><kbd>F</kbd>自由穿行</span>
-        </div>
-        <div class="touch-tips touch-only">左侧摇杆：行走 · 右侧滑动：环顾<br>「互动」拾取武器 / 弹药 / 球 · 「疾跑」按住加速<br>右下「开火 / 挥棍 / 投掷」 · 旁边「换弹」「切枪」<br>持球时切换为「投篮 / 射门」蓄力按钮</div>
-      </div>
-    </aside>
   </div>
-  <div class="start-foot"><span>学府校区 · 丧尸危机 · 五把枪械 · 手榴弹 / 啤酒瓶 / 撬棍 · 篮球 / 足球真实物理保留</span><span>学府路 222 号 · 离线单文件</span></div>
+  <div class="start-foot"><span>泉州 · 学府校区　 /　 实景重制版</span><span>选择一个入口 · 进入后可在暂停菜单切换</span></div>
 </div>
 
 <div id="pause" class="overlay veilbox gone" hidden role="dialog" aria-modal="true" aria-labelledby="pauseTitle">
   <div class="dialog">
     <div class="kicker">PAUSED · 暂停</div>
     <h2 id="pauseTitle">先歇一会儿</h2>
-    <p id="pauseText">鼠标已解锁，校园还在原地等你。</p>
+    <p id="pauseText">游戏已暂停，校园还在原地等你。</p>
     <button class="secondary" id="walkMode" type="button" style="margin-bottom:12px">自由穿行 (F)</button><div class="btn-row"><button class="primary" id="resumeBtn" type="button">继续探索</button><button class="secondary" id="restartBtn" type="button">回蓝球场</button></div>
+    <div class="pause-extra"><button class="pause-back" id="backMenuBtn" type="button"><span aria-hidden="true">←</span> 返回主菜单</button></div>
   </div>
 </div>
 
@@ -187,7 +190,7 @@
   <div class="map-card">
     <button class="map-close" id="mapClose" type="button" aria-label="关闭地图">×</button>
     <h2 id="mapTitle">学府校区 · 校园地图</h2>
-    <div class="map-sub">快捷键　1 蓝球场　2 通道　3 草坪　4 楼梯　5 教室　6 外操场　7 东跑道　8 北庭　9 连桥　0 草坪东侧　G 门厅　B 双层卫生间</div>
+    <div class="map-sub" id="targets" aria-label="直达校园地点"></div>
     <canvas id="bigmap" width="1400" height="1447"></canvas>
     <div class="map-legend"><span><i class="leg-track"></i>环校跑道</span><span><i class="leg-me"></i>当前位置</span><span><i class="leg-ok"></i>已发现地标</span><span><i class="leg-stamp"></i>校园印记</span><span>H 隐藏界面 · 按 M、点 × 或点击空白处收起</span></div>
   </div>

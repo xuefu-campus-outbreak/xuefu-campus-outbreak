@@ -169,3 +169,61 @@ body.help-open .sport-touch{display:none!important}
   .th-item{min-height:50px;padding:5px 7px;gap:3px}.th-keys kbd{min-height:19px;padding:2px 5px;font-size:8px!important}.th-item b{font-size:9px}
   .touch-help-foot{margin-top:7px;padding-top:6px}
 }
+
+.sports-power-track{position:relative;overflow:visible}
+.sports-power-track i{transition:none}
+.sports-power-track i.on-course{background:#66efbb}
+.sports-guide{position:absolute;width:4px;top:-4px;bottom:-4px;transform:translateX(-50%);border-radius:5px;background:#fafff5;box-shadow:0 0 0 1px #122a28,0 0 6px #64fbc5;pointer-events:none}
+.sports-guide[hidden]{display:none}
+.sport-aim.on-course:before,.sport-aim.on-course:after{border-color:#7dffd0}
+.sport-aim.on-course span{background:#123d32;color:#a2ffdf;border-color:#79e6c1}
+.sport-aim.on-course i{background:#6fffcb}
+.sport-aim span{font-size:11px}
+.sports-hud-meta{font-variant-numeric:tabular-nums;font-size:11px}
+@media (max-width:600px){.sports-hud-meta{font-size:10px;line-height:1.45;gap:4px}}
+@media (min-height:561px) and (max-width:760px){
+  body.sports-held .sport-callout{top:calc(218px + 2vh)}
+  body.sports-held .sports-open{top:218px;padding:8px 10px}
+  body.sports-held .sports-open b{display:none}
+}
+
+/* Compact mode sheet above the play buttons. Keep the goal and the aiming ring clear. */
+.sports-panel{max-height:calc(100dvh - 380px);overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}
+body.touch-mode .sports-panel{z-index:36;scrollbar-width:thin}
+body.touch-mode .sports-title-row b{letter-spacing:0}
+body.touch-mode .sports-tabs button{min-height:30px}
+body.touch-mode .sports-head button,body.touch-mode .sports-foot button{min-height:27px}
+body.touch-mode.sports-held #btnInteractTouch{display:none}
+body.touch-mode.sports-held .sport-touch{bottom:101px}
+body.touch-mode.sports-held .touch-actions{bottom:26px}
+body.touch-mode.sports-held .sport-touch .sport-secondary{width:49px;height:49px}
+@media (max-width:760px) and (min-height:561px){
+  body.touch-mode .sports-panel{top:184px;max-height:calc(100dvh - 375px)}
+  body.touch-mode.sports-held .sports-panel{top:224px;max-height:calc(100dvh - 415px)}
+  body.touch-mode.sports-held .sports-open{top:222px}
+}
+@media (max-height:560px) {
+  .sports-panel{max-height:calc(100dvh - 164px)}
+  body.touch-mode .sports-open,body.touch-mode.sports-held .sports-open{top:112px;left:12px;padding:8px 11px}
+  body.touch-mode .sports-panel{top:8px;right:8px;width:245px;max-height:calc(100dvh - 16px);padding:10px;backdrop-filter:blur(18px);background:#0d302bf7}
+  body.touch-mode .sports-panel .sports-title-row{display:none}
+  body.touch-mode .sports-panel .sports-stats-row span{padding:5px 2px}
+  body.touch-mode .sports-panel .sports-grid{width:116px}
+  body.touch-mode .sports-panel .sports-grid i{height:24px}
+  body.touch-mode.playing.sports-held .sports-hud{top:9px;width:262px;left:52%;padding:8px 10px}
+  body.touch-mode.playing.sports-held .sports-hud-meta{font-size:10px}
+  body.touch-mode.sports-held .sport-touch{bottom:96px;gap:7px}
+  body.touch-mode.sports-held .sport-touch .sport-primary{height:62px;width:62px}
+  body.touch-mode.sports-held .touch-actions{bottom:19px}
+  body.touch-mode.sports-held .side-tools{right:145px;top:14px}
+  body.touch-mode.sports-held .side-tools .round-btn{width:30px;height:30px}
+  body.touch-mode.sports-held .sport-callout{top:23%}
+  body.touch-mode.sports-held .toast-bottom{top:auto;bottom:24px}
+}
+@media (max-height:560px) and (max-width:760px){
+  body.touch-mode.sports-held .hud-left{display:none}
+  body.touch-mode.sports-held .sports-open{top:10px}
+  body.touch-mode.playing.sports-held .sports-hud{left:45%;max-width:51vw}
+  body.touch-mode.sports-held .side-tools{right:12px;top:10px}
+  body.touch-mode.sports-held .mini-wrap,body.touch-mode.sports-held .mini-label{display:none}
+}

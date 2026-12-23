@@ -5,7 +5,7 @@ import * as THREE from 'three';
 export const LED_SLOGANS = [
   '立德树人，以文化人。',
   '今天我以学校为荣，明天学校以我为荣。',
-  '心律正常跳动，碰撞便流血！', // 原文保留：第四版既有校园安全标语
+  '轻声慢步走，碰撞易受伤。',
   '奋斗百日，青春无悔！',
   '拼百日，无怨无悔。',
   '让优秀成为一种习惯。',
@@ -168,6 +168,9 @@ export function createLedDisplay({ scene, low = false }) {
       '  col+=vec3(0.016,0.005,0.004)*chip*(0.14+0.86*on)*(0.35+0.65*h21(cell+21.7));',
       // a very subtle horizontal row line (LED modules are 24 scan rows high).
       '  col*=1.0-0.055*uLow*abs(f.y)*2.0;',
+      '  float footprint=max(fwidth(p.x),fwidth(p.y));',
+      '  vec3 filtered=red*(on*0.98+0.095*halo)*uPower;',
+      '  col=mix(col,filtered,smoothstep(0.32,0.96,footprint));',
       '  gl_FragColor=vec4(max(col,vec3(0.0)),1.0);',
       '}'
     ].join('\n')
