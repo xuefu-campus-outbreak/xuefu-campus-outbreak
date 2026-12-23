@@ -13,11 +13,11 @@
 | 下载 / 进入 | 大小 | 说明 |
 |---|---:|---|
 | **[安卓 APK 直链](https://xuefu-campus-outbreak.github.io/xuefu-campus-outbreak/downloads/quanwai-outbreak-v8.0.0.apk)** | **4.09 MB**（4,088,714 字节） | 离线 WebView 安装包，Android 7.0+，内置最终版游戏，无需联网；下载后点开安装即可 |
-| **[网页版在线试玩](https://xuefu-campus-outbreak.github.io/xuefu-campus-outbreak/)** | **5.78 MiB**（6,065,832 字节；传输 gzip 约 3.96 MB） | 单文件 HTML，桌面 / 手机横屏；首次加载可选安卓 APK |
+| **[网页版在线试玩](https://xuefu-campus-outbreak.github.io/xuefu-campus-outbreak/)** | **5.78 MiB**（6,065,832 字节；线上 gzip **3.98 MB** / 3,980,666 字节） | 单文件 HTML，桌面 / 手机横屏；首次加载可选安卓 APK |
 | **[网页版单文件下载](学府校区·丧尸危机·实景重制版.html)** | 同上网页版 | 离线双击可玩；需要支持 WebGL 2 的现代浏览器 |
 | **[v8.0.0 Release](https://github.com/xuefu-campus-outbreak/xuefu-campus-outbreak/releases/tag/v8.0.0)** | — | APK、网页成品、源码包与校验值 |
 
-> **手机网页版下载和加载已专门优化**：模型用 meshopt 压缩后体积下降约 78%，成品 HTML 从 14.90 MB 降到 6.07 MB，gzip 传输从 10.13 MB 降到 3.96 MB；手机端默认启用流畅画质并显示真实加载阶段。详见 [性能优化与下载说明](docs/性能优化与下载说明.md)。
+> **手机网页版下载和加载已专门优化**：模型用 meshopt 压缩后体积下降约 78%，成品 HTML 从 14.90 MB 降到 6.07 MB，gzip 传输从 10.13 MB 降到约 3.98 MB（GitHub Pages 线上实测）；手机端默认启用流畅画质并显示真实加载阶段。详见 [性能优化与下载说明](docs/性能优化与下载说明.md)。
 
 ---
 
@@ -98,6 +98,7 @@ APK 源码（`MainActivity.java`、Manifest、图标）在 [`android/`](android/
 | 手机 844×390，4× CPU 降速 | 6,063 ms | **4,272 ms** | **−30%** |
 | 大地图打开（同机无节流） | 4 ms | **3 ms** | 保持即时 |
 
+- 线上 GitHub Pages 实测：网页版响应 `Content-Encoding: gzip`、`Content-Length: 3,980,666`（3.80 MiB / 3.98 MB）；APK 直链响应 `Content-Type: application/vnd.android.package-archive`、`Content-Length: 4,088,714`，两处下载字节的 SHA-256 均与发布值一致。线上测试 0 页面错误。
 - 3D 模型用 `meshopt` 压缩 + 量化（`gltf-transform 4.5.1`，不简化、不合并节点/网格）：**130 个节点名称与原版逐一相同，24,818 项碰撞盒完全一致**；`GLTFLoader` 通过 `MeshoptDecoder` 原样加载。
 - 手机端自动切换到流畅画质（关闭阴影与环境贴图、像素比 1、减少树叶/细节），桌面画质不变；想用手机精细画质可在网址后加 `?quality=high`。
 - 加载中在手机横屏也能看到阶段提示：25% → 40% → 60% → 78% → 92% → 进入选单，不再黑屏干等。
