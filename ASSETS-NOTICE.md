@@ -10,14 +10,14 @@
 
 | 文件 | 说明 |
 |---|---|
-| `Xuefu.glb` | 根据实拍校正的校园 3D 几何（v8.0.0 使用 `@gltf-transform/cli` + meshoptimizer 压缩量化后为 **8,663,116 字节**，原未压缩约 39,842,888 字节；节点名称、24,818 项碰撞盒与原版一致）。运行时由 Three.js GLTFLoader + MeshoptDecoder 解码。 |
+| `Xuefu.glb` | 根据实拍校正的校园 3D 几何，**原始未压缩版本 39,842,888 字节**（v8.0.1 已恢复原模型；不量化、不简化；节点名称、24,818 项碰撞盒与原版一致）。运行时由 Three.js GLTFLoader 直接加载。 |
 | `aerial.png` | 校园鸟瞰底图（构建时转 1200×1240 WebP 并内嵌，同时用于小地图/大地图；12.39 MB） |
 | `docs/` 中的校园名称、地标、建筑描述 | 对原项目的说明性引用 |
 | `docs/screenshots/*.webp`、`android/icon.svg` 等 | 由本仓库成品截图或自绘生成；包含从模型渲染的校园画面 |
 
 项目维护者在开源前已确认：上述模型与航拍底图可以随本仓库公开再分发。它们的原始著作权 / 素材权利仍归原权利人所有，不因本仓库的 MIT 代码许可而改变；如需将其单独用于商业项目或再发布，请自行核实学校及原始素材权利人的授权。
 
-> v8.0.0 的 `Xuefu.glb` 为原 40 MB 模型的量化 + meshopt 版本，未改变节点结构、名称与碰撞盒；原未压缩几何未随仓库重复提交，保存在维护者本地备份中。
+> v8.0.0 曾短暂使用 8.66 MB 的 meshopt 量化模型；在收到「画质太差」反馈后，v8.0.1 已撤回该方案，仓库与成品均恢复使用原始 39.84 MB GLB。
 
 ## 程序生成内容
 
@@ -32,7 +32,7 @@
 
 ## 依赖
 
-- 运行时：Three.js 0.180.0（MIT），内嵌构建；`MeshoptDecoder` 来自 three 的 addons（meshoptimizer，MIT）。
+- 运行时：Three.js 0.180.0（MIT），内嵌构建；v8.0.1 不再使用 MeshoptDecoder。
 - 构建依赖：`esbuild` 0.28.2、`sharp` 0.35.6、`playwright-core` 1.56.1；模型压缩用 `@gltf-transform/cli` 4.5.1（仅开发时使用，不随运行时分发）。
 - Android：JDK 17、Android SDK Platform 34、build-tools 34.0.0（`aapt2`、`d8`、`zipalign`、`apksigner`），系统 WebView；包内不包含第三方原生库或网络 SDK。
 - 各依赖遵循各自的开源许可；`package-lock.json` 记录本构建使用的精确版本。

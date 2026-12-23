@@ -1,10 +1,10 @@
-# 泉外丧尸危机 · Android APK 壳
+﻿# 泉外丧尸危机 · Android APK 壳
 
 这是一个最小的 Android 离线 WebView 壳，用系统 WebView 加载仓库根目录的最终单文件：
 
 - 包名：`com.xuefu.outbreak`
 - 应用名：`泉外丧尸危机`
-- versionName `8.0.0` / versionCode `80000`
+- versionName `8.0.1` / versionCode `80001`
 - minSdk 24（Android 7.0）/ targetSdk 34
 - `sensorLandscape` 强制横屏；沉浸式全屏；保持屏幕常亮
 - 不申请任何权限（**无 INTERNET**）；本地 `file:///android_asset/index.html`；完全离线
@@ -68,19 +68,19 @@ keytool -genkeypair -keystore build\release.keystore -alias quanwai -keyalg RSA 
   -dname 'CN=Quanwai Outbreak, OU=Game, O=Xuefu Campus Outbreak, L=Quanzhou, ST=Fujian, C=CN'
 apksigner sign --ks build\release.keystore --ks-key-alias quanwai `
   --ks-pass 'pass:你的密码' --key-pass 'pass:你的密码' `
-  --out ..\downloads\quanwai-outbreak-v8.0.0.apk build\aligned.apk
+  --out ..\downloads\quanwai-outbreak-v8.0.1.apk build\aligned.apk
 
 # 7) 验证
-apksigner verify --verbose --print-certs ..\downloads\quanwai-outbreak-v8.0.0.apk
-aapt dump badging ..\downloads\quanwai-outbreak-v8.0.0.apk
-zipalign -c -v 4 ..\downloads\quanwai-outbreak-v8.0.0.apk
+apksigner verify --verbose --print-certs ..\downloads\quanwai-outbreak-v8.0.1.apk
+aapt dump badging ..\downloads\quanwai-outbreak-v8.0.1.apk
+zipalign -c -v 4 ..\downloads\quanwai-outbreak-v8.0.1.apk
 ```
 
 `build.cjs` 只负责网页单文件；Android 壳与网页成品无编译耦合，改网页后重新复制 `assets\index.html` 并重签 APK 即可。
 
-## Release v8.0.0 的签名信息
+## Release v8.0.1 的签名信息
 
-- APK：`downloads/quanwai-outbreak-v8.0.0.apk`（4,088,714 字节；SHA-256 `1DEE770EE52D313834A81A527798D67EAB485C46E3BEE3216C0FFE24665B37C8`）
+- APK：`downloads/quanwai-outbreak-v8.0.1.apk`（10,290,058 字节；SHA-256 `13F374155B5651FE21457BAF29105714A16B00E3F75316796206BC9AFCD4E31A`）
 - 自签证书：`CN=Quanwai Outbreak, OU=Game, O=Xuefu Campus Outbreak, L=Quanzhou, ST=Fujian, C=CN`
 - 证书 SHA-256：`D6:FE:91:EB:0C:96:4D:B9:DD:A8:79:BE:7A:42:01:AC:D0:89:F2:80:A4:8D:93:9C:B8:5C:14:0E:AD:B7:56:9`
 - APK Signature Scheme v2 ✅ / v3 ✅（minSdk 24，无需 v1）

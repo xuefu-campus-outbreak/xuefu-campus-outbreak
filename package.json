@@ -1,4 +1,4 @@
-﻿{
+{
   "name": "quanwai-outbreak",
   "version": "8.0.1",
   "private": true,
@@ -13,7 +13,8 @@
     "test:stress": "node tests/zombie_stress_test.cjs",
     "test:features": "node tests/v9_features_test.cjs",
     "test:pause": "node tests/v10_pause_return_test.cjs",
-    "test:mobile": "node tests/v9_mobile_combat_test.cjs"
+    "test:mobile": "node tests/v9_mobile_combat_test.cjs",
+    "test:quality": "node tests/v17_quality_default_probe.cjs"
   },
   "dependencies": {
     "esbuild": "0.28.2",
