@@ -32,6 +32,7 @@ const tests = [
   ['led_play_test.cjs', 'LED 回归'],
   ['v8_mobile_sports_test.cjs', '手机横屏安全漫游篮球'],
   ['v9_mobile_combat_test.cjs', '手机横屏战斗触屏'],
+  ['v17_quality_default_probe.cjs', '原画质默认验证（手机默认全高画质 / 原始 GLB）'],
 ];
 
 const results = [];

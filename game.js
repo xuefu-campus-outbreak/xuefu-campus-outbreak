@@ -4,7 +4,6 @@ import {addCampusDetails} from './campus.js';
 import {buildDistrict} from './district.js';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { Sky } from 'three/addons/objects/Sky.js';
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { enhanceOldMaterial, createRealismComposer, makeEnvironmentTexture } from './render_fx.js';
@@ -24,7 +23,8 @@ const params = new URLSearchParams(location.search);
 const IS_TOUCH = (navigator.maxTouchPoints || 0) > 0 && !!(window.matchMedia && (matchMedia('(pointer: coarse)').matches || matchMedia('(any-pointer: coarse)').matches));
 if (IS_TOUCH) document.body.classList.add('touch-mode');
 const QUALITY = params.get('quality');
-const LOW = QUALITY === 'low' || (IS_TOUCH && QUALITY !== 'high' && QUALITY !== 'fine');
+// 默认始终使用完整精细画质（手机 / 电脑一致）；仅在显式 ?quality=low 时才启用省流流畅模式。
+const LOW = QUALITY === 'low';
 const reduced = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 const TRACK_W = D.track.width, TRACK_HALF = TRACK_W / 2, TRACK_LEN = D.track.length, TRACK_S = D.track.samples, TRACK_N = TRACK_S.length;
 const PLAYER_R = D.playerRadius, EYE = D.eyeHeight, BASE_FOV = IS_TOUCH ? 69 : 60;
@@ -173,8 +173,7 @@ async function loadWorld() {
   const buffer = await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
   bytes = null;
   els.startStatus.textContent = '正在解析 3D 校园模型（约 40%）…'; await new Promise(r => requestAnimationFrame(() => setTimeout(r, 0)));
-  const gltfLoader = new GLTFLoader(); gltfLoader.setMeshoptDecoder(MeshoptDecoder);
-  const gltf = await gltfLoader.parseAsync(buffer, '');
+  const gltf = await new GLTFLoader().parseAsync(buffer, '');
   model = gltf.scene;
   scene.add(model);
   model.updateMatrixWorld(true);
@@ -204,7 +203,7 @@ async function loadWorld() {
     if (hidden.has(name)) continue;
     colliders.push({ name, x0: box.min.x, x1: box.max.x, y0: -box.max.z, y1: -box.min.z });
   }
-  els.startStatus.textContent = '正在铺设绿白相间的环校跑道…';
+  els.startStatus.textContent = '正在铺设绿白相间的环校跑道（约 55%）…';
   await new Promise(r => requestAnimationFrame(r));
 }
 
