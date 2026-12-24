@@ -4,7 +4,7 @@
 >
 > **v8.1.1 追加**：后操场西北侧补上 **10 级实体楼梯**（5m 宽、2m 高，白踏步 + 红砖矮墙 + 钢柱），与 2m 抬高地形无缝对齐；圣诞特别版为 **所有丧尸戴上圣诞帽**，并给校园建筑加 **7 个花环、3 棵圣诞树、197 颗彩灯**（主版本不加载）。
 >
-> **v8.1.2 追加**：**主版本主菜单也下雪了**——标题页轻量 Canvas 飘雪（不挡按钮、不降画质，进入游戏即停绘）；圣诞版继续用全屏雪，不重复叠加。**后操场台面补实体挡土墙**（红砖 + 白压顶 + 石基，封住 2m 高差四周与东侧连接口），楼梯末级调到 2.132m 与球场/跑道面齐平，不再悬空/露底或对接不齐。
+> **v8.1.2 追加**：**主版本主菜单也下雪了**——标题页轻量 Canvas 飘雪（不挡按钮、不降画质，进入游戏即停绘）；圣诞版继续用全屏雪，不重复叠加。**后操场台面补实体挡土墙**（红砖 + 白压顶 + 石基，封住 2m 高差四周边界与东侧连接口）+ **整圈红跑道同色台面填实层**（补满墙内缘到跑道之间约 1.5m 环带与内部空腔）；楼梯/挡土墙顶统一 **2.079m** 与环形跑道齐平，填实层 2.077m；678 点全周射线扫描 0 孔洞，不再悬空/露底或对接不齐。旧浮空“品学力行”金字已隐藏，按实景照片重建 **毛主席题词石墙**（“发展体育运动 增强人民体质 毛泽东”，深红石面 + 浅石框/柱 + 压顶），并为后操场边界加 **铁艺围栏**（88 立柱 / 948 竖杆 / 上下横杆；楼梯口、东侧通道、题词墙处留口）。
 >
 > - 网页版：https://xuefu-campus-outbreak.github.io/xuefu-campus-outbreak/ （或 [christmas.html](christmas.html) 圣诞特别版）
 > - APK：https://xuefu-campus-outbreak.github.io/xuefu-campus-outbreak/downloads/quanwai-outbreak-v8.1.2.apk （2.30 MB，versionName 8.1.2 / versionCode 81002）
@@ -32,7 +32,7 @@
 | 下载 / 进入 | 大小 | 说明 |
 |---|---:|---|
 | **[安卓 APK 直链（原画质）](https://xuefu-campus-outbreak.github.io/xuefu-campus-outbreak/downloads/quanwai-outbreak-v8.1.2.apk)** | **2.30 MB**（2,409,354 字节） | 离线 WebView 安装包，Android 7.0+，内置原画质最终版游戏；无损 zip 封装；无需联网 |
-| **[网页版在线试玩](https://xuefu-campus-outbreak.github.io/xuefu-campus-outbreak/)** | **3.78 MiB**（3,975,668 字节；gzip 约 2.28 MB） | 原画质单文件 HTML；桌面 / 手机横屏；标题页有安卓 APK 下载入口 |
+| **[网页版在线试玩](https://xuefu-campus-outbreak.github.io/xuefu-campus-outbreak/)** | **3.78 MiB**（3,979,687 字节；gzip 约 2.28 MB） | 原画质单文件 HTML；桌面 / 手机横屏；标题页有安卓 APK 下载入口 |
 | **[网页版单文件下载](学府校区·丧尸危机·实景重制版.html)** | 同上网页版 | 离线双击可玩；需要支持 WebGL 2 的现代浏览器 |
 | **[v8.1.2 Release](https://github.com/xuefu-campus-outbreak/xuefu-campus-outbreak/releases/tag/v8.1.2)** | — | APK、网页成品、源码 ZIP、SHA256SUMS |
 
@@ -48,7 +48,7 @@
 - 包名 `com.xuefu.outbreak` · versionName `8.1.2` · versionCode `81002` · minSdk 24（Android 7.0）· targetSdk 34
 - 应用名「泉外丧尸危机」；纯 Android WebView 壳 + 本地 `assets/index.html`，**不申请任何网络权限**，安装后完全离线运行。
 - 强制横屏（sensorLandscape）、沉浸式全屏、屏幕常亮；系统返回键先打开暂停菜单，再按一次退出。
-- 文件校验：`1551BDC42DC8EB032368D8ED391AD2790CE2209C945610EBA30B63B0C4FC26CF`（SHA-256）。
+- 文件校验：`9DF03B83BA88342845829E5A2D7A259646EF1D35C71F1AE7B52CBF7626C0C0E3`（SHA-256）。
 - 安装：下载后若系统提示「未知来源 / 外部应用」，允许当前浏览器/文件管理器安装即可；部分国产系统会再弹一次风险确认。
 - APK 源码（`MainActivity.java`、Manifest、图标）在 [`android/`](android/)；未在仓库中提交签名私钥，Release APK 使用维护者本地自签证书（v2 + v3 签名）。本构建环境无 Android 真机，APK 已做 `aapt2 dump badging`、`apksigner verify`、`zipalign -c` 与包内 HTML 哈希校验，未做真机启动测试（详见 [测试报告](docs/测试报告.md)）。
 

@@ -87,9 +87,9 @@ footer a{color:#b8c8b7}
       <div class="row"><span>画质</span><b>原画质：完整模型 + 全高画质渲染</b></div>
       <div class="row"><span>屏幕</span><b>横屏（自动左右横屏）</b></div>
       <div class="row"><span>签名</span><b>APK Signature v2 + v3（自签）</b></div>
-      <div class="hash" id="apkHash">SHA-256: 1551BDC42DC8EB032368D8ED391AD2790CE2209C945610EBA30B63B0C4FC26CF</div>
+      <div class="hash" id="apkHash">SHA-256: 9DF03B83BA88342845829E5A2D7A259646EF1D35C71F1AE7B52CBF7626C0C0E3</div>
       <button class="copy" id="copyHash" type="button">复制 SHA-256</button>
-      <div class="hash">网页版 SHA-256: 4B11248299CFD29A37BB4978F97A47A95C0DC3692172507FA127AEAE4825CF08</div>
+      <div class="hash">网页版 SHA-256: 87EA3FEFAA56BD4A8A190A8B68A08574FCD33BC3CC000276A865BCAE3556467A</div>
     </aside>
   </main>
 
@@ -111,8 +111,9 @@ footer a{color:#b8c8b7}
       <div class="card"><b>手机加载快 4 倍，画质一点不降</b>把只被丢弃的旧节点剔除后，对有效几何做<b>逐位可逆</b>的 delta 重排；在线版拆分 hash 资源：首屏约 2.37 MB / 3.3 秒，热启动 0 字节。仍是原始 39.84 MB 模型、完整阴影/环境反射/抗锯齿、手机 1.25× 像素比。</div>
       <div class="card"><b>手机手感：键位自定义</b>设置里可拖动 8 个触屏键（摇杆/疾跑/跳跃/指南/互动/投篮/传球/放下），按屏幕比例保存，刷新后保留；默认布局加大“投篮”与“指南”间距，不再互相压住。</div>
       <div class="card"><b>画质与音量可调</b>设置→画质：默认“原画质·无损”，另可手动切“流畅模式·省电”（重载生效，只降渲染开销，不删减模型贴图）；主音量 0–100 滑杆 + 静音，全部本地记忆。</div>
+      <div class="card"><b>后操场题词墙 + 铁艺围栏</b>旧“品学力行”浮空金字已隐藏，按实景照片建 <b>“发展体育运动 增强人民体质 毛泽东”深红石题词墙</b>（浅石框/柱/压顶）；挡土墙顶加 <b>88 立柱 + 948 竖杆的铁艺围栏</b>，楼梯口/东侧通道/题词墙留口。</div>
       <div class="card"><b>主菜单飘雪</b>主版本标题页加入轻量 Canvas 飘雪：不挡点击、不降画质，进入游戏即停绘；圣诞版仍用全屏雪。</div>
-      <div class="card"><b>后操场有台阶 + 实心挡土墙</b>西北侧 <b>10 级实体台阶</b>（5m 宽、2.132m 高，白踏步 + 红砖矮墙 + 钢柱）最上级与球场地面齐平；台面四周及东侧连接口补红砖挡土墙 + 白压顶 + 石基，封住 2m 高差，不再像悬空/空心，楼梯与地坪严丝合缝。</div>
+      <div class="card"><b>后操场有台阶 + 实心挡土墙 + 整圈填实</b>西北侧 <b>10 级实体台阶</b>（5m 宽、2.079m 高，白踏步 + 红砖矮墙 + 钢柱）与环形跑道齐平；台面四周及东侧连接口补红砖挡土墙 + 白压顶 + 石基，并把墙内缘到跑道之间的环带全部填成 <b>红跑道同色实心层</b>（678 点全周扫描 0 孔洞），不再悬空/露缝。</div>
       <div class="card"><b>🎄 圣诞特别版</b><a href="christmas.html">打开圣诞特别版 →</a><br>同一套 v8.1.2 场景与画质：飘雪、圣诞丝带、祝福条，**所有丧尸戴圣诞帽**，建筑加 7 个花环、3 棵圣诞树与 197 颗彩灯；不影响主版本。</div>
       <div class="card"><b>教室统一 &amp; 老修复保留</b>179 间教室按同一模板（原 167 间正西讲台 + 5 间沿街斜课堂 + 北庭连续化）；跑道围栏、26 圈双向扫查、367 个门洞、原画质默认等回归全部保留。旧 v8.0.x 链接已下架。</div>
     </div>
@@ -134,7 +135,7 @@ footer a{color:#b8c8b7}
 </div>
 <script>
 document.getElementById('copyHash').addEventListener('click', async function(){
-  const text='1551BDC42DC8EB032368D8ED391AD2790CE2209C945610EBA30B63B0C4FC26CF';
+  const text='9DF03B83BA88342845829E5A2D7A259646EF1D35C71F1AE7B52CBF7626C0C0E3';
   try{await navigator.clipboard.writeText(text);this.textContent='已复制 SHA-256 ✓';setTimeout(()=>this.textContent='复制 SHA-256',1800)}catch(e){this.textContent='请手动复制上方哈希'}
 });
 </script>

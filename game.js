@@ -543,6 +543,8 @@ function clearTrackPlants(o,n){
 function lowerOld(o,n){
  if(/^外场 · /.test(n)||/^品 学 力 行/.test(n))o.position.y+=REAR.level
  if(/^品 学 力 行/.test(n)&&o.matrixWorld.elements[12]>90)o.visible=false
+ // 旧“品学力行”金字原挂在旧舞台上；旧舞台已换成灰格栅场馆，这组字（含下划线版）在南侧会浮空 → 统一隐藏，由真实题词石墙替代。
+ if(/^品[ _]学[ _]力[ _]行/.test(n)&&o.position.x>40)o.visible=false
  if(/^街角 · 燕尾脊/.test(n)){
    // 把邻庙屋面向南退到围栏外，避免屋顶压住弯道。
    const r=REAR,a=o.geometry.attributes.position,m=o.matrixWorld.elements
@@ -692,6 +694,7 @@ function texture(kind,color){
  m.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <uv_vertex>','#include <uv_vertex>\n vec3 wp=(modelMatrix*instanceMatrix*vec4(position,1.)).xyz; vMapUv=abs(normal.y)>.5?wp.xz/2.4:vec2(abs(normal.x)>.5?wp.z:wp.x,wp.y)/2.4;')}
 }
 texture('brick','#8c5041');texture('tile','#d9d6c9');texture('pave','#bcaf9b');texture('sandbrick','#c9b189');texture('turf','#497649');texture('grass','#809745')
+texture('trackfill','#a84b45');mats.trackfill.roughness=.96
 mats.courtBrick=mats.brick.clone()
 mats.courtBrick.onBeforeCompile=mats.brick.onBeforeCompile
 mats.courtBrick.color.setHex(0xadbbc1)
@@ -1539,7 +1542,8 @@ colliders.push({name:'德文广场 · 升旗台',x0:-28.1,x1:-19.35,y0:7.25,y1:1
  }
  // 后操场 2m 抬高后的实体挡土墙：封住抬高台面四周（含东侧连接口），不再让红色场地面悬空/露底。
  // 墙顶/压顶与球场面 2.132m 齐平；西北楼梯处留 5m 开口，与梯侧砖墙对接。
- const RW_TOP=2.132, RW_TH=.36, RW_CAP=.14, RW_W=REAR.west, RW_E=REAR.east, RW_S=REAR.south, RW_N=REAR.north;
+const RW_TOP=2.079, RW_TH=.36, RW_CAP=.14, RW_W=REAR.west, RW_E=REAR.east, RW_S=REAR.south, RW_N=REAR.north;
+const FILL_TOP=2.077;
  {
   const wt=new THREE.Object3D();wt.name='后操场 · 高差挡土墙';wt.userData={perimeter:true,top:RW_TOP};scene.add(wt)
   const rwU=(u0,u1,vC)=>{const c=(u0+u1)/2,L=u1-u0;R(c,vC,0,L,RW_TH,RW_TOP-RW_CAP,'brick');R(c,vC,RW_TOP-RW_CAP,L+.08,RW_TH+.16,RW_CAP,0xe8e2d3);R(c,vC,0,L+.06,RW_TH+.07,.36,0x9e9a8e)}
@@ -1550,12 +1554,17 @@ colliders.push({name:'德文广场 · 升旗台',x0:-28.1,x1:-19.35,y0:7.25,y1:1
   rwV(RW_E+.18,RW_S,-16.39); rwV(RW_E+.18,7.91,RW_N);
   // 东侧窄连接口（u 29.1..29.8, v -16.39..7.91）同样做实体挡墙。
   rwU(RW_E,29.99,-16.39-.18); rwU(RW_E,29.99,7.91+.18); rwV(29.99,-16.39,7.91);
+  // 台面填实层：把挡土墙内缘到红色环场跑道(2.079m)之间原本露天/露土的 ~1.5m 环带与内部空腔全部盖成实心，
+  // 用红跑道同色纹理 'trackfill' 与跑道融为一体；顶面 2.077m 仅低于跑道 2mm，避免 z-fighting 也看不到接缝。
+  R((RW_W+RW_E)/2,(RW_S+RW_N)/2,0,RW_E-RW_W,RW_N-RW_S,FILL_TOP,'trackfill');
+  R((RW_E+29.99)/2,-4.24,0,29.99-RW_E,24.3,FILL_TOP,'trackfill');
+  {const ft=new THREE.Object3D();ft.name='后操场 · 台面填实层';ft.userData={top:FILL_TOP,fills:true};scene.add(ft)}
  }
  // 上后操场的实体楼梯：与 rearHeight 的西北坡道（u -32.38..-28.3,v=30.5±2.5）严格对齐。
- // 10 级 × 0.2132m 高、0.408m 深、5m 宽；最上级与 2.132m 球场/跑道面齐平，两侧砖砌矮墙 + 钢柱。
+ // 10 级 × 0.2079m 高、0.408m 深、5m 宽；最上级与 2.079m 环形跑道面齐平，两侧砖砌矮墙 + 钢柱。
  {
-  {const t=new THREE.Object3D();t.name='后操场 · 上台阶楼梯';t.userData={steps:10,width:5,rise:2,landing:2.132};scene.add(t)}
-  const H=2.132
+  {const t=new THREE.Object3D();t.name='后操场 · 上台阶楼梯';t.userData={steps:10,width:5,rise:2,landing:2.079};scene.add(t)}
+  const H=2.079
   for(let i=0;i<10;i++){
    const uc=-32.38+(i+.5)*.408, top=H*(i+1)/10
    R(uc,30.5,0,.408,5.0,top,i%2?0xc9c3b3:0xd4cebc)
@@ -1573,6 +1582,70 @@ colliders.push({name:'德文广场 · 升旗台',x0:-28.1,x1:-19.35,y0:7.25,y1:1
    }
   }
  }
+}
+// ——— 后操场南侧：真实题词石墙（发展体育运动 增强人民体质 毛泽东）+ 球场边界围栏 ———
+// 对照用户给的实景照片：深红磨光石面、浅色石框/石柱、石压顶，右侧/两侧深色铁艺围栏；
+// 替换原先悬空的旧“品学力行”金字（旧舞台已移除）。无碰撞，位于后操场南边界内的跑道上。
+{
+ const yawR=Math.atan2(REAR.c,REAR.s)
+ const R=(u,v,z,lu,lv,h,c,solid=false)=>{const [x,y]=rearPoint(u,v);box(x,y,z,lv,lu,h,c,solid,0,yawR)}
+ const WV=-36.66, WB=2.079
+ // 石墙主体：深红石面 + 花岗岩/浅石框、柱、压顶
+ R(0,WV,WB,11.75,.44,2.66,0x5a2729)
+ R(0,WV-.02,WB,12.35,.64,.35,0xb3a993)
+ R(0,WV-.02,WB+2.40,12.35,.68,.29,0xc4bba5)
+ R(0,WV-.02,WB+2.69,12.62,.84,.16,0xd7d0be)
+ R(-6.02,WV-.02,WB,.46,.70,2.68,0xb8ae98); R(6.02,WV-.02,WB,.46,.70,2.68,0xb8ae98)
+ R(-6.02,WV-.02,WB+2.68,.56,.80,.10,0xdad4c4); R(6.02,WV-.02,WB+2.68,.56,.80,.10,0xdad4c4)
+ // 题词面：Canvas 1536×300（深红磨光石 + 金色毛体 + 石框），与实景照片同文。
+ const cv=document.createElement('canvas');cv.width=1536;cv.height=300;const g=cv.getContext('2d')
+ g.fillStyle='#b8ad96';g.fillRect(0,0,1536,300)
+ for(let i=0;i<9000;i++){g.fillStyle=Math.random()<.5?'rgba(255,250,235,.16)':'rgba(70,58,42,.16)';g.fillRect(Math.random()*1536,Math.random()*300,1+Math.random()*2,1+Math.random()*2)}
+ g.strokeStyle='rgba(55,45,32,.42)';g.lineWidth=2
+ for(let x=0;x<1536;x+=128){g.beginPath();g.moveTo(x,0);g.lineTo(x,38);g.moveTo(x,262);g.lineTo(x,300);g.stroke()}
+ for(let x=64;x<1536;x+=148){g.beginPath();g.moveTo(x,38);g.lineTo(x,262);g.stroke()}
+ g.strokeRect(1,1,1534,298); g.strokeRect(38,38,1460,224)
+ const gr=g.createLinearGradient(0,48,0,252);gr.addColorStop(0,'#5c2327');gr.addColorStop(.5,'#4d1c21');gr.addColorStop(1,'#60292b')
+ g.fillStyle=gr;g.fillRect(62,48,1412,204)
+ g.strokeStyle='rgba(20,7,9,.32)';g.lineWidth=1.6
+ for(let x=62;x<=1474;x+=168){g.beginPath();g.moveTo(x,48);g.lineTo(x,252);g.stroke()}
+ for(let y of [116,185]){g.beginPath();g.moveTo(62,y);g.lineTo(1474,y);g.stroke()}
+ g.fillStyle='rgba(255,210,175,.045)';g.fillRect(62,48,1412,26)
+ function brush(text,cx,cy,size,step){
+  g.save();g.font='bold '+size+'px KaiTi, STKaiti, STXingkai, "Microsoft YaHei", serif';g.textAlign='center';g.textBaseline='middle'
+  for(let i=0;i<text.length;i++){
+   g.save();g.translate(cx+(i-(text.length-1)/2)*step,cy+Math.sin(i*1.9)*size*.035);g.rotate((i%2?1:-1)*.026)
+   g.fillStyle='#e7c77d';g.shadowColor='rgba(15,5,5,.65)';g.shadowBlur=5;g.shadowOffsetY=4;g.fillText(text[i],0,0);g.restore()
+  }
+  g.restore()
+ }
+ brush('发展体育运动',652,106,92,126);brush('增强人民体质',606,204,92,126);brush('毛泽东',1322,230,52,64)
+ const tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=8
+ const [fx,fy]=rearPoint(0,WV+.225)
+ const mm=new THREE.Mesh(new THREE.PlaneGeometry(10.9,2.04),new THREE.MeshBasicMaterial({map:tex}))
+ mm.position.set(fx,WB+.355+1.02,-fy);mm.rotation.y=yawR+Math.PI/2;mm.name='后操场 · 毛主席题词墙'
+ mm.userData.inscription='发展体育运动 增强人民体质 毛泽东';scene.add(mm)
+ // ——— 球场边界围栏：深色铁艺立柱 + 上下横杆 + 密排竖杆，坐在挡土墙压顶上；楼梯口/东侧通道/题词墙处留口 ———
+ const steelF=0x354d49, capW=0xd8d2c4, gapHalf=6.72
+ let posts=0,pickets=0
+ function postAt(u,v){R(u,v,WB,.075,.075,1.05,steelF);R(u,v,WB+1.05,.11,.11,.045,capW);R(u,v,WB+1.03,.055,.055,.11,steelF);posts++}
+ function railU(a,b,v){
+  if(b-a<.5)return
+  const n=Math.max(1,Math.round((b-a)/2.7));for(let i=0;i<=n;i++)postAt(a+(b-a)*i/n,v)
+  for(let z of [.52,.93])R((a+b)/2,v,WB+z,b-a,.052,.055,0x4b6660)
+  for(let u=a+.13;u<b-.08;u+=.23){R(u,v,WB+.17,.027,.027,.73,steelF);pickets++}
+ }
+ function railV(u,a,b){
+  if(b-a<.5)return
+  const n=Math.max(1,Math.round((b-a)/2.7));for(let i=0;i<=n;i++)postAt(u,a+(b-a)*i/n)
+  for(let z of [.52,.93])R(u,(a+b)/2,WB+z,.052,b-a,.055,0x4b6660)
+  for(let v=a+.13;v<b-.08;v+=.23){R(u,v,WB+.17,.027,.027,.73,steelF);pickets++}
+ }
+ railU(REAR.west,REAR.east,REAR.north+.18)
+ railU(REAR.west,-gapHalf,REAR.south-.18);railU(gapHalf,REAR.east,REAR.south-.18)
+ railV(REAR.west-.18,REAR.south,30.5-2.62);railV(REAR.west-.18,30.5+2.62,REAR.north)
+ railV(REAR.east+.18,REAR.south,-16.39);railV(REAR.east+.18,7.91,REAR.north)
+ const fm=new THREE.Object3D();fm.name='后操场 · 边界围栏';fm.userData={posts,pickets,height:1.05,steel:true};scene.add(fm)
 }
 // ——— 回字楼内院（051b2）：E1 南立面深红褐竖肋 + 米白条 + 顶部白女儿墙/细栏杆 ———
 {
