@@ -1243,6 +1243,82 @@ for(let x of [-3.55,4.4,13.28])for(let y of [82.95,85.05])box(x,y,0,.24,.24,3.31
 for(let y of [73.2,77.9])box(13.29,y,0,.24,.24,3.31,steel,true)
 for(let j=0;j<10;j++)box(-5.4+j*.62,82,0,.21,.21,.45,0x9e998a,true)
 
+// ——— 21345：北庭→回字楼路段（绿玻璃雨棚 / 身边榜样照片墙 / 灰圆柱柱廊）———
+// 面向南时屏幕左侧是东侧：E1 西立面（x≈8.3，y60.8..72.3）挂深绿钢架绿玻璃长雨棚（21345 0–8s 左侧）。
+{
+ const green=0x1d4b42, ya=65.7, yb=72.15, zz=3.36
+ // 靠墙 ledger、外沿梁、每 .9m 一道钢梁；玻璃为青绿半透明，整体挑出约 1.6m
+ box(8.2,68.9,zz,.11,6.5,.17,green)
+ box(6.55,68.9,zz,.10,6.5,.17,green)
+ for(let y=ya+.2;y<yb;y+=.88)box(7.36,y,zz-.02,1.68,.085,.15,green)
+ for(let y=ya+.65;y<yb;y+=.88){box(7.37,y,zz+.085,1.62,.75,.035,'glass');box(7.37,y,zz+.17,1.62,.03,.045,0x2f685a)}
+ for(const y of [66.4,69.05,71.7]){
+  box(8.04,y,0,.1,.1,3.35,green)
+  box(8.04,y,0,.22,.22,.13,0x9c9e8d)
+  box(8.04,y,3.05,.08,.92,.08,green)
+ }
+ box(8.17,68.9,zz+.2,.2,6.52,.09,green)
+ box(6.57,68.9,zz+.17,.08,6.52,.09,green)
+}
+// 西侧 N2 东立面（x≈3.0，y61.05..70.2）：“身边榜样”大幅照片墙 + 白门洞（21345 0–8s 右侧）
+{
+ const x=3.04, wy=65.35, wz=2.2, ww=4.9, wh=3.38
+ const c=document.createElement('canvas');c.width=1024;c.height=640;const q=c.getContext('2d')
+ q.fillStyle='#e9e4d6';q.fillRect(0,0,1024,640)
+ q.fillStyle='#9f2633';q.fillRect(0,0,1024,108);q.fillStyle='#f6e3b1';q.fillRect(0,104,1024,5)
+ q.textAlign='left';q.textBaseline='middle';q.fillStyle='#ffe9b7';q.font='bold 70px "Microsoft YaHei",sans-serif';q.fillText('身边榜样',26,55)
+ q.textAlign='right';q.font='600 25px Georgia, serif';q.fillText('ROLE MODELS AROUND US',1002,58)
+ const skins=['#efc7a2','#e8b48d','#f2d1ad','#d9a67f','#f0c8aa'], hairs=['#2a211c','#352721','#1d1c1c','#3c2a22']
+ for(let r=0;r<4;r++)for(let col=0;col<8;col++){
+  const cw=118,ch=118,x0=24+col*124,y0=126+r*124,k=r*8+col
+  q.fillStyle=['#cddcde','#d9d3c0','#d6dce8','#e5d9cb'][k%4];q.fillRect(x0,y0,cw,ch)
+  q.fillStyle='#ffffff';q.fillRect(x0+4,y0+4,cw-8,ch-8)
+  q.fillStyle=['#9dbbcb','#b3c9d5','#c4d6cc','#d8c6ac'][(k+1)%4];q.fillRect(x0+8,y0+8,cw-16,ch-16)
+  // 白衬衫、肩线、领带、头肩剪影（示意肖像，不写真实姓名）
+  q.fillStyle='#f3f1e8';q.beginPath();q.moveTo(x0+20,y0+ch-8);q.quadraticCurveTo(x0+cw*.5,y0+78,x0+cw-20,y0+ch-8);q.closePath();q.fill()
+  q.fillStyle=['#8d2d3a','#274b77','#325e49','#7c4d2c'][k%4];q.beginPath();q.moveTo(x0+cw*.5-8,y0+95);q.lineTo(x0+cw*.5+8,y0+95);q.lineTo(x0+cw*.5+12,y0+ch-10);q.lineTo(x0+cw*.5-12,y0+ch-10);q.closePath();q.fill()
+  q.fillStyle=skins[k%skins.length];q.beginPath();q.ellipse(x0+cw*.5,y0+61,24,29,0,0,TAU);q.fill()
+  q.fillStyle='#2d2420';q.beginPath();q.ellipse(x0+cw*.5,y0+38,27,21,0,Math.PI,TAU);q.fill()
+  q.fillStyle=hairs[k%hairs.length];q.beginPath();q.ellipse(x0+cw*.5-6,y0+32,29,18,-.15,Math.PI,TAU);q.fill()
+  q.fillStyle='#5a4636';q.beginPath();q.ellipse(x0+cw*.5-8,y0+61,2.3,2.8,0,0,TAU);q.ellipse(x0+cw*.5+8,y0+61,2.3,2.8,0,0,TAU);q.fill()
+  q.strokeStyle='#a45b55';q.lineWidth=2;q.beginPath();q.arc(x0+cw*.5,y0+71,8,.18,Math.PI-.18);q.stroke()
+  if(k%7===0){q.strokeStyle='#3f3d38';q.lineWidth=1.8;q.beginPath();q.arc(x0+cw*.5-8,y0+61,6.5,0,TAU);q.arc(x0+cw*.5+8,y0+61,6.5,0,TAU);q.moveTo(x0+cw*.5-1.5,y0+61);q.lineTo(x0+cw*.5+1.5,y0+61);q.stroke()}
+  q.fillStyle='#f7f4ea';q.fillRect(x0+20,y0+ch-14,cw-40,8);q.fillStyle='#9a9b96';q.fillRect(x0+29,y0+ch-11,cw-58,3)
+  q.fillStyle='#c9b98f';q.fillRect(x0+5,y0+ch-5,cw-10,3)
+ }
+ q.fillStyle='#9f2633';q.fillRect(0,627,1024,13)
+ const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=8
+ const panel=new THREE.Mesh(new THREE.PlaneGeometry(ww,wh),new THREE.MeshBasicMaterial({map:tex}))
+ panel.position.set(x,wz,-wy);panel.rotation.y=Math.PI/2;panel.name='身边榜样 · 学生肖像墙';scene.add(panel)
+ // 深色木边框
+ box(x+.04,wy,wz-wh/2-.08,.09,ww+.25,.13,0x4a3328)
+ box(x+.04,wy,wz+wh/2+.08,.09,ww+.25,.13,0x4a3328)
+ for(const y of [wy-ww/2-.1,wy+ww/2+.1])box(x+.04,y,wz-.08,.09,.16,wh+.25,0x4a3328)
+ // 白门洞 + 深色玻璃门（照片墙北侧）
+ const dy=69.65
+ for(const oy of [-1.05,1.05])box(x+.05,dy+oy,.02,.11,.14,2.78,white)
+ box(x+.05,dy,2.67,.11,2.24,.13,white)
+ box(x+.02,dy,.02,.075,1.84,2.62,0x1b3331)
+ box(x+.07,dy,1.38,.045,.045,2.48,0xcaccc5)
+ box(x+.075,dy-.4,1.05,.03,.035,.34,0xcfb475)
+}
+// 过桥后道路西侧（屏幕右侧）：灰色圆柱柱廊（21345 12–23s），外仍为草地/树/跑道。
+{
+ const colMat=new THREE.MeshStandardMaterial({color:0xaab0ad,roughness:.58,metalness:.08})
+ for(const y of [46.7,50.9,55.1,59.3]){
+  const c=new THREE.Mesh(new THREE.CylinderGeometry(.31,.35,3.78,20),colMat)
+  c.position.set(2.72,1.89,-y);c.castShadow=!LOW;c.receiveShadow=!LOW;c.name='回字楼侧廊 · 灰色圆柱';scene.add(c)
+  box(2.72,y,0,.86,.86,.16,0xb9bdb8,true);box(2.72,y,3.76,.84,.84,.18,0xc5c8c0,true)
+  colliders.push({name:'回字楼侧廊圆柱',x0:2.32,x1:3.12,y0:y-.38,y1:y+.38,b:0,h:3.95})
+ }
+ // 薄板雨廊：白色廊底 + 浅灰压顶 + 边梁；不挡跑道，只占 x0.65..3.7。
+ box(2.15,52.95,3.82,3.02,15.5,.14,white)
+ box(2.15,52.95,3.96,3.14,15.62,.24,0xb8b9b0)
+ box(0.72,52.95,3.66,.17,15.55,.29,0xbfc2bb)
+ box(2.15,45.26,3.66,3.1,.17,.29,0xbfc2bb)
+ for(const y of [48.8,53,57.2])box(2.2,y,3.79,.99,.2,.035,'light')
+}
+
 
 // West practice court
 box(-69,31,-3.61,7.42,18,.049,0x377e6c)
