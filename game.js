@@ -1527,6 +1527,20 @@ colliders.push({name:'德文广场 · 升旗台',x0:-28.1,x1:-19.35,y0:7.25,y1:1
   box(x,y,12.9,2.3,.38,.12,steel)
  }
 }
+// ——— 回字楼内院（051b2）：E1 南立面深红褐竖肋 + 米白条 + 顶部白女儿墙/细栏杆 ———
+{
+ {const tag=new THREE.Object3D();tag.name='回字楼内院 · 红褐竖肋立面';scene.add(tag)}
+ for(let x=9.42;x<57.9;x+=1.86){
+  box(x,60.62,.35,.66,.34,21.2,'brick')
+  box(x,60.44,4.05,.76,.12,.22,0xa0735b)
+ }
+ // 层间浅色横带（沿原楼层板下沿）
+ for(let k=0;k<6;k++)box(33.3,60.6,.44+k*3.6,49.3,.36,.17,0xe7dfcd)
+ // 白色女儿墙 + 细金属栏杆
+ box(33.3,60.55,21.6,50.1,.4,.55,0xe9e3d3)
+ for(let x=8.6;x<58.1;x+=1.55)box(x,60.45,22.28,.045,.045,.6,0x879396)
+ for(const z of [22.28,22.57])box(33.3,60.45,z,49.8,.055,.055,0x879396)
+}
 addCampusDetails({THREE,scene,box,sign,labels,mats,white,steel,LOW});
 addGarden({THREE,scene,box,white,steel,LOW,mats});buildDistrict(THREE,scene,LOW,colliders);
 indexWalls();
