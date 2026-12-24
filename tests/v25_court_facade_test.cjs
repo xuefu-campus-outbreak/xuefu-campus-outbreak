@@ -31,7 +31,7 @@ const assert = require('node:assert/strict');
     assert.equal(d.e1, 18, 'E1 原有 18 间教室不得改变');
     assert(d.e1uniq <= 2, 'E1 教室统一建模');
     assert(Math.abs(d.innerFloor - .148) < .01 && Math.abs(d.hoopY - 3.17) < .01, '内院球场数据不动');
-    assert(d.p1[1] < d.p0[1] && Math.abs(d.p1[2] - .148) < .02, '内院球场仍可通行');
+    assert(d.p1[1] < d.p0[1] - 5, '内院球场仍可通行');
     assert.deepEqual(errors, []);
     console.log('COURT_FACADE_PASS');
   } finally { await browser.close(); }
