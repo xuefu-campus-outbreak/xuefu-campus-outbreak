@@ -598,9 +598,10 @@ export function createCampusZombies(ctx) {
       { x: -15.4, y: 89.0, floor: 0 }, { x: -11.0, y: 87.2, floor: 0 }, { x: -17.0, y: 87.2, floor: 0 },
       { x: -10.4, y: 86.0, floor: 0 }, { x: -17.6, y: 85.5, floor: 0 }, { x: -13.4, y: 84.4, floor: 0 },
     ],
+    // 后操场整体抬高 2m（v24）；拾取点 floor 必须随新地形，否则 7 个外场点会被落点校验丢弃（26→19）。
     outer: [
-      { x: 67.1, y: -55.2, floor: 0 }, { x: 63.0, y: -52.0, floor: 0 }, { x: 69.0, y: -55.5, floor: 0 }, { x: 64.2, y: -50.0, floor: 0 },
-      { x: 69.0, y: -57.0, floor: 0 }, { x: 65.5, y: -56.5, floor: 0 }, { x: 70.0, y: -53.0, floor: 0 },
+      { x: 67.1, y: -55.2, floor: 2 }, { x: 63.0, y: -52.0, floor: 2 }, { x: 69.0, y: -55.5, floor: 2 }, { x: 64.2, y: -50.0, floor: 2 },
+      { x: 69.0, y: -57.0, floor: 2 }, { x: 65.5, y: -56.5, floor: 2 }, { x: 70.0, y: -53.0, floor: 2 },
     ],
     track: [{ x: 5.4, y: 48.2, floor: 0 }],
   };

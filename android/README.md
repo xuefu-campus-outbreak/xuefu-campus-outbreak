@@ -4,7 +4,7 @@
 
 - 包名：`com.xuefu.outbreak`
 - 应用名：`泉外丧尸危机`
-- versionName `8.0.1` / versionCode `80001`
+- versionName `8.1.0` / versionCode `81000`
 - minSdk 24（Android 7.0）/ targetSdk 34
 - `sensorLandscape` 强制横屏；沉浸式全屏；保持屏幕常亮
 - 不申请任何权限（**无 INTERNET**）；本地 `file:///android_asset/index.html`；完全离线
@@ -68,19 +68,19 @@ keytool -genkeypair -keystore build\release.keystore -alias quanwai -keyalg RSA 
   -dname 'CN=Quanwai Outbreak, OU=Game, O=Xuefu Campus Outbreak, L=Quanzhou, ST=Fujian, C=CN'
 apksigner sign --ks build\release.keystore --ks-key-alias quanwai `
   --ks-pass 'pass:你的密码' --key-pass 'pass:你的密码' `
-  --out ..\downloads\quanwai-outbreak-v8.0.1.apk build\aligned.apk
+  --out ..\downloads\quanwai-outbreak-v8.1.0.apk build\aligned.apk
 
 # 7) 验证
-apksigner verify --verbose --print-certs ..\downloads\quanwai-outbreak-v8.0.1.apk
-aapt dump badging ..\downloads\quanwai-outbreak-v8.0.1.apk
-zipalign -c -v 4 ..\downloads\quanwai-outbreak-v8.0.1.apk
+apksigner verify --verbose --print-certs ..\downloads\quanwai-outbreak-v8.1.0.apk
+aapt dump badging ..\downloads\quanwai-outbreak-v8.1.0.apk
+zipalign -c -v 4 ..\downloads\quanwai-outbreak-v8.1.0.apk
 ```
 
 `build.cjs` 只负责网页单文件；Android 壳与网页成品无编译耦合，改网页后重新复制 `assets\index.html` 并重签 APK 即可。
 
-## Release v8.0.1 的签名信息
+## Release v8.1.0 的签名信息
 
-- APK：`downloads/quanwai-outbreak-v8.0.1.apk`（10,290,058 字节；SHA-256 `13F374155B5651FE21457BAF29105714A16B00E3F75316796206BC9AFCD4E31A`）
+- APK：`downloads/quanwai-outbreak-v8.1.0.apk`（2,405,258 字节；SHA-256 `403E33EA1CE99C803B157BC3DB9D29F0ABB523C983682E0044F7A5A4AB9D195F`）
 - 自签证书：`CN=Quanwai Outbreak, OU=Game, O=Xuefu Campus Outbreak, L=Quanzhou, ST=Fujian, C=CN`
 - 证书 SHA-256：`D6:FE:91:EB:0C:96:4D:B9:DD:A8:79:BE:7A:42:01:AC:D0:89:F2:80:A4:8D:93:9C:B8:5C:14:0E:AD:B7:56:9`
 - APK Signature Scheme v2 ✅ / v3 ✅（minSdk 24，无需 v1）
