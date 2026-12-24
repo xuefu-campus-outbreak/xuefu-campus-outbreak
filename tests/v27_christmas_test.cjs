@@ -24,18 +24,30 @@ const assert = require('node:assert/strict');
     assert(d.xmas && d.snow && d.snowW > 0, '应启用 xmas 主题与雪 Canvas');
     assert(d.hi.includes('圣诞快乐'), '应有圣诞祝福条');
     await page.screenshot({ path: path.resolve(__dirname, '../../../work/takeover/previews/xmas_start.png') }).catch(() => {});
-    await page.locator('#tourBtn').click(); await page.waitForTimeout(900);
-    const st = await page.evaluate(() => ({ ready: __game.state.ready, started: __game.state.started, err: window.__xmasErr || null }));
-    assert(st.ready && st.started, '圣诞特别版应可正常进入漫游');
+    await page.locator('#startBtn').click(); await page.waitForTimeout(1800);
+    await page.evaluate(() => { if (!__game.zombies.debug.S.zombies.length) __game.zombies.debug.spawnZombie('walker'); });
+    await page.waitForTimeout(350);
+    const st = await page.evaluate(() => {
+      const g = __game, zs = g.zombies.debug.S.zombies, decor = g.scene.getObjectByName('圣诞特别版 · 校园圣诞装饰');
+      return { ready: g.state.ready, started: g.state.started, xmasMode: window.__XMAS_MODE__ === true,
+        decor: decor ? decor.children.reduce((o, c) => { o[c.name] = (o[c.name] || 0) + (c.name === '圣诞彩灯' ? c.count : 1); return o; }, {}) : null,
+        zombies: zs.length, hats: zs.map(z => !!z.group.userData.headG.getObjectByName('santa-hat')) };
+    });
+    console.log('XMAS_3D', JSON.stringify(st));
+    assert(st.ready && st.started, '圣诞特别版应可正常进入战斗/漫游');
+    assert(st.xmasMode && st.decor, '圣诞版应加载 3D 圣诞装饰组');
+    assert(st.decor['圣诞花环'] === 7 && st.decor['圣诞树'] === 3 && st.decor['圣诞彩灯'] > 100, '花环/圣诞树/彩灯数量应正确');
+    assert(st.zombies > 0 && st.hats.length === st.zombies && st.hats.every(Boolean), '圣诞版所有丧尸都应戴圣诞帽（含小/中/大胖子与普通僵尸）');
     await page.screenshot({ path: path.resolve(__dirname, '../../../work/takeover/previews/xmas_play.png') }).catch(() => {});
     assert.deepEqual(errors, []);
     // 主版本不带 xmas。
     const p2 = await browser.newPage({ viewport: { width: 900, height: 600 } });
     await p2.goto(pathToFileURL(path.resolve('学府校区·丧尸危机·实景重制版.html')).href);
     await p2.waitForSelector('#startBtn:enabled', { timeout: 90000 });
-    const main = await p2.evaluate(() => ({ xmas: document.documentElement.classList.contains('xmas'), snow: !!document.getElementById('xmasSnow'), title: document.title }));
+    const main = await p2.evaluate(() => ({ xmas: document.documentElement.classList.contains('xmas'), snow: !!document.getElementById('xmasSnow'), title: document.title,
+      xmasMode: window.__XMAS_MODE__ === true, decor: !!__game.scene.getObjectByName('圣诞特别版 · 校园圣诞装饰') }));
     console.log('MAIN', JSON.stringify(main));
-    assert(!main.xmas && !main.snow && !main.title.includes('圣诞'), '主版本不应带圣诞主题');
+    assert(!main.xmas && !main.snow && !main.title.includes('圣诞') && !main.xmasMode && !main.decor, '主版本不应带圣诞主题/装饰/圣诞帽');
     await p2.close(); await page.close();
     console.log('CHRISTMAS_PASS');
   } finally { await browser.close(); }

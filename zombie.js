@@ -992,6 +992,20 @@ export function createCampusZombies(ctx) {
     for (const sx of [-1, 1]) { const eye = new THREE.Mesh(zGeo.eye, eyeMat); eye.position.set(sx * .086, .036, .223); headG.add(eye); }
     const hair = new THREE.Mesh(zGeo.hair, mat(type === 'runner' ? 0x292826 : 0x30342d, .95, 0)); hair.scale.set(fat ? 1.08 : 1, fat ? 1.12 : 1.02, .98); hair.position.y = .02; headG.add(hair);
     if (fat) { const chin = new THREE.Mesh(zGeo.abdomen, skinDark); chin.position.set(0, -.19, .09); chin.scale.set(.9, .45, .6); headG.add(chin); }
+    // 圣诞特别版：全部丧尸戴红色圣诞帽（白绒边 + 白绒球），随头部转动；主版本不触发。
+    if (typeof window !== 'undefined' && window.__XMAS_MODE__ === true) {
+      const hat = new THREE.Group(); hat.name = 'santa-hat';
+      const hatRed = new THREE.MeshStandardMaterial({ color: 0xbf282f, roughness: .78 });
+      const hatFur = new THREE.MeshStandardMaterial({ color: 0xf5f0e4, roughness: .93 });
+      const cone = new THREE.Mesh(new THREE.ConeGeometry(.275, .43, 14), hatRed);
+      cone.position.set(.025, .47, -.015); cone.rotation.set(-.16, 0, .17); cone.castShadow = true; hat.add(cone);
+      const brim = new THREE.Mesh(new THREE.TorusGeometry(.228, .072, 9, 22), hatFur);
+      brim.rotation.x = Math.PI / 2; brim.position.set(0, .275, .005); brim.castShadow = true; hat.add(brim);
+      const pom = new THREE.Mesh(new THREE.SphereGeometry(.082, 8, 6), hatFur);
+      pom.position.set(.105, .675, -.085); pom.castShadow = true; hat.add(pom);
+      hat.scale.set(fat ? 1.07 : 1, fat ? 1.06 : 1, fat ? 1.07 : 1);
+      headG.add(hat);
+    }
     const eyeGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: cfg.eye, transparent: true, opacity: .30, blending: THREE.AdditiveBlending, depthWrite: false })); eyeGlow.scale.setScalar(fat ? .62 : .52); eyeGlow.position.set(0, 1.6, .2); body.add(eyeGlow);
     root.userData = { body, legL, legR, armL, armR, headG, eyeL: headG.children.find(o => o.material === eyeMat), eyeR: null, torso, cfg, phase: Math.random() * TAU, belly: fat ? belly : null, bellyBase: fat ? belly.scale.clone() : null };
     // 动画代码通过 eyeL / eyeR 做瞳孔缩放（只需要存在即可）

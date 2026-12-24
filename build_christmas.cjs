@@ -52,6 +52,8 @@ const js = `
 })();
 </script>`;
 
+// 必须在主脚本之前设置：game.js / zombie.js 用它来加 3D 圣诞装饰与僵尸圣诞帽；主版本没有这个标记。
+html = html.replace('<head>', '<head>\n<script>window.__XMAS_MODE__=true;</script>');
 html = html.replace(/<title>[^<]*<\/title>/, '<title>泉外丧尸危机 · 圣诞特别版</title>');
 if (!html.includes('</body>')) { console.error('no </body>'); process.exit(1); }
 const out = html.replace('</body>', css + '\n' + js + '\n</body>');

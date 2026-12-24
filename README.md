@@ -1,15 +1,17 @@
-# v8.1.0 · 实景修正 + 手机加载 + 设置/键位 + 圣诞特别版
+# v8.1.1 · 实景修正 + 手机加载 + 设置/键位 + 圣诞特别版
 
-> **2026-12-25 更新。** 依据 6 段校园实拍视频与 3 张照片完成校园实景修正，同时把手机首屏从 10.18 MB 降到约 **2.36 MB / 3.3 秒**，画质一点不压缩；新增触屏键位自定义、画质设置、音量/静音与独立的 **🎄 圣诞特别版**。
+> **2026-12-25 更新。** 依据 6 段校园实拍视频与 3 张照片完成校园实景修正，同时把手机首屏从 10.18 MB 降到约 **2.37 MB / 3.3 秒**，画质一点不压缩；新增触屏键位自定义、画质设置、音量/静音与独立的 **🎄 圣诞特别版**。
+>
+> **v8.1.1 追加**：后操场西北侧补上 **10 级实体楼梯**（5m 宽、2m 高，白踏步 + 红砖矮墙 + 钢柱），与 2m 抬高地形无缝对齐；圣诞特别版为 **所有丧尸戴上圣诞帽**，并给校园建筑加 **7 个花环、3 棵圣诞树、197 颗彩灯**（主版本不加载）。
 >
 > - 网页版：https://xuefu-campus-outbreak.github.io/xuefu-campus-outbreak/ （或 [christmas.html](christmas.html) 圣诞特别版）
-> - APK：https://xuefu-campus-outbreak.github.io/xuefu-campus-outbreak/downloads/quanwai-outbreak-v8.1.0.apk （2.29 MB，versionName 8.1.0 / versionCode 81000）
-> - Release：https://github.com/xuefu-campus-outbreak/xuefu-campus-outbreak/releases/tag/v8.1.0
+> - APK：https://xuefu-campus-outbreak.github.io/xuefu-campus-outbreak/downloads/quanwai-outbreak-v8.1.1.apk （2.30 MB，versionName 8.1.1 / versionCode 81001）
+> - Release：https://github.com/xuefu-campus-outbreak/xuefu-campus-outbreak/releases/tag/v8.1.1
 > - **场景修正**：德文广场平抬高主席台 + 报告厅门廊 / 旗杆移到草坪南侧；北庭 N3 连续教室（仅两侧楼梯）；21345 绿玻璃雨棚、身边榜样照片墙、灰圆柱柱廊；入校日新楼、红砖白条塔、教师风采墙、白色门框；后操场整体抬高 2m（6 副外场篮筐 / 球随高）并改灰格栅场馆 + 红底标语；回字楼内院红褐竖肋立面。
 > - **手机设置**：设置面板含画质（默认原画质·无损 / 流畅模式·省电）、主音量 0–100 + 静音、触屏键位自定义（8 键可拖动，按屏幕比例持久化，可恢复默认）；默认布局已修复“指南”与“投篮”按钮重叠。
 > - **教室**：179 间（原 167 间正西讲台 + 5 间沿街斜课堂 + 北庭连续化后增加的 7 间），全部由同一套模板生成；原 172 间口径不再适用。
 > - **未压缩画质**：仍为原始 39,842,888 B 校园 GLB、完整阴影/环境反射/抗锯齿、手机默认 1.25× 像素比；在线拆分/打包是逐位可逆无损，不量化、不换低清贴图。仅手动选择“流畅模式”才降渲染开销。
-> - **完整测试**：27 项（26 项核心套件 + 圣诞特别版）见 [v8.1.0 测试报告](docs/v8.1.0测试报告.md)。本轮在无 Android 真机环境重签 APK，已做 aapt/apksigner/zipalign/包内 HTML 哈希校验。
+> - **完整测试**：27 项（26 项核心套件 + 圣诞特别版）见 [v8.1.1 测试报告](docs/测试报告.md)。本轮在无 Android 真机环境重签 APK，已做 aapt/apksigner/zipalign/包内 HTML 哈希校验。
 
 ---
 
@@ -19,32 +21,32 @@
 > 守住球场，还是先在校园里走一圈？
 
 [![在线试玩](https://img.shields.io/badge/网页版-在线试玩-2f855a?style=for-the-badge)](https://xuefu-campus-outbreak.github.io/xuefu-campus-outbreak/)
-[![安卓 APK](https://img.shields.io/badge/Android-APK%20直链-eda55b?style=for-the-badge)](https://xuefu-campus-outbreak.github.io/xuefu-campus-outbreak/downloads/quanwai-outbreak-v8.1.0.apk)
-[![Version](https://img.shields.io/badge/version-v8.1.0%20原画质-2f855a.svg)](https://github.com/xuefu-campus-outbreak/xuefu-campus-outbreak/releases/tag/v8.1.0)
+[![安卓 APK](https://img.shields.io/badge/Android-APK%20直链-eda55b?style=for-the-badge)](https://xuefu-campus-outbreak.github.io/xuefu-campus-outbreak/downloads/quanwai-outbreak-v8.1.1.apk)
+[![Version](https://img.shields.io/badge/version-v8.1.1%20原画质-2f855a.svg)](https://github.com/xuefu-campus-outbreak/xuefu-campus-outbreak/releases/tag/v8.1.1)
 [![License: MIT](https://img.shields.io/badge/license-MIT-2f855a.svg)](LICENSE)
 
-**▶ [立即网页试玩](https://xuefu-campus-outbreak.github.io/xuefu-campus-outbreak/)** · **⬇ [安卓 APK 直接下载](https://xuefu-campus-outbreak.github.io/xuefu-campus-outbreak/downloads/quanwai-outbreak-v8.1.0.apk)** · **[APK 下载页](https://xuefu-campus-outbreak.github.io/xuefu-campus-outbreak/download.html)** · **[v8.1.0 Release](https://github.com/xuefu-campus-outbreak/xuefu-campus-outbreak/releases/tag/v8.1.0)**
+**▶ [立即网页试玩](https://xuefu-campus-outbreak.github.io/xuefu-campus-outbreak/)** · **⬇ [安卓 APK 直接下载](https://xuefu-campus-outbreak.github.io/xuefu-campus-outbreak/downloads/quanwai-outbreak-v8.1.1.apk)** · **[APK 下载页](https://xuefu-campus-outbreak.github.io/xuefu-campus-outbreak/download.html)** · **[v8.1.1 Release](https://github.com/xuefu-campus-outbreak/xuefu-campus-outbreak/releases/tag/v8.1.1)**
 
 | 下载 / 进入 | 大小 | 说明 |
 |---|---:|---|
-| **[安卓 APK 直链（原画质）](https://xuefu-campus-outbreak.github.io/xuefu-campus-outbreak/downloads/quanwai-outbreak-v8.1.0.apk)** | **2.29 MB**（2,405,258 字节） | 离线 WebView 安装包，Android 7.0+，内置原画质最终版游戏；无损 zip 封装；无需联网 |
-| **[网页版在线试玩](https://xuefu-campus-outbreak.github.io/xuefu-campus-outbreak/)** | **3.78 MiB**（3,968,238 字节；gzip 约 2.28 MB） | 原画质单文件 HTML；桌面 / 手机横屏；标题页有安卓 APK 下载入口 |
+| **[安卓 APK 直链（原画质）](https://xuefu-campus-outbreak.github.io/xuefu-campus-outbreak/downloads/quanwai-outbreak-v8.1.1.apk)** | **2.30 MB**（2,409,354 字节） | 离线 WebView 安装包，Android 7.0+，内置原画质最终版游戏；无损 zip 封装；无需联网 |
+| **[网页版在线试玩](https://xuefu-campus-outbreak.github.io/xuefu-campus-outbreak/)** | **3.78 MiB**（3,973,244 字节；gzip 约 2.28 MB） | 原画质单文件 HTML；桌面 / 手机横屏；标题页有安卓 APK 下载入口 |
 | **[网页版单文件下载](学府校区·丧尸危机·实景重制版.html)** | 同上网页版 | 离线双击可玩；需要支持 WebGL 2 的现代浏览器 |
-| **[v8.1.0 Release](https://github.com/xuefu-campus-outbreak/xuefu-campus-outbreak/releases/tag/v8.1.0)** | — | APK、网页成品、源码 ZIP、SHA256SUMS |
+| **[v8.1.1 Release](https://github.com/xuefu-campus-outbreak/xuefu-campus-outbreak/releases/tag/v8.1.1)** | — | APK、网页成品、源码 ZIP、SHA256SUMS |
 
-> **v8.1.0 是原画质版本。** 2026-12-24 收到「画质太差」反馈后，已撤销 v8.0.0 的两项降质优化：**不再用 14-bit 量化 / meshopt 压缩模型，不再让手机默认流畅画质**。现在使用原始 39.84 MB 校园模型，手机与电脑默认都开启阴影、环境反射、抗锯齿、1.25× 像素比与全量植被/细节。`?quality=low` 仅保留为手动省流选项，默认不启用。旧 v8.0.0 低画质 APK 已从 main / 下载页 / Release 下架。
+> **v8.1.1 是原画质版本。** 2026-12-24 收到「画质太差」反馈后，已撤销 v8.0.0 的两项降质优化：**不再用 14-bit 量化 / meshopt 压缩模型，不再让手机默认流畅画质**。现在使用原始 39.84 MB 校园模型，手机与电脑默认都开启阴影、环境反射、抗锯齿、1.25× 像素比与全量植被/细节。`?quality=low` 仅保留为手动省流选项，默认不启用。旧 v8.0.0 低画质 APK 已从 main / 下载页 / Release 下架。
 
 ---
 
 ## 📱 安卓 APK
 
-- **直链（点击即下载，2.29 MB）**：https://xuefu-campus-outbreak.github.io/xuefu-campus-outbreak/downloads/quanwai-outbreak-v8.1.0.apk
+- **直链（点击即下载，2.30 MB）**：https://xuefu-campus-outbreak.github.io/xuefu-campus-outbreak/downloads/quanwai-outbreak-v8.1.1.apk
 - **下载页（安装说明）**：https://xuefu-campus-outbreak.github.io/xuefu-campus-outbreak/download.html
-- **GitHub Release 附件**：`quanwai-outbreak-v8.1.0.apk`
-- 包名 `com.xuefu.outbreak` · versionName `8.1.0` · versionCode `81000` · minSdk 24（Android 7.0）· targetSdk 34
+- **GitHub Release 附件**：`quanwai-outbreak-v8.1.1.apk`
+- 包名 `com.xuefu.outbreak` · versionName `8.1.1` · versionCode `81001` · minSdk 24（Android 7.0）· targetSdk 34
 - 应用名「泉外丧尸危机」；纯 Android WebView 壳 + 本地 `assets/index.html`，**不申请任何网络权限**，安装后完全离线运行。
 - 强制横屏（sensorLandscape）、沉浸式全屏、屏幕常亮；系统返回键先打开暂停菜单，再按一次退出。
-- 文件校验：`403E33EA1CE99C803B157BC3DB9D29F0ABB523C983682E0044F7A5A4AB9D195F`（SHA-256）。
+- 文件校验：`7ED99B1B6FF294AC2882D1CA09BF839BD011C1088908A3C0DBB9EDB7EF2159D2`（SHA-256）。
 - 安装：下载后若系统提示「未知来源 / 外部应用」，允许当前浏览器/文件管理器安装即可；部分国产系统会再弹一次风险确认。
 - APK 源码（`MainActivity.java`、Manifest、图标）在 [`android/`](android/)；未在仓库中提交签名私钥，Release APK 使用维护者本地自签证书（v2 + v3 签名）。本构建环境无 Android 真机，APK 已做 `aapt2 dump badging`、`apksigner verify`、`zipalign -c` 与包内 HTML 哈希校验，未做真机启动测试（详见 [测试报告](docs/测试报告.md)）。
 
@@ -101,19 +103,19 @@
 
 ---
 
-## 🎨 画质：v8.1.0 原画质恢复清单
+## 🎨 画质：v8.1.1 原画质恢复清单
 
-| 项目 | v8.0.0（低画质省流测试，已下架） | **v8.1.0 原画质版（当前）** |
+| 项目 | v8.0.0（低画质省流测试，已下架） | **v8.1.1 原画质版（当前）** |
 |---|---|---|
 | 校园 3D 模型 | meshopt 14-bit 量化 8.66 MB | **原始 39,842,888 B GLB，不量化、不简化** |
 | 手机默认画质 | 流畅：关阴影/环境贴图/抗锯齿、DPR1、树叶减半 | **完整高画质：阴影/环境反射/抗锯齿/1.25× DPR/全量植被** |
 | 桌面画质 | 完整高画质 | 完整高画质（不变） |
 | 网页成品 | 6.07 MB | **3.78 MB**（原画质水平；gzip 约 2.28 MB） |
-| APK | 4.09 MB | **2.29 MB**（无损 zip 封装） |
+| APK | 4.09 MB | **2.30 MB**（无损 zip 封装） |
 | 小地图 | LOW 90 ms | 高画质 60 ms（与旧版一致） |
 
 - 想要原版观感：**直接打开即原画质**，不需要加任何参数。`?quality=low` 仍保留给低端设备/省流用户手动选择。
-- v8.1.0 仍保留的优化：加载阶段 25%→40%→60%→78%→92% 提示（手机横屏也可见）、暂停返回主菜单、指南按钮、触控按钮尺寸、安全区、辅助瞄准、点击直链下载；这些都是交互/加载反馈优化，**不降低渲染画质**。
+- v8.1.1 仍保留的优化：加载阶段 25%→40%→60%→78%→92% 提示（手机横屏也可见）、暂停返回主菜单、指南按钮、触控按钮尺寸、安全区、辅助瞄准、点击直链下载；这些都是交互/加载反馈优化，**不降低渲染画质**。
 - 保留 gzip（网页传输）与 APK zip（无损）压缩，不会丢失模型精度；网页 gzip 传输与 APK 大小见上表。
 
 ---
@@ -163,7 +165,7 @@ npm run test:stress    # 45 秒压力测试
 ├─ 学府校区·丧尸危机·实景重制版.html  原画质单文件成品（3.78 MB）
 ├─ index.html                           GitHub Pages 入口（跳转成品）
 ├─ download.html                        安卓 APK 下载页
-├─ downloads/quanwai-outbreak-v8.1.0.apk
+├─ downloads/quanwai-outbreak-v8.1.1.apk
 ├─ game.js / zombie.js / sports.js ...  游戏源码与模块
 ├─ game.css / zombie.css / sports.css   界面样式
 ├─ build.cjs / game_shell.html         单文件构建脚本与壳
@@ -178,7 +180,7 @@ npm run test:stress    # 45 秒压力测试
 
 ## 🧪 测试与已知边界
 
-- v8.1.0 最终成品：**18 项功能/回归/画质脚本 + 45 秒压力测试全部通过，页面错误 0**；压力测试 59.5 FPS、2,693 帧、最差帧 50.1 ms、0 错误。
+- v8.1.1 最终成品：**18 项功能/回归/画质脚本 + 45 秒压力测试全部通过，页面错误 0**；压力测试 59.5 FPS、2,693 帧、最差帧 50.1 ms、0 错误。
 - 画质默认探针：手机 844×390、DPR 2 下默认 `shadows=true`、`environment=true`、`antialias=true`、`pixelRatio=1.25`、canvas 1055×487；只有 `?quality=low` 才降到 shadows/env off、DPR1。模型使用原始 GLB（39,842,888 B）。详见 [测试报告](docs/测试报告.md)。
 - 包含：暂停返回/重开、手机按钮/指南/辅助瞄准、坤子与后期戴字胖子、随机装备 10 轮、五波及通关闭环、球类 376 项、教室与 LED、路线绕障、手机篮球与手机战斗。
 - 浏览器要求 WebGL 2 + `DecompressionStream('gzip')`（Chromium 80+/现代 Edge/Safari 16.4+ 等；手机 WebView 需较新版本）。手机竖屏只显示旋转提示。

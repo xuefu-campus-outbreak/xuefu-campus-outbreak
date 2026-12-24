@@ -2,6 +2,7 @@ import { loadCampus } from './map_load.js';
 import {furnish,installRoomDetails} from './rooms.js';
 import {addGarden} from './garden.js';
 import {addCampusDetails} from './campus.js';
+import {addChristmasDecor} from './xmas.js';
 import {buildDistrict} from './district.js';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -1535,6 +1536,27 @@ colliders.push({name:'德文广场 · 升旗台',x0:-28.1,x1:-19.35,y0:7.25,y1:1
   for(let i=0;i<12;i++){const a=i*TAU/12;box(x+1.05*Math.cos(a),y+1.05*Math.sin(a),13.05,.31,.26,.35,steel);box(x+1.05*Math.cos(a),y+1.05*Math.sin(a),13.2,.26,.2,.13,white)}
   box(x,y,12.9,2.3,.38,.12,steel)
  }
+ // 上后操场的实体楼梯：与 rearHeight 的西北坡道（u -32.38..-28.3,v=30.5±2.5）严格对齐。
+ // 10 级 × 0.2m 高、0.408m 深、5m 宽；两侧砖砌矮墙 + 钢柱，接地处与 2m 台面收口。
+ {
+  {const t=new THREE.Object3D();t.name='后操场 · 上台阶楼梯';t.userData={steps:10,width:5,rise:2};scene.add(t)}
+  for(let i=0;i<10;i++){
+   const uc=-32.38+(i+.5)*.408, top=(i+1)*.2
+   R(uc,30.5,0,.408,5.0,top,i%2?0xc9c3b3:0xd4cebc)
+   R(uc-.163,30.5,top-.018,.052,5.02,.034,0xe8e2d3)
+  }
+  for(const side of [-1,1]){
+   const vv=30.5+side*2.72
+   for(let i=0;i<10;i++){
+    const uc=-32.38+(i+.5)*.408, top=(i+1)*.2
+    R(uc,vv,0,.408,.24,top+.42,0x98594b)
+    if(i%2===0){const [px,py]=rearPoint(uc,vv);box(px,py,top+.35,.06,.06,.85,steel)}
+   }
+   for(const [u,top] of [[-32.05,.22],[-30.6,.95],[-29.15,1.7],[-28.45,2.0]]){
+    const [px,py]=rearPoint(u,vv);box(px,py,top+.2,.07,.07,.92,steel)
+   }
+  }
+ }
 }
 // ——— 回字楼内院（051b2）：E1 南立面深红褐竖肋 + 米白条 + 顶部白女儿墙/细栏杆 ———
 {
@@ -1550,6 +1572,7 @@ colliders.push({name:'德文广场 · 升旗台',x0:-28.1,x1:-19.35,y0:7.25,y1:1
  for(let x=8.6;x<58.1;x+=1.55)box(x,60.45,22.28,.045,.045,.6,0x879396)
  for(const z of [22.28,22.57])box(33.3,60.45,z,49.8,.055,.055,0x879396)
 }
+if (typeof window !== 'undefined' && window.__XMAS_MODE__ === true) addChristmasDecor({THREE,scene,box,mats,rearPoint});
 addCampusDetails({THREE,scene,box,sign,labels,mats,white,steel,LOW});
 addGarden({THREE,scene,box,white,steel,LOW,mats});buildDistrict(THREE,scene,LOW,colliders);
 indexWalls();
