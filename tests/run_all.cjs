@@ -42,6 +42,7 @@ const tests = [
   ['v25_court_facade_test.cjs', '回字楼内院红褐竖肋立面与内院球场'],
   ['v26_settings_touch_test.cjs', '设置：原画质/流畅画质、音量/静音、触屏键位自定义与防重叠'],
   ['v27_christmas_test.cjs', '圣诞特别版：独立文件/飘雪/祝福，不污染主版本'],
+  ['v28_menu_snow_test.cjs', '主菜单落雪：可见飘雪、不挡点击、圣诞版不重复叠加'],
 ];
 
 const results = [];

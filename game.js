@@ -3,6 +3,7 @@ import {furnish,installRoomDetails} from './rooms.js';
 import {addGarden} from './garden.js';
 import {addCampusDetails} from './campus.js';
 import {addChristmasDecor} from './xmas.js';
+import {initMenuSnow} from './menu_snow.js';
 import {buildDistrict} from './district.js';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -1536,24 +1537,39 @@ colliders.push({name:'德文广场 · 升旗台',x0:-28.1,x1:-19.35,y0:7.25,y1:1
   for(let i=0;i<12;i++){const a=i*TAU/12;box(x+1.05*Math.cos(a),y+1.05*Math.sin(a),13.05,.31,.26,.35,steel);box(x+1.05*Math.cos(a),y+1.05*Math.sin(a),13.2,.26,.2,.13,white)}
   box(x,y,12.9,2.3,.38,.12,steel)
  }
- // 上后操场的实体楼梯：与 rearHeight 的西北坡道（u -32.38..-28.3,v=30.5±2.5）严格对齐。
- // 10 级 × 0.2m 高、0.408m 深、5m 宽；两侧砖砌矮墙 + 钢柱，接地处与 2m 台面收口。
+ // 后操场 2m 抬高后的实体挡土墙：封住抬高台面四周（含东侧连接口），不再让红色场地面悬空/露底。
+ // 墙顶/压顶与球场面 2.132m 齐平；西北楼梯处留 5m 开口，与梯侧砖墙对接。
+ const RW_TOP=2.132, RW_TH=.36, RW_CAP=.14, RW_W=REAR.west, RW_E=REAR.east, RW_S=REAR.south, RW_N=REAR.north;
  {
-  {const t=new THREE.Object3D();t.name='后操场 · 上台阶楼梯';t.userData={steps:10,width:5,rise:2};scene.add(t)}
+  const wt=new THREE.Object3D();wt.name='后操场 · 高差挡土墙';wt.userData={perimeter:true,top:RW_TOP};scene.add(wt)
+  const rwU=(u0,u1,vC)=>{const c=(u0+u1)/2,L=u1-u0;R(c,vC,0,L,RW_TH,RW_TOP-RW_CAP,'brick');R(c,vC,RW_TOP-RW_CAP,L+.08,RW_TH+.16,RW_CAP,0xe8e2d3);R(c,vC,0,L+.06,RW_TH+.07,.36,0x9e9a8e)}
+  const rwV=(uC,v0,v1)=>{const c=(v0+v1)/2,L=v1-v0;R(uC,c,0,RW_TH,L,RW_TOP-RW_CAP,'brick');R(uC,c,RW_TOP-RW_CAP,RW_TH+.16,L+.08,RW_CAP,0xe8e2d3);R(uC,c,0,RW_TH+.07,L+.06,.36,0x9e9a8e)}
+  const stairV0=30.5-2.62, stairV1=30.5+2.62;
+  rwU(RW_W,RW_E,RW_N+.18); rwU(RW_W,RW_E,RW_S-.18);
+  rwV(RW_W-.18,RW_S,stairV0); rwV(RW_W-.18,stairV1,RW_N);
+  rwV(RW_E+.18,RW_S,-16.39); rwV(RW_E+.18,7.91,RW_N);
+  // 东侧窄连接口（u 29.1..29.8, v -16.39..7.91）同样做实体挡墙。
+  rwU(RW_E,29.99,-16.39-.18); rwU(RW_E,29.99,7.91+.18); rwV(29.99,-16.39,7.91);
+ }
+ // 上后操场的实体楼梯：与 rearHeight 的西北坡道（u -32.38..-28.3,v=30.5±2.5）严格对齐。
+ // 10 级 × 0.2132m 高、0.408m 深、5m 宽；最上级与 2.132m 球场/跑道面齐平，两侧砖砌矮墙 + 钢柱。
+ {
+  {const t=new THREE.Object3D();t.name='后操场 · 上台阶楼梯';t.userData={steps:10,width:5,rise:2,landing:2.132};scene.add(t)}
+  const H=2.132
   for(let i=0;i<10;i++){
-   const uc=-32.38+(i+.5)*.408, top=(i+1)*.2
+   const uc=-32.38+(i+.5)*.408, top=H*(i+1)/10
    R(uc,30.5,0,.408,5.0,top,i%2?0xc9c3b3:0xd4cebc)
    R(uc-.163,30.5,top-.018,.052,5.02,.034,0xe8e2d3)
   }
   for(const side of [-1,1]){
-   const vv=30.5+side*2.72
+   const vv=30.5+side*2.62
    for(let i=0;i<10;i++){
-    const uc=-32.38+(i+.5)*.408, top=(i+1)*.2
+    const uc=-32.38+(i+.5)*.408, top=H*(i+1)/10
     R(uc,vv,0,.408,.24,top+.42,0x98594b)
     if(i%2===0){const [px,py]=rearPoint(uc,vv);box(px,py,top+.35,.06,.06,.85,steel)}
    }
-   for(const [u,top] of [[-32.05,.22],[-30.6,.95],[-29.15,1.7],[-28.45,2.0]]){
-    const [px,py]=rearPoint(u,vv);box(px,py,top+.2,.07,.07,.92,steel)
+   for(const [u,stepIndex] of [[-32.05,1],[-30.6,4],[-29.15,8],[-28.45,10]]){
+    const [px,py]=rearPoint(u,vv);box(px,py,H*stepIndex/10+.2,.07,.07,.92,steel)
    }
   }
  }
@@ -2282,5 +2298,6 @@ async function boot() {
     fail(err && err.message === 'no-webgl2' ? '' : '3D 校园没能成功载入：' + (err && err.message ? err.message : '未知错误') + '。请刷新重试，或换用最新版 Edge / Chrome。');
   }
 }
+initMenuSnow();
 boot();
 })();

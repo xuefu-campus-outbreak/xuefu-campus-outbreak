@@ -29,16 +29,17 @@ const assert = require('node:assert/strict');
       const top = [+g.state.px.toFixed(2), +g.state.py.toFixed(2), +g.state.feet.toFixed(2)];
       const zones = Object.fromEntries(g.sports.zones.map(z => [z.id, z]));
       const outerHoops = g.sports.hoops.filter(h => h.zoneId === 'outer').map(h => [+h.center.x.toFixed(2), +h.center.y.toFixed(2), +(-h.center.z).toFixed(2)]);
-      let oldStage = 0, banner = null, stair = null;
+      let oldStage = 0, banner = null, stair = null, wall = null;
       g.scene.traverse(o => {
-        if (o.name === '后操场 · 上台阶楼梯') stair = { steps: o.userData.steps, width: o.userData.width, rise: o.userData.rise };
+        if (o.name === '后操场 · 上台阶楼梯') stair = { steps: o.userData.steps, width: o.userData.width, rise: o.userData.rise, landing: o.userData.landing };
+        if (o.name === '后操场 · 高差挡土墙') wall = { top: o.userData.top, perimeter: o.userData.perimeter };
         if (!o.isMesh || !o.visible) return;
         if (/^外场 · 主席台与灯架/.test(o.name || '')) oldStage++;
         if (o.name === '后操场 · 红底标语') banner = [+o.position.x.toFixed(1), +o.position.y.toFixed(2), +(-o.position.z).toFixed(1)];
       });
       const [tx, ty] = P(26, -2);
       return { start, top, grounds: [g.ground(75.95, -54.18), g.ground(73, -42), g.surface(101, -62, 3.5)], surfaces: [g.surface(101, -62, 3.5), g.surface(73, -42, 2)],
-        outerFloor: zones.outer.floor, outerHoops, oldStage, banner, stair, stagePos: [+tx.toFixed(1), +ty.toFixed(1)] };
+        outerFloor: zones.outer.floor, outerHoops, oldStage, banner, stair, wall, stagePos: [+tx.toFixed(1), +ty.toFixed(1)] };
     });
     console.log(JSON.stringify(data));
     assert(Math.abs(data.top[2] - 2) < .08 && Math.abs(data.start[2]) < .05, '后操场应能从西/西北侧楼梯从 0 上到 2m');
@@ -50,6 +51,8 @@ const assert = require('node:assert/strict');
     assert.equal(data.oldStage, 0, '旧红砖“品学力行”主席台/灯架 GLB 应已隐藏');
     assert(data.banner, '新灰格栅场馆的红底标语应存在');
     assert(data.stair && data.stair.steps === 10 && data.stair.width === 5 && data.stair.rise === 2, '必须有实体楼梯与坡道对齐连接（10 级、5m 宽、2m 升至后操场）');
+    assert(Math.abs(data.stair.landing - 2.132) < .005, '楼梯最上级应与 2.132m 球场/跑道面齐平');
+    assert(data.wall && data.wall.perimeter === true && Math.abs(data.wall.top - 2.132) < .005, '后操场抬高台面四周应有实体挡土墙（顶面 2.132m 与地坪齐平，封住 2m 高差）');
     assert.deepEqual(errors, []);
     console.log('REAR_FIELD_PASS');
   } finally { await browser.close(); }

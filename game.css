@@ -376,3 +376,8 @@ body.layout-edit #touchUI{display:none!important}
  .layout-ghost{width:58px;height:58px;font-size:11px}
  .layout-actions button{padding:6px 14px}
 }
+
+/* ——— 主菜单落雪（v8.1.2）：盖在标题背景上、内容之下，不挡点击 ——— */
+#menuSnow{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;mix-blend-mode:screen}
+#start .start-inner{position:relative;z-index:1}
+@media (prefers-reduced-motion: reduce){#menuSnow{display:none}}
