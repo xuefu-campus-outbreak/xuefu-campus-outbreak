@@ -37,6 +37,7 @@ const tests = [
   ['v20_stage_flag_test.cjs', '德文广场主席台/两侧台阶/南侧旗杆'],
   ['v21_north_continuous_test.cjs', '北庭连续教室/两端楼梯/外廊贯通'],
   ['v22_road_21345_test.cjs', '21345 路段：照片墙/绿玻璃雨棚/圆柱柱廊/跑道净空'],
+  ['v23_entry_b692_test.cjs', '入校 b692：去橙色牌坊/红砖白条塔/教师风采墙/日新楼'],
 ];
 
 const results = [];

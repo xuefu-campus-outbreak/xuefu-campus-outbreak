@@ -89,7 +89,8 @@ export function addGarden({THREE:T,scene,box:B,mats,white,steel,LOW}){
  for(let s of [-1,1])B(5.16,mid+s*7.33,3.4,.52,.47,15.29,white)
  for(let y of [-15.6,-12.75,-9.9])B(6.13,y,3.33,1.51,.19,.07,'light')
  // Angled roof behind masonry flag bays.
- for(const y of [1.1,-25.75]){
+ // y=-25.75 的旧旗阵让位给 b692 的教师风采墙 / 日新楼入口（只保留北端 1.1 处砖柱旗阵）。
+ for(const y of [1.1]){
   const w=y>0?8.7:10.3
   B(6.51,y,3.45,3.71,w,.16,0x355754)
   B(4.7,y,3.21,.17,w,.38,0x495959)

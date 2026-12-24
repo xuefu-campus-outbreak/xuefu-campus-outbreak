@@ -1,4 +1,4 @@
-import { loadCampus } from './map_load.js';
+﻿import { loadCampus } from './map_load.js';
 import {furnish,installRoomDetails} from './rooms.js';
 import {addGarden} from './garden.js';
 import {addCampusDetails} from './campus.js';
@@ -434,7 +434,7 @@ function ground(x,y){
  return -3.6*Math.min((y>=10?1:clamp((y+5+18*k)/10,0,1)*clamp((-x-9)/22,0,1)),clamp((63-y-5*clamp(1-Math.max(0,Math.abs(x+36.7)-8)/4,0,1))/8,0,1))
 }
 function drape(a){for(let i=0;i<a.length;i+=3)a[i+1]+=ground(a[i],-a[i+2])}
-function removeOld(n){return /^([EMNSW][0-9]|NW) · (主体|立面)/.test(n)||/^(E[1-6] · 屋面|外场绿化|北庭树列|N6 · 屋面|切面底座|校内步道|E · 连桥|M · 弧形|北庭 · |北庭爬藤|拼 百|砖柱长廊|德文广场 · (草皮|司令)|球场与庭院植栽|步道灯|品 学 力 行.002|福建泉州外国语学校)/.test(n)||/^S3 ·/.test(n)}
+function removeOld(n){return /^([EMNSW][0-9]|NW) · (主体|立面)/.test(n)||/^(E[1-6] · 屋面|外场绿化|北庭树列|N6 · 屋面|切面底座|校内步道|E · 连桥|M · 弧形|北庭 · |北庭爬藤|拼 百|砖柱长廊|入口砖廊及连梁|德文广场 · (草皮|司令)|球场与庭院植栽|步道灯|品 学 力 行.002|福建泉州外国语学校)/.test(n)||/^S3 ·/.test(n)}
 // Replant individual contiguous shrubs, trunks and curbside props, not their
 // enclosing meshes. Signed clearance follows the same samples as buildTrack.
 const relocatedTrunks=new Map()
@@ -1319,7 +1319,98 @@ for(let j=0;j<10;j++)box(-5.4+j*.62,82,0,.21,.21,.45,0x9e998a,true)
  for(const y of [48.8,53,57.2])box(2.2,y,3.79,.99,.2,.035,'light')
 }
 
-
+// ——— b692：入校弯道 / 日新楼建筑组 ———
+// 旧 GLB 的橙色四柱“入口砖廊及连梁”已在 removeOld 中剔除。
+// 新塔楼：红砖塔身、上部白横条；塔底左侧教师风采墙，右侧灰格栅暗门厅；檐口一排彩旗。
+{
+ const tx=5.6,ty=-29.3,tw=5.0,td=5.2,th=16.2,sf=ty-td/2
+ box(tx,ty,0,tw,td,th,'brick',true)
+ for(let k=0;k<6;k++){
+  const z=6.75+k*1.56
+  box(tx,sf-.04,z,tw+.04,.09,.72,white)
+  box(tx+tw/2+.04,ty,z,.09,td+.04,.72,white)
+  box(tx-tw/2-.04,ty,z,.09,td+.04,.72,white)
+ }
+ box(tx,ty,th,5.42,5.62,.32,white)
+ box(tx,ty,th+.32,5.2,5.4,.16,0x2f312e)
+ // 塔底右侧：灰白格栅暗门厅
+ box(7.1,sf-.02,.03,1.35,.12,3.15,0x1b2b28)
+ for(let x=6.5;x<7.77;x+=.155)box(x,sf-.1,.1,.035,.08,3.02,0x8d938a)
+ for(const z of [.35,1.65,2.95])box(7.1,sf-.1,z,1.42,.09,.09,0xa1a79d)
+ box(7.1,sf-.1,1.04,1.35,.07,.045,0xc7c9bb)
+ box(6.19,sf-.09,.05,.24,.2,3.25,0xc3bdad)
+ // 塔底左侧：教师风采 / 公示墙（Canvas，灰白底 + 红标题 + 小肖像格）
+ {
+  const c=document.createElement('canvas');c.width=1024;c.height=512;const q=c.getContext('2d')
+  q.fillStyle='#e4e2d8';q.fillRect(0,0,1024,512)
+  q.fillStyle='#a52831';q.fillRect(0,0,1024,76);q.fillStyle='#f9e6b4';q.fillRect(0,72,1024,4)
+  q.fillStyle='#fff1c9';q.font='bold 46px "Microsoft YaHei",sans-serif';q.textAlign='left';q.textBaseline='middle';q.fillText('教师风采',22,38)
+  q.textAlign='right';q.font='600 21px Georgia';q.fillText('FACULTY · QUANWAI',1002,42)
+  for(let r=0;r<6;r++)for(let col=0;col<14;col++){
+   const x=14+col*72,y=92+r*68,k=r*14+col
+   q.fillStyle=k%5===0?'#c9d5d6':'#eceae0';q.fillRect(x,y,64,58)
+   q.strokeStyle='#b9b9ad';q.lineWidth=1;q.strokeRect(x+.5,y+.5,63,57)
+   q.fillStyle=['#8ca5a9','#b2a58a','#a8b9b0','#c4b3a0'][k%4];q.fillRect(x+17,y+5,30,30)
+   q.fillStyle='#d1b69b';q.beginPath();q.arc(x+32,y+20,8,0,TAU);q.fill()
+   q.fillStyle='#f5f2e8';q.fillRect(x+23,y+28,18,11)
+   for(let j=0;j<2;j++){q.fillStyle='#8d9089';q.fillRect(x+8,y+39+j*7,48-j*11,3)}
+  }
+  q.fillStyle='#a52831';q.fillRect(0,0,1024,3);q.fillRect(0,509,1024,3)
+  const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=8
+  const panel=new THREE.Mesh(new THREE.PlaneGeometry(2.78,1.75),new THREE.MeshBasicMaterial({map:tex}))
+  panel.position.set(4.48,2.82,-(sf-.1));panel.name='入口 · 教师风采公示墙';scene.add(panel)
+  box(4.48,sf-.06,1.86,2.91,.1,.1,0x4a352a)
+  box(4.48,sf-.06,3.78,2.91,.1,.1,0x4a352a)
+ }
+ // 塔南檐口彩旗
+ box(tx,sf-.55,5.06,tw+.25,.06,.06,steel)
+ for(let i=0;i<7;i++){
+  const x=3.42+i*.72,cols=[[0xcc312c,0xf0d36a,0x2f6b4f],[0x2f559a,0xf5f0dc,0xc1332e],[0xbd302b,0xbd302b,0xf2d16a],[0x2e6d4e,0xf5f0dc,0xc1332e],[0xd2a72c,0x2c4c7e,0xf5f0dc]][i%5]
+  box(x,sf-.64,4.25,.16,.035,.78,cols[0]);box(x,sf-.65,4.03,.16,.04,.22,cols[1]);box(x,sf-.65,3.88,.16,.04,.15,cols[2])
+ }
+ // 红底告示牌
+ box(6.32,sf-.11,2.3,.27,.07,.61,0xa62d2c)
+ box(6.32,sf-.13,2.36,.19,.04,.38,0xf5e8ca)
+}
+// 右侧“日新楼”入口附楼：红砖 + 深棕挑檐 + 竖招 + 圆形校徽；上连白色混凝土门框。
+{
+ const ax=10.35, ay=-30.45, ww=4.5, dd=4.9
+ box(ax,ay,0,ww,dd,5.35,'brick',true)
+ box(ax,ay-dd/2-.06,3.45,ww+.22,.18,.78,0x5d4135)
+ box(ax,ay-.5,4.28,ww+.4,2.4,.32,0x674a38)
+ box(ax+.2,ay-dd/2-.1,.05,2.15,.12,2.9,0x1b2b28)
+ for(let x=8.05;x<10.1;x+=.36)box(x,ay-dd/2-.16,.1,.05,.08,2.72,0x68766f)
+ // “日新楼”竖招（棕底米字，逐字竖排）
+ {
+  const c=document.createElement('canvas');c.width=256;c.height=1024;const q=c.getContext('2d')
+  q.fillStyle='#4c352b';q.fillRect(0,0,256,1024);q.strokeStyle='#c7aa7a';q.lineWidth=7;q.strokeRect(10,10,236,1004)
+  q.fillStyle='#e8cb94';q.textAlign='center';q.textBaseline='middle';q.font='bold 139px KaiTi,"STKaiti",serif'
+  ;['日','新','楼'].forEach((ch,i)=>q.fillText(ch,128,190+i*250))
+  q.font='600 28px Georgia';q.fillText('R I  X I N',128,937);q.font='600 24px Georgia';q.fillText('L O U',128,977)
+  const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=8
+  const signPanel=new THREE.Mesh(new THREE.PlaneGeometry(1.02,4.08),new THREE.MeshBasicMaterial({map:tex}))
+  signPanel.position.set(8.72,7.45,-(ay-dd/2-.16));signPanel.name='日新楼 · 竖招';scene.add(signPanel)
+  box(8.72,ay-dd/2-.07,5.35,1.16,.15,4.24,0x33251f)
+ }
+ // 圆形校徽
+ {
+  const c=document.createElement('canvas');c.width=c.height=256;const q=c.getContext('2d')
+  q.clearRect(0,0,256,256);q.fillStyle='#e1d3ac';q.beginPath();q.arc(128,128,117,0,TAU);q.fill()
+  q.strokeStyle='#6c5432';q.lineWidth=10;q.beginPath();q.arc(128,128,104,0,TAU);q.stroke()
+  q.fillStyle='#4f4d39';q.beginPath();q.moveTo(128,56);q.quadraticCurveTo(188,138,171,182);q.quadraticCurveTo(128,205,85,182);q.quadraticCurveTo(68,138,128,56);q.fill()
+  q.fillStyle='#d3c291';q.font='bold 31px KaiTi';q.textAlign='center';q.fillText('学府',128,151)
+  const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace
+  const m=new THREE.Mesh(new THREE.PlaneGeometry(.62,.62),new THREE.MeshBasicMaterial({map:tex,transparent:true}))
+  m.position.set(11.2,4.35,-(ay-dd/2-.1));m.name='日新楼 · 圆形校徽';scene.add(m)
+ }
+ // 白色清水混凝土门框（竖向柱 + 横梁），跨接塔楼与日新楼并延伸到 S1 前。
+ box(16.0,-34.85,10.25,14.6,.7,.95,white)
+ box(22.9,-34.85,0,.72,.86,11.2,white,true)
+ box(22.9,-34.85,10.0,.98,1.08,.3,0xd6d4c8)
+ box(8.7,-34.85,10.25,.5,.7,.95,white)
+ box(16.0,-34.85,9.37,14.6,.42,.2,0xb8b7ab)
+ for(const x of [8.6,12.1])box(x,ay-dd/2-.32,.06,.55,.55,3.42,'brick',true)
+}
 // West practice court
 box(-69,31,-3.61,7.42,18,.049,0x377e6c)
 box(-69,37,-3.56,4.32,5.6,.015,0xb6654a)
