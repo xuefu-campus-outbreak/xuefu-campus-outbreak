@@ -19,7 +19,9 @@ const {chromium}=require('playwright-core'),path=require('path'),url=require('ur
      northIvy:northern.length,remainingIvy:ivy.count,forwardX:front.x,position:[gs.px,gs.py,gs.feet],active:seen().length,heading:gs.headingDeg}
  })
  console.log(JSON.stringify(data))
- assert.equal(data.count,172);assert.deepEqual(data.invalid,[]);assert.equal(data.northIvy,0);assert(data.remainingIvy>0)
+ // 北庭连续化后 N3 为 4 间连续教室+东端卫生间/层（15→20），N4/N5 由 4 层增为 5 层（各 +1）；
+ // 其余 167 间正西讲台教室与 S3 的 5 间斜课堂全部保持不变，统一套用同一教室模型。
+ assert.equal(data.count,179);assert.equal(data.regular,174);assert.equal(data.oblique,5);assert.deepEqual(data.invalid,[]);assert.equal(data.northIvy,0);assert(data.remainingIvy>0)
  assert(data.forwardX<-.98);assert.equal(data.active,1)
  const check=await page.evaluate(()=>{
    const g=__game

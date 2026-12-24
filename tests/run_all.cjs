@@ -35,6 +35,7 @@ const tests = [
   ['v17_quality_default_probe.cjs', '原画质默认验证（手机默认全高画质 / 原始 GLB）'],
   ['v19_mobile_load_test.cjs', '手机首屏加载（拆分资源/缓存/gzip 兼容）'],
   ['v20_stage_flag_test.cjs', '德文广场主席台/两侧台阶/南侧旗杆'],
+  ['v21_north_continuous_test.cjs', '北庭连续教室/两端楼梯/外廊贯通'],
 ];
 
 const results = [];
