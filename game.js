@@ -541,7 +541,7 @@ function surface(x,y,z){
  let u=(x-b.x)*b.ax+(y-b.y)*b.ay,v=(x-b.x)*b.bx+(y-b.y)*b.by
  if(Math.abs(u)>b.w/2||v<0||v>b.d)continue
  let t=z-b.base
- if(u>-4.5&&u< -2.1&&v>=2&&v<=b.d-2){
+ if(b.id!=='N3'&&u>-4.5&&u< -2.1&&v>=2&&v<=b.d-2){
  let f=(v-2)/(b.d-4),i=clamp(Math.round(t/b.h-f),0,b.n-2)
  return b.base+(i+f)*b.h
  }
@@ -627,6 +627,9 @@ function texture(kind,color){
  m.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <uv_vertex>','#include <uv_vertex>\n vec3 wp=(modelMatrix*instanceMatrix*vec4(position,1.)).xyz; vMapUv=abs(normal.y)>.5?wp.xz/2.4:vec2(abs(normal.x)>.5?wp.z:wp.x,wp.y)/2.4;')}
 }
 texture('brick','#8c5041');texture('tile','#d9d6c9');texture('pave','#bcaf9b');texture('turf','#497649');texture('grass','#809745')
+mats.courtBrick=mats.brick.clone()
+mats.courtBrick.onBeforeCompile=mats.brick.onBeforeCompile
+mats.courtBrick.color.setHex(0xadbbc1)
 mats.classglass=new THREE.MeshStandardMaterial({color:0xa6cacc,transparent:true,opacity:.22,depthWrite:false})
 mats.glass=new THREE.MeshStandardMaterial({color:0x317d81,transparent:true,opacity:.55,roughness:.16,metalness:.3,depthWrite:false})
 mats.light=new THREE.MeshBasicMaterial({color:0xfff6dc})
@@ -715,15 +718,28 @@ function hall(id,x,y,w,d,dir,n,h,base=0){
  let [bx,by]=[[0,1],[0,-1],[-1,0],[1,0]][dir],ax=by,ay=-bx,L=w/2,cut=false,wing=id=='E5'||id=='E6'
  const yaw=id==='S3'?-Math.atan(37.9/72):0
  if(yaw){ax=-Math.cos(yaw);ay=-Math.sin(yaw);bx=-ay;by=ax}
- halls.push({id,x,y,w,d,ax,ay,bx,by,n,h,base})
+ // The north gallery serves uninterrupted classrooms. The stairwells are
+ // in its west and east returns, connected by open corners at every level.
+ const northCourt=id==='N3', courtWing=id==='N4'||id==='N5'
+ const bays=northCourt?[[-L+.16,L-.16]]:[[-L+.16,-4.55],[2.12,L-.16]]
+ halls.push({id,x,y,w,d,ax,ay,bx,by,n,h,base,bays})
  function B(u,v,z,l,f,k,c,s=false){box(x+ax*u+bx*v,y+ay*u+by*v,z+base,ax?l:f,ax?f:l,k,c,s,0,yaw)}
  function S(u,v,z,t,l=2,side=-1){sign(x+ax*u+bx*v,y+ay*u+by*v,z+base,bx*side,by*side,t,l)}
  function cross(l,r,v,z,k,c,solid=true){B((l+r)/2,v,z,r-l,.16,k,c,solid)}
  
  for(let i=0;i<n;i++){
  let z=i*h
+ const wall=northCourt&&!i?'courtBrick':white
  // leave stair void and separate return corridor
  B(0,1,z-.19,w,2,.21,'tile')
+ if(northCourt){
+   B(0,d/2,z-.19,w,d-4,.21,'tile')
+   B(0,d-1,z-.19,w,2,.21,'tile')
+   if(!i){
+     B(.65,.84,0,25.5,2.18,.205,'tile')
+     B(.65,-.23,.185,25.5,.12,.035,0xe7d6b8)
+   }
+ }else{
  for(let [l,r] of [[-L,-4.5],[-2.1,cut&&!i?-2.05:L],...(cut&&!i?[[2.05,L]]:[])])B((l+r)/2,d/2,z-.19,r-l,d-4,.21,'tile')
  if(!i)B(-3.3,d/2,z-.19,2.4,d-4,.21,'tile')
  if(!cut||i)B(0,d-1,z-.19,w,2,.21,'tile')
@@ -735,12 +751,14 @@ function hall(id,x,y,w,d,dir,n,h,base=0){
  B(-3.3,v-(d-4)/42+.02,z+r+.02,2.35,.04,.012,steel)
  for(let u of [-4.38,-2.22]){B(u,v,z+r,.042,.042,.95,steel);B(u,v,z+r+.92,.075,(d-4)/21+.02,.09,steel)}
  }
- S(-3.3,1.87,z+2.46,'↑ '+(i+2)+'F',.69)
+ S(-3.3,1.87,z+2.46,'↑ '+(i+2)+'F',courtWing?1.35:.69)
  B(-3.3,2,z+h-.62,2.4,.15,.6,white)
  }
  if(!i)B(-3.3,d-2,z,2.38,.13,1.13,steel,true);if(i)S(-3.3,d-1.88,z+2.5,'楼梯  ↓  '+i+'F',2,1)
  for(let u of [-4.5,-2.1])B(u,d/2,z,.15,d-4,h,white,true)
+ }
  for(let u of [-L+.1,L-.1]){let link=id==="E4"||(id==="E5"&&u<0)||(id==="E6"&&u>0)||(id=='N5'&&i==1&&u>0)||(i>=2&&((id=='E5'&&u>0)||(id=='E6'&&u<0)))
+ if((id==='N4'&&u>0)||(id==='N5'&&u<0))link=true
  if(i===1&&id==='E1'&&u<0)link=true
  if(i===1&&id==='N2'&&u<0){B(u,(d-2)/2,z,.2,d-2,h,'brick',true);continue}
  let start=link?2:0;B(u,(d+start)/2,z,.2,d-start,h,wing?white:"brick",true)}
@@ -748,25 +766,45 @@ function hall(id,x,y,w,d,dir,n,h,base=0){
  let count=Math.ceil(w/3.7)
  for(let j=0;j<count;j++){
  let len=w/count,u=-L+(j+.5)*len
- if(!(id==="E2"&&Math.abs(x+ax*(u-len/2)-20)<1)&&(!id.startsWith("E")||j%2===0)&&Math.abs(u-len/2)>1.8&&Math.abs(u-len/2+3.3)>1.14)B(u-len/2,.03,z,.49,.53,h,white,true)
+ if(!northCourt&&!courtWing&&!(id==="E2"&&Math.abs(x+ax*(u-len/2)-20)<1)&&(!id.startsWith("E")||j%2===0)&&Math.abs(u-len/2)>1.8&&Math.abs(u-len/2+3.3)>1.14)B(u-len/2,.03,z,.49,.53,h,white,true)
  if(i){
  let pieces=[[u-len/2,u+len/2]]
+ if(northCourt){
+   for(const start of [-31.1,-3.6]){
+     const opening=start-x
+     pieces=pieces.flatMap(([l,r])=>[[l,Math.min(r,opening)],[Math.max(l,opening+2),r]]).filter(([l,r])=>r-l>.001)
+   }
+ }
  if(id==='E1'||id==='E2')for(let [a,b] of [[19,21],[47.3,49.3]]){
  let p=Math.min((a-x)/ax,(b-x)/ax),q=p+2
  pieces=pieces.flatMap(([l,r])=>[[l,Math.min(r,p)],[Math.max(l,q),r]]).filter(([l,r])=>r-l>.001)
  }
  for(let [l,r] of pieces){let u=(l+r)/2,len=r-l;B(u,.12,z,len,.06,1.02,'glass',true);B(u,.12,z,len,.13,.15,0xbac1c3);B(u,.12,z,.043,.085,1.05,0xc7d4d8);B(u,.12,z+1.02,len,.08,.08,steel);B(u-len/2,.12,z,.06,.08,1.07,steel)}}
  B(u,.09,z+h-.41,len,.32,.45,id[0]=='E'?0xb6bdc3:white)
- B(u,1.1,z+h-.28,1.21,.146,.065,0xcaccc8)
- B(u,1.1,z+h-.3,1.12,.09,.022,'light')
+ if(northCourt||courtWing){
+   B(u,1,z+h-.232,len,2,.045,0xf8f8f3)
+   B(u,.54,z+h-.307,len,.065,.078,0x858a86)
+   B(u+.81,1.16,z+h-.26,.22,.22,.03,'light')
+   if(northCourt){
+     for(let k=0;k<6;k++){
+       const height=.07+k*.055
+       B(u,.42+k*.244,z+h-.51-height,.125,.25,height,0xe7e6df)
+     }
+   }
+ }else{
+   B(u,1.1,z+h-.28,1.21,.146,.065,0xcaccc8)
+   B(u,1.1,z+h-.3,1.12,.09,.022,'light')
+ }
  if(id.startsWith('E')||id.startsWith('N')){
  B(u,1.87,z+h-.32,len,.068,.12,0x586367)
  B(u,1.12,z+h-.52,.12,1.71,.31,0xcdcfcc)
  B(u,.1,z+h-.57,len,.29,.11,0x949ea6)
  }
  }
- if(i)cross(-2.1,2.1,d-.1,z,h,'brick')
- else {if(!id.startsWith('E'))S(0,-.018,h-.68,'入口  ·  '+id,1.24)}
+ if(!northCourt){
+   if(i)cross(-2.1,2.1,d-.1,z,h,'brick')
+   else if(!id.startsWith('E')&&!courtWing)S(0,-.018,h-.68,'入口  ·  '+id,1.24)
+ }
  if(cut&&!i){
  for(let s of [-1,1]){
  B(s*2.07,4.5,0,.14,5,h,'brick',true)
@@ -775,9 +813,9 @@ function hall(id,x,y,w,d,dir,n,h,base=0){
  B(0,9,2.83,4,8,.12,0x2caba9)
  for(let j=0;j<8;j++)B(0,5+j,2.76,4,.06,.09,steel)
  S(0,5,2.44,'↓  草坪  /  环校跑道',3)
- }else if(!i){if(!wing)S(0,d+.04,h-.62,'入口  ·  '+id,1.22,1)}
- for(let s of [-1,1]){
- let l=s<0?-L:-0+2.12,r=s<0?-2.12:L
+ }else if(!i&&!wing&&!northCourt)S(0,d+.04,h-.62,'入口  ·  '+id,1.22,1)
+ const rearSpans=northCourt?[[-L,L]]:[[-L,-2.12],[2.12,L]]
+ for(const [l,r] of rearSpans){
  let m=Math.max(1,Math.round((r-l)/3.4))
  for(let j=0;j<m;j++){
  let a=(r-l)/m,u=l+a*(j+.5);if(id=='E1'&&i==1&&u+x>10&&u+x<14)continue
@@ -790,26 +828,48 @@ function hall(id,x,y,w,d,dir,n,h,base=0){
  }
  }
  // classroom bays and washroom
- for(let [a,b] of [[-L+.16,-4.55],[2.12,L-.16]]){
+ for(let [a,b] of bays){
  if(b-a<1.8)continue
  let num=Math.max(1,Math.round((b-a)/9.6)),len=(b-a)/num
+ const hasWashroom=(a>0||northCourt)&&len>4.2&&w>=18
  for(let j=0;j<num;j++){
- let u=a+j*len,v=u+len, wc=(a>0&&j==num-1&&len>4.2&&w>=18)
+ let u=a+j*len,v=u+len, wc=hasWashroom&&j===num-1
  B(u,d/2,z,.12,d-4,h,white,true);if(j==num-1)B(v,d/2,z,.12,d-4,h,white,true)
   let two=len>6.3&&!wc,lo=u+.24,hi=lo+1.08,end=two?v-1.32:v
  function door(t,num){
- cross(t,t+1.08,2,z+2.16,h-2.16,white,false)
- for(let off of [0,1.08])B(t+off,2,z,.072,.2,2.2,steel,true)
- B(t+.54,1.96,z+2.12,1.11,.22,.08,steel)
- B(t+.038,2.53,z,.06,1,2.1,0x65757e,true)
+ const trim=northCourt?0x547d80:steel
+ cross(t,t+1.08,2,z+2.16,h-2.16,wall,false)
+ for(let off of [0,1.08])B(t+off,2,z,.072,.2,2.2,trim,true)
+ B(t+.54,1.96,z+2.12,1.11,.22,.08,trim)
+ B(t+.038,2.53,z,.06,1,2.1,northCourt?0x558688:0x65757e,true)
  B(t+.072,2.89,z+1.05,.05,.18,.04,0xcfb981)
- if(num)S(t+.54,1.855,z+2.24,wc?'卫生间':(i+1)+'0'+(j+1+(a>0?4:0)),.56)
+ if(num){
+   const label=wc?'卫生间':(i+1)+'0'+(j+1+(a>0?4:0))
+   if(northCourt){
+     sign(x+t+.54,y+1.836,z+2.295,0,-1,label,.67,.19)
+     B(t+1.37,1.895,z+1.17,.425,.043,.625,0x557a71)
+     B(t+1.37,1.869,z+1.195,.382,.02,.575,0xf5edcd)
+     for(let k=0;k<5;k++)B(t+1.37,1.852,z+1.29+.086*k,.3,.016,k===4?.051:.013,0x498c80)
+   }else S(t+.54,1.855,z+2.24,label,.56)
  }
- cross(u,lo,2,z,h,white);door(lo,true)
- if(two){door(end,false);cross(end+1.08,v,2,z,h,white)}
+ }
+ cross(u,lo,2,z,h,wall);door(lo,true)
+ if(two){door(end,false);cross(end+1.08,v,2,z,h,wall)}
  let groups=two?2:1
  for(let q=0;q<groups;q++){
  let f=(end-hi)/groups,l=hi+q*f,mid=l+f/2
+ if(northCourt){
+   const pane=f-1.04
+   cross(l,l+.52,2,z,h,wall)
+   cross(l+f-.52,l+f,2,z,h,wall)
+   B(mid,2,z,pane,.17,.89,wall,true)
+   B(mid,2,z+2.78,pane,.17,h-2.78,wall)
+   B(mid,2,z+.89,pane,.046,1.4,wc?'glass':'classglass',true)
+   B(mid,2,z+2.29,pane,.052,.49,0x428d9b)
+   for(let m=0;m<=4;m++)B(mid+pane*(m/4-.5),2,z+.89,.063,.177,m%2?1.4:1.89,white)
+   for(let sill of [.89,2.27,2.75])B(mid,2,z+sill,pane+.085,.212,.067,white)
+   continue
+ }
  cross(l,l+.21,2,z,h,white);cross(l+f-.21,l+f,2,z,h,white)
  if(!wc&&!ax){cross(l+.21,l+f-.21,2,z,h,white);continue}
  B(mid,2,z,f,.17,.89,white,true);B(mid,2,z+2.78,f,.17,h-2.78,white)
@@ -828,12 +888,13 @@ if(wc){
    const length=ax?len:d-4
    const room={id,floor:i,index:j,L:length,W:ax?d-4:len,H:h,X:x+ax*(u+v)/2+bx*d/2-Math.cos(yaw)*length/2,Y:y+ay*(u+v)/2+by*d/2-Math.sin(yaw)*length/2,Z:base+z,yaw,cross:!ax,dir,two,gap:a>0&&j===0}
    classrooms.push(room);furnish(room,box)
-   if((id==='E1'||id==='N3')&&len>8.5&&i<2)for(let rr=0;rr<42;rr++)rnd()
+   // The old building advanced the landscape generator for three rooms.
+   if((id==='E1'||northCourt&&j<3)&&len>8.5&&i<2)for(let rr=0;rr<42;rr++)rnd()
  }
  }
  roomDetail=false
  if(ax){
- const from=a>0?a+1.8:a, to=a>0&&len>4.2&&w>=18?b-len:b
+ const from=a>0?a+1.8:a, to=hasWashroom?b-len:b
  if(to<b)cross(Math.max(from,to),b,d-2,z,h,white)
  if(to<=from)continue
  cross(from,to,d-2,z,.89,white);cross(from,to,d-2,z+2.75,h-2.75,white,false)
@@ -843,6 +904,15 @@ if(wc){
  }else if(a<0)cross(a,b,d-2,z,h,white)
  else {cross(a+(len<3?1.08:1.8),b,d-2,z,h,white);B(a,d/2,z,.14,d-4,h,white,true)}
  }
+ }
+ if(id==='N4'){
+   B(-1.51,1.95,.02,1.08,.41,1.77,0xa62d2c,true)
+   for(const u of [-1.76,-1.26]){
+     B(u,1.735,.22,.465,.03,1.466,0xcc4039)
+     B(u,1.705,.73,.384,.024,.594,0x8b3531)
+     B(u,1.685,.958,.044,.018,.14,0xccccba)
+   }
+   sign(x-1.67,y-1.51,1.51,1,0,'消火栓',.79,.208)
  }
  if(/^N[1-5]$/.test(id)){
  for(let u=-L+.16;u<L;u+=.25)B(u,.09,n*h+.46,.034,.036,.59,steel)
@@ -859,9 +929,9 @@ hall('E5',21,35,10.4,12.98,2,6,3.6)
 hall('E6',21,55,10.4,12.98,2,6,3.6)
 hall('N1',-16.4,80.8,38.8,10.5,1,5,3.6)
 hall('N2',-2.7,70.2,11.4,9.15,1,5,3.6)
-hall('N3',-17,97,45.6,13,0,5,3.36)
-hall('N4',-29.1,91.95,10,10.6,2,4,3.35)
-hall('N5',-3.6,92.1,9.6,10,3,4,3.6)
+hall('N3',-17,97,45.6,13,0,5,3.6)
+hall('N4',-29.1,91.975,10.05,10.6,2,5,3.6)
+hall('N5',-3.6,92.15,9.7,10,3,5,3.6)
 hall('NW',-66.5,66.8,32,11.8,0,5,3.36)
 hall('W3',-73,38.6,30.2,12.7,2,4,3.6,-3.6)
 hall('M1',28,5.9,39,11.35,1,5,3.66)
