@@ -40,6 +40,7 @@ const tests = [
   ['v23_entry_b692_test.cjs', '入校 b692：去橙色牌坊/红砖白条塔/教师风采墙/日新楼'],
   ['v24_rear_field_test.cjs', '后操场 2m 抬高/楼梯/外场篮筐随高/灰格栅场馆与红标语'],
   ['v25_court_facade_test.cjs', '回字楼内院红褐竖肋立面与内院球场'],
+  ['v26_settings_touch_test.cjs', '设置：原画质/流畅画质、音量/静音、触屏键位自定义与防重叠'],
 ];
 
 const results = [];

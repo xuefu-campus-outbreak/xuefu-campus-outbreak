@@ -23,7 +23,7 @@ const TAU = Math.PI * 2;
 const params = new URLSearchParams(location.search);
 const IS_TOUCH = (navigator.maxTouchPoints || 0) > 0 && !!(window.matchMedia && (matchMedia('(pointer: coarse)').matches || matchMedia('(any-pointer: coarse)').matches));
 if (IS_TOUCH) document.body.classList.add('touch-mode');
-const QUALITY = params.get('quality');
+const QUALITY = params.get('quality') || (() => { try { return localStorage.getItem('xuefu-quality') || ''; } catch (_) { return ''; } })();
 // 默认始终使用完整精细画质（手机 / 电脑一致）；仅在显式 ?quality=low 时才启用省流流畅模式。
 const LOW = QUALITY === 'low';
 const reduced = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -36,14 +36,23 @@ const els = {};
 const startBar = document.querySelector('.start-bar');
 
 /* ————————————————— 声音：全部用 WebAudio 轻量合成 ————————————————— */
-let AC = null, masterGain = null, soundOn = true, noiseBuf = null;
+let AC = null, masterGain = null, noiseBuf = null;
+let soundOn = (() => { try { return localStorage.getItem('xuefu-muted') !== '1'; } catch (_) { return true; } })();
+let soundVolume = (() => { try { const raw = localStorage.getItem('xuefu-volume'); if (raw == null || raw === '') return .42; const v = +raw; return Number.isFinite(v) && v >= 0 ? Math.max(0, Math.min(1, v / 100)) : .42; } catch (_) { return .42; } })();
+function setSoundVolume(v, persist = true) {
+  soundVolume = Math.max(0, Math.min(1, +v || 0));
+  if (masterGain) masterGain.gain.value = soundVolume;
+  if (persist) try { localStorage.setItem('xuefu-volume', String(Math.round(soundVolume * 100))); } catch (_) {}
+  const rg = document.getElementById('volumeRange'); if (rg) rg.value = String(Math.round(soundVolume * 100));
+  const ov = document.getElementById('volumeVal'); if (ov) ov.textContent = String(Math.round(soundVolume * 100));
+}
 function initAudio() {
   if (AC) { if (AC.state === 'suspended') AC.resume().catch(() => {}); return; }
   const C = window.AudioContext || window.webkitAudioContext;
   if (!C) return;
   try {
     AC = new C();
-    masterGain = AC.createGain(); masterGain.gain.value = 0.42; masterGain.connect(AC.destination);
+    masterGain = AC.createGain(); masterGain.gain.value = soundVolume; masterGain.connect(AC.destination);
     const len = AC.sampleRate * 0.7;
     noiseBuf = AC.createBuffer(1, len, AC.sampleRate);
     const data = noiseBuf.getChannelData(0);
@@ -1962,7 +1971,7 @@ function bindInput() {
   const backMenuBtn = document.getElementById('backMenuBtn');
   if (backMenuBtn) backMenuBtn.addEventListener('click', e => { e.preventDefault(); returnToMenu(); });
   // wheel zoom is intentionally absent in the walkable tour; the eyes are your zoom.
-  els.btnSound.addEventListener('click', () => { initAudio(); soundOn = !soundOn; els.btnSound.setAttribute('aria-pressed', String(soundOn)); if (soundOn) tone(660, .12, { vol: .03 }); });
+  els.btnSound.addEventListener('click', () => { initAudio(); soundOn = !soundOn; try { localStorage.setItem('xuefu-muted', soundOn ? '0' : '1'); } catch (_) {} els.btnSound.setAttribute('aria-pressed', String(soundOn)); if (soundOn) tone(660, .12, { vol: .03 }); syncMuteUI(); });
   els.btnPause.addEventListener('click', () => { if (state.started) { if(zombies?.state.dead)return; if (state.paused) resumeGame(); else pauseGame(); } });
   els.btnMapKey.addEventListener('click', () => { if (state.started) { if (zombies && !zombies.isRoamMode()) { toast('战斗中无法查看校园地图 · 暂停菜单可切到安全漫游', 1900); return; } state.mapOpen ? closeMap() : openMap(); } });
 
@@ -2007,6 +2016,103 @@ function bindInput() {
   const stickEnd = e => { if (e.pointerId !== stickId) return; stickId = null; touch.active = 0; touch.x = touch.y = 0; setKnob(0, 0); };
   els.stick.addEventListener('pointerup', stickEnd); els.stick.addEventListener('pointercancel', stickEnd); els.stick.addEventListener('lostpointercapture', stickEnd);
   document.addEventListener('visibilitychange', () => { if (document.hidden && state.started) { keys.clear(); if (sports) sports.onVisibilityLost(); if (zombies) zombies.cancelAllInputs(); } clockLast = performance.now(); });
+
+  // ——— 设置：原画质/流畅 · 主音量 · 触屏键位自定义（拖拽、持久化、恢复默认）———
+  const settingsEl=document.getElementById('settingsModal'), layoutEl=document.getElementById('touchLayout');
+  const TOUCH_KEY='xuefu-touch-layout-v1';
+  const TOUCH_ITEMS=[['stick','移动'],['btnRunTouch','疾跑'],['btnJumpTouch','跳跃'],['btnHelpTouch','指南'],['btnInteractTouch','互动'],['tSportShoot','投篮'],['tSportPass','传球'],['tSportDrop','放下']];
+  const TOUCH_FALLBACK={stick:[.105,.762],btnRunTouch:[.801,.687],btnJumpTouch:[.878,.687],btnHelpTouch:[.953,.687],btnInteractTouch:[.937,.869],tSportShoot:[.942,.479],tSportPass:[.868,.496],tSportDrop:[.802,.496]};
+  let touchLayout=null, layoutDraft=null, layoutGhosts=[];
+  try{const raw=JSON.parse(localStorage.getItem(TOUCH_KEY)||'null');if(raw&&typeof raw==='object')touchLayout=raw}catch(_){}
+  function layoutEls(){return TOUCH_ITEMS.map(([id,label])=>({id,label,el:document.getElementById(id)}))}
+  function clearLayoutStyles(){
+    for(const {el} of layoutEls())if(el){el.style.position='';el.style.left='';el.style.top='';el.style.right='';el.style.bottom='';el.style.margin='';el.style.transform='';el.style.zIndex=''}
+    document.body.classList.remove('touch-layout-custom');
+  }
+  function applyTouchLayout(){
+    clearLayoutStyles();
+    if(!touchLayout)return;
+    document.body.classList.add('touch-layout-custom');
+    for(const {el} of layoutEls()){
+      if(!el)continue;const p=touchLayout[el.id];if(!Array.isArray(p))continue;
+      el.style.position='fixed';el.style.left=(p[0]*innerWidth).toFixed(1)+'px';el.style.top=(p[1]*innerHeight).toFixed(1)+'px';
+      el.style.right='auto';el.style.bottom='auto';el.style.margin='0';el.style.transform='translate(-50%,-50%)';el.style.zIndex='32';
+    }
+  }
+  function updateLayoutState(){const s=document.getElementById('layoutState');if(s)s.textContent=touchLayout?'当前：自定义键位（已保存）':'当前：默认键位'}
+  function currentTouchCenter(id){
+    if(touchLayout&&Array.isArray(touchLayout[id]))return touchLayout[id].slice();
+    const el=document.getElementById(id);
+    if(el){const r=el.getBoundingClientRect();if(r.width>2&&r.height>2)return [Math.max(.03,Math.min(.97,(r.left+r.width/2)/innerWidth)),Math.max(.2,Math.min(.9,(r.top+r.height/2)/innerHeight))]}
+    return (TOUCH_FALLBACK[id]||[.5,.5]).slice();
+  }
+  function buildLayoutGhosts(){
+    for(const g of layoutGhosts)g.remove();layoutGhosts=[];
+    for(const [id,label] of TOUCH_ITEMS){
+      const pos=(layoutDraft&&layoutDraft[id])||currentTouchCenter(id);
+      layoutDraft[id]=[pos[0],Math.max(.2,Math.min(.9,pos[1]))];
+      const g=document.createElement('button');g.type='button';g.className='layout-ghost';g.dataset.id=id;g.textContent=label;
+      g.style.left=(layoutDraft[id][0]*innerWidth)+'px';g.style.top=(layoutDraft[id][1]*innerHeight)+'px';
+      g.addEventListener('pointerdown',ev=>{
+        ev.preventDefault();try{g.setPointerCapture(ev.pointerId)}catch(_){}
+        g.classList.add('dragging');
+        const move=e=>{const fx=Math.max(.04,Math.min(.96,e.clientX/innerWidth)),fy=Math.max(.2,Math.min(.9,e.clientY/innerHeight));layoutDraft[id]=[fx,fy];g.style.left=(fx*innerWidth)+'px';g.style.top=(fy*innerHeight)+'px'};
+        const up=()=>{g.classList.remove('dragging');g.removeEventListener('pointermove',move);g.removeEventListener('pointerup',up);g.removeEventListener('pointercancel',up)};
+        g.addEventListener('pointermove',move);g.addEventListener('pointerup',up);g.addEventListener('pointercancel',up);
+      });
+      layoutEl.appendChild(g);layoutGhosts.push(g);
+    }
+  }
+  function syncQualityUI(){
+    const cur=LOW?'low':'high';
+    for(const b of document.querySelectorAll('#qualitySeg [data-q]')){const on=b.dataset.q===cur;b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on))}
+  }
+  function syncMuteUI(){
+    const mb=document.getElementById('muteBtn');if(mb){mb.textContent=soundOn?'静音':'取消静音';mb.setAttribute('aria-pressed',String(!soundOn))}
+    els.btnSound.setAttribute('aria-pressed',String(soundOn));
+    const rg=document.getElementById('volumeRange');if(rg)rg.value=String(Math.round(soundVolume*100));
+    const ov=document.getElementById('volumeVal');if(ov)ov.textContent=String(Math.round(soundVolume*100));
+  }
+  function openSettings(){settingsEl.hidden=false;settingsEl.classList.remove('gone');syncQualityUI();syncMuteUI();updateLayoutState()}
+  function closeSettings(){settingsEl.classList.add('gone');setTimeout(()=>{if(settingsEl.classList.contains('gone'))settingsEl.hidden=true},10)}
+  function openLayoutEditor(){
+    if(!IS_TOUCH){toast('触屏键位仅对触屏设备生效');return}
+    layoutDraft=touchLayout?JSON.parse(JSON.stringify(touchLayout)):{};
+    settingsEl.classList.add('gone');settingsEl.hidden=true;
+    layoutEl.hidden=false;layoutEl.classList.remove('gone');document.body.classList.add('layout-edit');
+    buildLayoutGhosts();
+  }
+  function closeLayoutEditor(reopen=true){
+    layoutEl.classList.add('gone');setTimeout(()=>{if(layoutEl.classList.contains('gone'))layoutEl.hidden=true},10);
+    document.body.classList.remove('layout-edit');
+    for(const g of layoutGhosts)g.remove();layoutGhosts=[];
+    if(reopen)openSettings();
+  }
+  function saveTouchLayout(){
+    const obj={};for(const g of layoutGhosts){obj[g.dataset.id]=[Math.max(.04,Math.min(.96,parseFloat(g.style.left)/innerWidth)),Math.max(.2,Math.min(.9,parseFloat(g.style.top)/innerHeight))]}
+    touchLayout=obj;try{localStorage.setItem(TOUCH_KEY,JSON.stringify(obj))}catch(_){}
+    applyTouchLayout();updateLayoutState();closeLayoutEditor();toast('触屏键位已保存 · 可在设置里恢复默认');
+  }
+  function resetTouchLayout(){
+    touchLayout=null;try{localStorage.removeItem(TOUCH_KEY)}catch(_){}
+    applyTouchLayout();updateLayoutState();if(layoutGhosts.length){layoutDraft={};buildLayoutGhosts()}
+  }
+  const settingsBtn=document.getElementById('settingsBtn');if(settingsBtn)settingsBtn.addEventListener('click',e=>{e.preventDefault();openSettings()});
+  const settingsCloseBtn=document.getElementById('settingsCloseBtn');if(settingsCloseBtn)settingsCloseBtn.addEventListener('click',closeSettings);
+  for(const b of document.querySelectorAll('#qualitySeg [data-q]'))b.addEventListener('click',()=>{
+    const q=b.dataset.q;if(q===(LOW?'low':'high'))return;
+    try{localStorage.setItem('xuefu-quality',q)}catch(_){}
+    const u=new URL(location.href);if(q==='low')u.searchParams.set('quality','low');else u.searchParams.delete('quality');location.href=u.href;
+  });
+  const volumeRange=document.getElementById('volumeRange');if(volumeRange)volumeRange.addEventListener('input',()=>{initAudio();setSoundVolume((+volumeRange.value||0)/100)});
+  const muteBtn=document.getElementById('muteBtn');if(muteBtn)muteBtn.addEventListener('click',()=>{initAudio();soundOn=!soundOn;try{localStorage.setItem('xuefu-muted',soundOn?'0':'1')}catch(_){};syncMuteUI();if(soundOn)tone(660,.12,{vol:.03})});
+  const openLayoutBtn=document.getElementById('openLayoutBtn');if(openLayoutBtn)openLayoutBtn.addEventListener('click',openLayoutEditor);
+  const resetLayoutBtn=document.getElementById('resetLayoutBtn');if(resetLayoutBtn)resetLayoutBtn.addEventListener('click',()=>{resetTouchLayout();toast('已恢复默认触屏键位')});
+  const layoutSaveBtn=document.getElementById('layoutSaveBtn');if(layoutSaveBtn)layoutSaveBtn.addEventListener('click',saveTouchLayout);
+  const layoutResetBtn2=document.getElementById('layoutResetBtn2');if(layoutResetBtn2)layoutResetBtn2.addEventListener('click',resetTouchLayout);
+  const layoutCancelBtn=document.getElementById('layoutCancelBtn');if(layoutCancelBtn)layoutCancelBtn.addEventListener('click',()=>closeLayoutEditor());
+  window.addEventListener('resize',()=>{if(touchLayout)applyTouchLayout()});
+  syncQualityUI();syncMuteUI();updateLayoutState();applyTouchLayout();
 }
 
 /* ————————————————— 主循环 ————————————————— */
@@ -2142,6 +2248,7 @@ async function boot() {
       get scene() { return scene; }, get camera() { return camera; }, get renderer() { return renderer; }, ground, surface, collidesAt,
       get led() { return ledDisplay; }, get sports() { return sports; }, get zombies() { return zombies; },
       get post() { return composer && composer.__xf; },
+      get quality() { return LOW ? 'low' : 'high'; }, get volume() { return Math.round(soundVolume * 100); }, get soundOn() { return soundOn; }, get audioGain() { return masterGain ? +masterGain.gain.value.toFixed(3) : null; },
       start: startGame, pause: pauseGame, resume: resumeGame, returnToMenu, openMap, closeMap, reset: resetPlayer, interact, showTouchHelp, hideTouchHelp,
       simulate(seconds, doRender = true) { let left = seconds; while (left > 0) { const d = Math.min(.05, left); updatePlayer(d, performance.now()); updateNearestStamp(); checkPlaces(); left -= d; } if (doRender) { updateCamera(performance.now()); drawCompassBar(); drawMinimap(); renderView(); } },
       refresh() { updateCamera(performance.now()); drawCompassBar(); drawMinimap(); renderView(); },

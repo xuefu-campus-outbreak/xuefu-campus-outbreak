@@ -194,7 +194,7 @@ body.touch-mode .sports-title-row b{letter-spacing:0}
 body.touch-mode .sports-tabs button{min-height:30px}
 body.touch-mode .sports-head button,body.touch-mode .sports-foot button{min-height:27px}
 body.touch-mode.sports-held #btnInteractTouch{display:none}
-body.touch-mode.sports-held .sport-touch{bottom:101px}
+body.touch-mode.sports-held .sport-touch{bottom:184px}
 body.touch-mode.sports-held .touch-actions{bottom:26px}
 body.touch-mode.sports-held .sport-touch .sport-secondary{width:49px;height:49px}
 @media (max-width:760px) and (min-height:561px){
@@ -212,7 +212,7 @@ body.touch-mode.sports-held .sport-touch .sport-secondary{width:49px;height:49px
   body.touch-mode .sports-panel .sports-grid i{height:24px}
   body.touch-mode.playing.sports-held .sports-hud{top:9px;width:262px;left:52%;padding:8px 10px}
   body.touch-mode.playing.sports-held .sports-hud-meta{font-size:10px}
-  body.touch-mode.sports-held .sport-touch{bottom:96px;gap:7px}
+  body.touch-mode.sports-held .sport-touch{bottom:172px;gap:7px}
   body.touch-mode.sports-held .sport-touch .sport-primary{height:62px;width:62px}
   body.touch-mode.sports-held .touch-actions{bottom:19px}
   body.touch-mode.sports-held .side-tools{right:145px;top:14px}

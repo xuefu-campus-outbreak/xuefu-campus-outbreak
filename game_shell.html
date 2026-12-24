@@ -182,8 +182,38 @@
     <h2 id="pauseTitle">先歇一会儿</h2>
     <p id="pauseText">游戏已暂停，校园还在原地等你。</p>
     <button class="secondary" id="walkMode" type="button" style="margin-bottom:12px">自由穿行 (F)</button><div class="btn-row"><button class="primary" id="resumeBtn" type="button">继续探索</button><button class="secondary" id="restartBtn" type="button">回蓝球场</button></div>
-    <div class="pause-extra"><button class="pause-back" id="backMenuBtn" type="button"><span aria-hidden="true">←</span> 返回主菜单</button></div>
+    <div class="pause-extra"><button class="pause-back" id="settingsBtn" type="button">⚙ 画面 · 音量 · 触屏键位</button><button class="pause-back" id="backMenuBtn" type="button"><span aria-hidden="true">←</span> 返回主菜单</button></div>
   </div>
+</div>
+
+<div id="settingsModal" class="overlay veilbox gone" hidden role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+  <div class="dialog settings-dialog">
+    <div class="kicker">SETTINGS · 设置</div>
+    <h2 id="settingsTitle">画面与声音</h2>
+    <div class="setting-row">
+      <div class="setting-head"><b>画质</b><small>默认原画质，保留原始模型与贴图，不做压缩</small></div>
+      <div class="seg" id="qualitySeg" role="group" aria-label="画质">
+        <button type="button" data-q="high" id="qualityHigh">原画质 · 无损</button>
+        <button type="button" data-q="low" id="qualityLow">流畅模式 · 省电</button>
+      </div>
+      <small class="setting-note" id="qualityNote">原画质：原始 39.84MB 校园模型、完整阴影/环境反射/抗锯齿、手机 1.25× 像素比。切换流畅模式会重载页面，仅降低渲染开销，不删减模型贴图。</small>
+    </div>
+    <div class="setting-row">
+      <div class="setting-head"><b>主音量</b><small>脚步声、拾取、球类与环境音效</small></div>
+      <div class="volume-row"><input id="volumeRange" type="range" min="0" max="100" step="1" aria-label="主音量"><output id="volumeVal">42</output><button type="button" class="sports-chip" id="muteBtn">静音</button></div>
+    </div>
+    <div class="setting-row">
+      <div class="setting-head"><b>触屏键位</b><small>左摇杆、疾跑、跳跃、指南、互动与投篮键都可拖动；自动避开“指南”和“投篮”</small></div>
+      <div class="layout-row"><button type="button" class="secondary" id="openLayoutBtn">自定义触屏键位…</button><button type="button" class="secondary" id="resetLayoutBtn">恢复默认键位</button><span id="layoutState" class="setting-note">当前：默认键位</span></div>
+    </div>
+    <div class="btn-row"><button class="primary" id="settingsCloseBtn" type="button">完成</button></div>
+  </div>
+</div>
+
+<div id="touchLayout" class="overlay layout-overlay gone" hidden role="dialog" aria-modal="true" aria-labelledby="layoutTitle">
+  <div class="layout-top"><div><div class="kicker">TOUCH LAYOUT · 触屏键位</div><h2 id="layoutTitle">拖动按钮，调到最顺手的位置</h2><p>松手即记录位置；点“保存并应用”。位置按屏幕比例保存，横屏/不同手机都保持相对位置。</p></div><div class="layout-help">建议给右侧“指南”和“投篮”留出间距<br>可随时在设置里恢复默认</div></div>
+  <div id="layoutBoard" aria-label="可拖动键位画布"></div>
+  <div class="layout-actions"><button class="primary" id="layoutSaveBtn" type="button">保存并应用</button><button class="secondary" id="layoutResetBtn2" type="button">恢复默认</button><button class="secondary" id="layoutCancelBtn" type="button">取消</button></div>
 </div>
 
 <div id="mapModal" class="overlay veilbox gone" hidden role="dialog" aria-modal="true" aria-labelledby="mapTitle">
