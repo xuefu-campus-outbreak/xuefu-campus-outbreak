@@ -1,4 +1,4 @@
-﻿import { loadCampus } from './map_load.js';
+import { loadCampus } from './map_load.js';
 import {furnish,installRoomDetails} from './rooms.js';
 import {addGarden} from './garden.js';
 import {addCampusDetails} from './campus.js';
@@ -423,7 +423,28 @@ function indexWalls(){
 }
 const jumps={KeyG:[4.48,38.3,35,.29,'厚德楼 · 回字楼门厅'],KeyB:[22,81,-14,.21,'东北弯道 · 双层卫生间'],Digit1:[35,41,-72,.28,'蓝球场'],Digit2:[5.8,45,-90,-.4,'穿楼通道'],Digit3:[-6,21,-63,.07,'德文广场'],Digit4:[30,59,0,.16,'东楼楼梯'],Digit5:[17.48,66.55,-90,-.11,'东楼教室 · 西侧讲台'],Digit6:[73,-42,173,.04,'外操场'],Digit7:[5.55,32,9,.09,'东段跑道'],Digit8:[-16,84,15,.19,'北庭连桥'],Digit9:[4,84,113,-.13,'二层连桥'],Digit0:[-11,38,62,.1,'草坪东侧']}
 let lastVisit=-5000;function visit(code){zombies?.cancelAllInputs();lastVisit=performance.now();if(sports)sports.onPlayerTeleport();let [x,y,h,p,label]=jumps[code];px=x;py=y;heading=h*DEG;pitch=p;feet=code=='Digit9'?3.6:surface(x,y,ground(x,y));jumpY=vy=0;grounded=true;keys.clear();toast(label)}
+// 后操场与主席台按 9° 实测坐标统一抬高 2m；主席台东侧再抬 1.5m，两处坡道经台阶上去。
+const REAR={x:75.95,y:-54.18,c:Math.cos(Math.PI/20),s:Math.sin(Math.PI/20),level:2,west:-28.3,east:29.1,south:-36.9,north:36.6,stair:30.5,run:4.08,width:5}
+function rearPoint(u,v){
+ const {x,y,c,s}=REAR
+ return [x+c*u+s*v,y-s*u+c*v]
+}
+function rearHeight(x,y,stage=false){
+ const r=REAR,u=r.c*(x-r.x)-r.s*(y-r.y),v=r.s*(x-r.x)+r.c*(y-r.y)
+ if(v<r.south||v>r.north)return 0
+ if(u<r.west){
+   if(u<r.west-r.run||Math.abs(v-r.stair)>r.width/2)return 0
+   return r.level*(1+(u-r.west)/r.run)
+ }
+ if(u>r.east&&!(u<=29.8&&v>=-16.39&&v<=7.91))return 0
+ if(stage&&u>=20.75&&v>=-16.39&&v<=7.91){
+   if(u>=22.77)return r.level+1.5
+   if((v>=1.95&&v<=4.04)||(v>=-12.53&&v<=-10.44))return r.level+1.5*(u-20.75)/2.02
+ }
+ return r.level
+}
 function ground(x,y){
+ if(x>41&&y< -7)return rearHeight(x,y)
  // 德文广场北侧：平主席台（顶面与 N1 首层同高），两侧各有下行台阶。
  if(x>-45&&x<3&&y>=59&&y<70.35)return 0
  if(x>-45&&x<3&&y>=50&&y<59)return y>=54&&((x>-45&&x<-40)||(x>-1&&x<3))?-3.6*(59-y)/5:-3.6
@@ -434,7 +455,7 @@ function ground(x,y){
  return -3.6*Math.min((y>=10?1:clamp((y+5+18*k)/10,0,1)*clamp((-x-9)/22,0,1)),clamp((63-y-5*clamp(1-Math.max(0,Math.abs(x+36.7)-8)/4,0,1))/8,0,1))
 }
 function drape(a){for(let i=0;i<a.length;i+=3)a[i+1]+=ground(a[i],-a[i+2])}
-function removeOld(n){return /^([EMNSW][0-9]|NW) · (主体|立面)/.test(n)||/^(E[1-6] · 屋面|外场绿化|北庭树列|N6 · 屋面|切面底座|校内步道|E · 连桥|M · 弧形|北庭 · |北庭爬藤|拼 百|砖柱长廊|入口砖廊及连梁|德文广场 · (草皮|司令)|球场与庭院植栽|步道灯|品 学 力 行.002|福建泉州外国语学校)/.test(n)||/^S3 ·/.test(n)}
+function removeOld(n){return /^([EMNSW][0-9]|NW) · (主体|立面)/.test(n)||/^(E[1-6] · 屋面|外场绿化|北庭树列|N6 · 屋面|切面底座|校内步道|E · 连桥|M · 弧形|北庭 · |北庭爬藤|拼 百|砖柱长廊|入口砖廊及连梁|外场 · 主席台与灯架|德文广场 · (草皮|司令)|球场与庭院植栽|步道灯|品 学 力 行.002|福建泉州外国语学校)/.test(n)||/^S3 ·/.test(n)}
 // Replant individual contiguous shrubs, trunks and curbside props, not their
 // enclosing meshes. Signed clearance follows the same samples as buildTrack.
 const relocatedTrunks=new Map()
@@ -509,6 +530,33 @@ function clearTrackPlants(o,n){
 
 
 function lowerOld(o,n){
+ if(/^外场 · /.test(n)||/^品 学 力 行/.test(n))o.position.y+=REAR.level
+ if(/^品 学 力 行/.test(n)&&o.matrixWorld.elements[12]>90)o.visible=false
+ if(/^街角 · 燕尾脊/.test(n)){
+   // 把邻庙屋面向南退到围栏外，避免屋顶压住弯道。
+   const r=REAR,a=o.geometry.attributes.position,m=o.matrixWorld.elements
+   for(let i=0;i<a.count;i++){
+     const x=m[12]+a.getX(i)-r.x,y=-m[14]-a.getZ(i)-r.y,v=r.s*x+r.c*y
+     const dv=-6.88-.42*(v+35)
+     a.setX(i,a.getX(i)+r.c*3+r.s*dv)
+     a.setZ(i,a.getZ(i)+r.s*3-r.c*dv)
+   }
+   a.needsUpdate=true;o.geometry.computeVertexNormals();o.geometry.computeBoundingSphere()
+ }
+ if(/^校园围栏/.test(n)){
+   // 删掉被侧台遮住/穿过主席台地板的整段旧围栏。
+   const r=REAR,a=o.geometry.attributes.position,m=o.matrixWorld.elements
+   const ix=o.geometry.index.array,keep=[],skip=new Set()
+   for(let i=0;i<a.count;i+=24){
+     let x=0,y=0
+     for(let j=i;j<i+24;j++){x+=a.getX(j);y-=a.getZ(j)}
+     x=x/24+m[12]-r.x;y=y/24-m[14]-r.y
+     const u=r.c*x-r.s*y,v=r.s*x+r.c*y
+     if(u>26&&v>=-16.16&&v<=7.68)skip.add(i/24)
+   }
+   for(let j=0;j<ix.length;j+=3)if(!skip.has(Math.floor(ix[j]/24)))keep.push(ix[j],ix[j+1],ix[j+2])
+   o.geometry.setIndex(keep)
+ }
  if(/^校园围栏/.test(n))removeCrossingBays(o)
  if(/^(孔子树林植被|入口绿化|学府街行道树|门前绿岛|入口景观石)/.test(n))clearTrackPlants(o,n)
 
@@ -540,7 +588,7 @@ function surface(x,y,z){
  if(r<=2.13&&a>=Math.PI/2)return (a-Math.PI/2)*3.6/(1.5*Math.PI)
  if(z>2.9&&((x>=17&&x<=25&&y>=91.4&&y<=98.6)||(x>=18&&x<=20.6&&y>=88.5&&y<=91.5)))return 3.6
  }
- if(x>94.38&&x<106.2&&y>-65&&y< -42)return clamp((x-94.38)*.32,0,1.55);
+ if(x>41&&y< -7)return rearHeight(x,y,true)
  if(z>2.6&&((x>=-3.75&&x<=-1.45&&y>=82.7&&y<=87.31)||(x>=-3.75&&x<=13.5&&y>=82.7&&y<=85.3)||(x>=10.9&&x<=13.5&&y>=72.29&&y<=85.3)))return 3.6
  if(z>6&&z<9&&x>=8&&x<18.9&&y>=40.3&&y<=49.7)return 7.2; if(z>6&&x>=18.9&&x<=21.1&&y>=40&&y<=50)return clamp(Math.round(z/3.6),2,5)*3.6
  for(const b of halls){
@@ -664,7 +712,7 @@ function sign(x,y,z,a,b,t,w=2,h=.48){
 }
 // Terrain follows the green circuit, with a cut in the upper terrace for the stair.
 let geo=new THREE.PlaneGeometry(340,340,340,340);geo.rotateX(-Math.PI/2)
-let a=geo.attributes.position;for(let i=0;i<a.count;i++){let x=a.getX(i),y=-a.getZ(i),gy=ground(x===3?2.99:x, (y===9&&x>=-31)?10:y);if(x>-45&&x<3&&y>=58.2&&y<=59.2)gy=-3.6;a.setY(i,gy - (x>=-4&&x<=3&&[14,45].some(v=>Math.abs(y-v)<=2)?3.6:0)-.015)}
+let a=geo.attributes.position;for(let i=0;i<a.count;i++){let x=a.getX(i),y=-a.getZ(i),gy=(x>41&&y< -7)?0:ground(x===3?2.99:x, (y===9&&x>=-31)?10:y);if(x>-45&&x<3&&y>=58.2&&y<=59.2)gy=-3.6;a.setY(i,gy - (x>=-4&&x<=3&&[14,45].some(v=>Math.abs(y-v)<=2)?3.6:0)-.015)}
 geo.computeVertexNormals();let t=mats.pave.map.clone();t.repeat.set(120,120);t.needsUpdate=true
 let land=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({map:t}));land.receiveShadow=true;scene.add(land)
 box(-3,9.61,-.23,12.1,1.18,.23,'pave')
@@ -766,6 +814,7 @@ function hall(id,x,y,w,d,dir,n,h,base=0){
  for(let u of [-L+.1,L-.1]){let link=id==="E4"||(id==="E5"&&u<0)||(id==="E6"&&u>0)||(id=='N5'&&i==1&&u>0)||(i>=2&&((id=='E5'&&u>0)||(id=='E6'&&u<0)))
  if((id==='N4'&&u>0)||(id==='N5'&&u<0))link=true
  if(i===1&&id==='E1'&&u<0)link=true
+ if(i===0&&id==='E2'&&u<0)link=true
  if(i===1&&id==='N2'&&u<0){B(u,(d-2)/2,z,.2,d-2,h,'brick',true);continue}
  let start=link?2:0;B(u,(d+start)/2,z,.2,d-start,h,wing?white:"brick",true)}
  // balcony and two-level glazing
@@ -970,12 +1019,13 @@ for(let y=12;y<50;y+=5.4){if(y<23||y>38)tree(-48.19,y,4.52);if(Math.abs(y-45)>5&
 for(let y=25;y<44;y+=6.6)tree(-59,y,5.2)
 for(let x=-93;x< -53;x+=6)tree(x===-57?-55.8:x,57,4.4)
 
-for(let y=-63;y<90;y+=7)tree(y< -19?51.5:61,y,3.7)
+// 外场树列按 9° 边线退到跑道外，不在跑道上留树干。
+for(let y=-63;y<90;y+=7)tree(y< -19?75.95+(-27.58+REAR.s*(y+54.18))/REAR.c:61,y===-21?-24:y,3.7)
 for(let x=-87;x<68;x+=7)tree(x,128,5.4)
 for(let y=-20;y<125;y+=8)tree(-101,y,5.4)
 for(let x of [17.4,22.7,28.4])for(let y of [79.4,87,94,101,108,115,122])if(x>26||y<86)tree(x+rnd()*2,y,3.8)
  
- for(let [x,y,r] of [[-75,8,5.2],[-75,-4,5.4],[-63,-4,5.1],[-61,5,4.9],[-26,84,3.6],[-8,84,2.7],[48,-83,6],[53,-89,6],[55,-79,4.8],[95,-85,6],[99,-81,5.2],[56.4,-13,4.4],[63,-91.4,4.82],[85.3,-92.4,4.9],[88,-90.4,4.1],[94,-91,5],[101,-78,4.5],[104,-32,5.2],[96,-24,5.8],[69,-20,5.1],[77,-19,4.9],[84,-21,5.6],[51,-72,4.2]])if(y!==70&&y!==84)tree(x,y,r)
+ for(let [x,y,r] of [[-75,8,5.2],[-75,-4,5.4],[-63,-4,5.1],[-61,5,4.9],[-26,84,3.6],[-8,84,2.7],[46,-83,6],[53,-89,6],[50,-87,4.8],[98,-85,6],[99,-81,5.2],[56.4,-13,4.4],[63,-91.4,4.82],[57,-88.6,4.9],[82,-96,4.1],[104,-89,5],[101,-78,4.5],[109,-32,5.2],[96,-20.2,5.8],[69,-15.8,5.1],[77,-17.2,4.9],[84,-18,5.6],[45.3,-72,4.2]])if(y!==70&&y!==84)tree(x,y,r)
  let leaf=document.createElement('canvas');leaf.width=leaf.height=256;let ctx=leaf.getContext('2d')
 for(let i=0;i<320;i++){let a=rnd()*TAU,r=Math.sqrt(rnd())*110;ctx.fillStyle='hsl(76,17%,'+(42+rnd()*52)+'%)';ctx.beginPath();ctx.ellipse(128+Math.cos(a)*r,128+Math.sin(a)*r,4+rnd()*3,8+rnd()*9,a+rnd(),0,TAU);ctx.fill()}
 let lm=new THREE.CanvasTexture(leaf);lm.colorSpace=THREE.SRGBColorSpace
@@ -1438,6 +1488,45 @@ for(let [x,y,r,z,N] of [[-36.7,65.35,7.65,0,8],[-56.9,19.55,3.23,-3.6,4]]){
 box(105.85,-52.57,0,.34,23.4,9.72,'brick',true)
 
 colliders.push({name:'德文广场 · 升旗台',x0:-28.1,x1:-19.35,y0:7.25,y1:10.4,b:-3.6,h:-2.78});
+// ——— 后操场：2m 抬高后的灰色竖格栅场馆 / 红看台 / 灯架（6524、72a4c）———
+{
+ const yawR=Math.atan2(REAR.c,REAR.s)
+ const R=(u,v,z,lu,lv,h,c,solid=false)=>{const [x,y]=rearPoint(u,v);box(x,y,z,lv,lu,h,c,solid,0,yawR)}
+ // 舞台前缘挡墙：留出两个上人坡道（v 1.95..4.04 / -12.53..-10.44）。
+ for(const [a,b] of [[-16.39,-12.53],[-10.44,1.95],[4.04,7.91]])R(22.83,(a+b)/2,2.0,.2,b-a,1.5,0x98443b)
+ for(const [a,b] of [[-16.39,-12.53],[-10.44,1.95],[4.04,7.91]])R(22.8,(a+b)/2,3.44,.27,b-a+.02,.09,0xd6cfbb)
+ // 抬高舞台的红铺垫与两侧红色看台条凳
+ R(25.9,-4.24,3.46,6.12,23.7,.065,0xa3473e)
+ for(const [v,w] of [[-14.4,3.2],[6.0,3.4]]){R(23.5,v,3.5,1.0,w,.42,0xb14a3f);R(24.15,v,3.5,.62,w,.3,0xc1594c)}
+ // 灰色场馆：深灰背墙 + 竖向灰/白格栅 + 深色门洞 + 檐口
+ R(26.45,-4.24,3.5,.36,23.8,7.5,0x5c6565)
+ R(25.98,-4.24,3.5,.34,24.15,.62,0x89918d)
+ R(26.0,-4.24,10.35,.62,24.4,.5,0x6c7574)
+ R(26.65,-4.24,10.85,1.7,24.7,.28,0x8e9592)
+ for(let i=0;i<50;i++){
+  const v=-15.86+i*.48
+  if(v>-6.0&&v<-1.5)continue
+  R(25.95,v,4.7,.24,.125,5.65,i%2?0xaeb4ae:0x8f9794)
+ }
+ R(26.1,-3.75,3.55,.22,4.45,4.7,0x192627)
+ R(25.88,-3.75,5.7,.1,4.5,.1,0xb5bbb3)
+ // 红底白字标语“立德树人 · 以文化人”
+ {
+  const c=document.createElement('canvas');c.width=1024;c.height=160;const q=c.getContext('2d')
+  q.fillStyle='#a3262d';q.fillRect(0,0,1024,160);q.fillStyle='#f6e5b6';q.fillRect(0,0,1024,5);q.fillRect(0,155,1024,5)
+  q.fillStyle='#ffedc3';q.font='bold 84px "Microsoft YaHei",sans-serif';q.textAlign='center';q.textBaseline='middle';q.fillText('立德树人 · 以文化人',512,82)
+  const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=8
+  const m=new THREE.Mesh(new THREE.PlaneGeometry(4.35,.82),new THREE.MeshBasicMaterial({map:tex}))
+  const [x,y]=rearPoint(25.7,5.55);m.position.set(x,4.95,-y);m.rotation.y=yawR+Math.PI;m.name='后操场 · 红底标语';scene.add(m)
+ }
+ // 后场四角灯架（原 GLB 灯架随旧主席台移除）
+ for(const [u,v] of [[-24,-31],[25,-31],[-24,29],[25,29]]){
+  const [x,y]=rearPoint(u,v)
+  box(x,y,2,.24,.24,11.3,steel,true)
+  for(let i=0;i<12;i++){const a=i*TAU/12;box(x+1.05*Math.cos(a),y+1.05*Math.sin(a),13.05,.31,.26,.35,steel);box(x+1.05*Math.cos(a),y+1.05*Math.sin(a),13.2,.26,.2,.13,white)}
+  box(x,y,12.9,2.3,.38,.12,steel)
+ }
+}
 addCampusDetails({THREE,scene,box,sign,labels,mats,white,steel,LOW});
 addGarden({THREE,scene,box,white,steel,LOW,mats});buildDistrict(THREE,scene,LOW,colliders);
 indexWalls();

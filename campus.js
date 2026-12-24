@@ -290,9 +290,9 @@ export function addCampusDetails({THREE,scene,box,sign,labels,mats,white,steel,L
   B(1.77,(a+b)/2,-3.16,2.2,b-a-.16,.075,0x495b31)
   for(let i=0;i<(b-a)*8;i++)B(.79+rand()*1.91,a+rand()*(b-a),-3.1,.38,.43,.16+rand()*.42,[0x617b3d,0x3f662f,0x546927][i%3])
  }
- // Additional banks of sports floodlights.
- for(let [x,y] of [[-49,10.7],[-49,51],[1.45,10.7],[1.45,51],[57,-76],[96,-82]]){
-  let z=x<5?9.51:13.4
+ // Rear floodlights travel with the four masts already in the GLB.
+ for(let [x,y] of [[-49,10.7],[-49,51],[1.45,10.7],[1.45,51]]){
+  const z=9.51
   if(x>5)B(x,y,0,.19,.19,z,steel)
   for(let i=0;i<20;i++){
    let a=i*Math.PI/10
@@ -301,5 +301,4 @@ export function addCampusDetails({THREE,scene,box,sign,labels,mats,white,steel,L
   }
  }
 }
-
 

@@ -25,18 +25,16 @@ const GRID_NAMES = ['左上', '中上', '右上', '左中', '正中', '右中', 
 
 /* ————————————————— 场景数据 ————————————————— */
 // floor is the top of the existing sports surfaces. recover bounds are generous: rolling out means recall.
-const ZONES = [
+const BASE_ZONES = [
   { id: 'inner', kind: 'basketball', name: '中央篮球广场', short: '中央篮球广场', sub: '回字形教学楼 · 内院', x0: 22.3, x1: 45.9, y0: 30.1, y1: 60.5, recover: { x0: 22.45, x1: 45.55, y0: 31.1, y1: 59.65 }, floor: 0.148, homes: [[32.55, 43.75], [37.15, 50.2]], enter: '中央篮球广场 · 按 E 拾取篮球，左键蓄力投篮' },
   { id: 'north', kind: 'basketball', name: '北庭篮球场', short: '北庭篮球场', sub: '北侧教学楼前 · 庭院球场', x0: -29.7, x1: -5.35, y0: 81.9, y1: 96.6, recover: { x0: -29.35, x1: -5.65, y0: 82.25, y1: 96.25 }, floor: 0.172, homes: [[-21.9, 86.45], [-12.65, 92.4]], enter: '北庭篮球场 · 两个篮筐均开放投篮' },
   { id: 'outer', kind: 'basketball', name: '外操场 · 篮球场', short: '外操场篮球场', sub: '三片全场 · 六副篮架', x0: 55.7, x1: 94.8, y0: -85.1, y1: -26.3, recover: { x0: 56.25, x1: 94.25, y0: -84.35, y1: -27.05 }, floor: 0.132, homes: [[65.65, -59.7], [83.35, -62.25], [78.35, -36.55]], enter: '外操场篮球场 · 三片球场均可自由投篮' },
   { id: 'west', kind: 'basketball', name: '西区练习半场', short: '西区练习半场', sub: '钟楼西侧 · 林荫半场', x0: -73.3, x1: -64.7, y0: 21.2, y1: 41.0, recover: { x0: -73.0, x1: -65.0, y0: 21.7, y1: 40.7 }, floor: -3.545, homes: [[-69.15, 31.6]], enter: '西区练习半场 · 篮板与篮筐沿用原模型' },
   { id: 'field', kind: 'soccer', name: '德文广场 · 条纹足球场', short: '条纹足球场', sub: '西区下沉草坪 · 标准白线', x0: -49.2, x1: 2.0, y0: 7.7, y1: 52.3, recover: { x0: -46.25, x1: 1.25, y0: 8.0, y1: 52.0 }, floor: -3.535, homes: [[-23, 30], [-39.2, 30.75], [-6.75, 29.25]], enter: '条纹足球场 · 靠近足球按 E 控球，左键蓄力射门' }
 ];
-const ZONE_BY_ID = Object.fromEntries(ZONES.map(z => [z.id, z]));
-
 // Rim centres, heights and directions were read from the actual v4 GLB vertex clusters / manual west hoop.
 // normal = horizontal direction from backboard toward the playing court (game x,y).
-const HOOP_DEFS = [
+const BASE_HOOP_DEFS = [
   ['inner-n', 'inner', 34, 57.79, 3.17, .25, .022, 0, -1, {}],
   ['inner-s', 'inner', 34, 32.71, 3.17, .25, .022, 0, 1, {}],
   ['north-w', 'north', -24.69, 89.24, 3.21, .25, .022, 1, 0, {}],
@@ -95,6 +93,17 @@ function msgHash(n) { let x = (n | 0) + 0x9e3779b9; x ^= x >>> 16; x = Math.imul
 export function createCampusSports(ctx) {
   const { THREE: T, scene, camera, renderer, els, state, IS_TOUCH, LOW, reduced } = ctx;
   const getPlayer = ctx.getPlayer, ground = ctx.ground, setPlayer = ctx.setPlayer;
+  // GLB coordinates for the outside courts are local to their raised terrace.
+  // Derive the six rims and all ball homes from the same floor as the player.
+  const rearLevel = ground(73, -42);
+  const ZONES = BASE_ZONES.map(z => z.id === 'outer' ? { ...z, floor: z.floor + rearLevel } : z);
+  const ZONE_BY_ID = Object.fromEntries(ZONES.map(z => [z.id, z]));
+  const HOOP_DEFS = BASE_HOOP_DEFS.map(d => {
+    if (d[1] !== 'outer') return d;
+    const hoop = d.slice();
+    hoop[4] += rearLevel;
+    return hoop;
+  });
   const saveKey = SPORT_SAVE_KEY;
   let save = makeDefaultSave();
   try { save = mergeSave(JSON.parse(localStorage.getItem(saveKey) || 'null')); } catch (_) { save = makeDefaultSave(); }
