@@ -40,6 +40,10 @@ async function build() {
 
   // Start the model transfer in parallel with the small aerial image and the app.
   fs.mkdirSync(path.join(root, 'assets'), {recursive: true});
+  // Remove stale content-hashed files; index.html is the only manifest.
+  for (const file of fs.readdirSync(path.join(root, 'assets'))) {
+    if (/^(app|aerial|campus)-[0-9a-f]{16}\.(js|webp|bin)$/.test(file)) fs.rmSync(path.join(root, 'assets', file), { force: true });
+  }
   const model = publishAsset('campus', 'bin', bytes);
   const image = publishAsset('aerial', 'webp', aerial);
   const script = publishAsset('app', 'js', js);
@@ -60,4 +64,3 @@ async function build() {
   console.log('Web bytes', {page: Buffer.byteLength(online), model: bytes.length, image: aerial.length, code: Buffer.byteLength(js)});
 }
 build().catch(error => { console.error(error); process.exitCode = 1; });
-

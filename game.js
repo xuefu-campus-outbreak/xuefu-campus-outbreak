@@ -178,6 +178,12 @@ async function loadWorld() {
   model.traverse(o => {
     if (!o.isMesh) return;
     const nm = cleanName(o.name); o.userData.cleanName = nm;
+    // 主旗杆由西南角移到德文广场南侧中段；旗杆与升旗台作为一组平移。
+    if (/^(主旗杆|德文广场 · 升旗台)/.test(nm)) {
+      const wp = new THREE.Vector3(); o.getWorldPosition(wp);
+      const targetX = nm.startsWith('主旗杆') ? -23.0 : -23.71;
+      o.position.x += targetX - wp.x;
+    }
     if (/^品.*学.*力.*行/.test(nm)&&o.matrixWorld.elements[14]<-40){o.visible=false;return} if (removeOld(nm) || isHiddenName(nm)) { o.visible = false; hidden.add(nm); return; }
     const materialName=(o.material?.name||'').split('.')[0];
     if (nm.startsWith('内院')&&['fence','forest'].includes(materialName)){o.visible=false;return}
@@ -418,6 +424,9 @@ function indexWalls(){
 const jumps={KeyG:[4.48,38.3,35,.29,'厚德楼 · 回字楼门厅'],KeyB:[22,81,-14,.21,'东北弯道 · 双层卫生间'],Digit1:[35,41,-72,.28,'蓝球场'],Digit2:[5.8,45,-90,-.4,'穿楼通道'],Digit3:[-6,21,-63,.07,'德文广场'],Digit4:[30,59,0,.16,'东楼楼梯'],Digit5:[17.48,66.55,-90,-.11,'东楼教室 · 西侧讲台'],Digit6:[73,-42,173,.04,'外操场'],Digit7:[5.55,32,9,.09,'东段跑道'],Digit8:[-16,84,15,.19,'北庭连桥'],Digit9:[4,84,113,-.13,'二层连桥'],Digit0:[-11,38,62,.1,'草坪东侧']}
 let lastVisit=-5000;function visit(code){zombies?.cancelAllInputs();lastVisit=performance.now();if(sports)sports.onPlayerTeleport();let [x,y,h,p,label]=jumps[code];px=x;py=y;heading=h*DEG;pitch=p;feet=code=='Digit9'?3.6:surface(x,y,ground(x,y));jumpY=vy=0;grounded=true;keys.clear();toast(label)}
 function ground(x,y){
+ // 德文广场北侧：平主席台（顶面与 N1 首层同高），两侧各有下行台阶。
+ if(x>-45&&x<3&&y>=59&&y<70.35)return 0
+ if(x>-45&&x<3&&y>=50&&y<59)return y>=54&&((x>-45&&x<-40)||(x>-1&&x<3))?-3.6*(59-y)/5:-3.6
  if(x>=3||x>=-9&&y<10)return 0
  if(x>=-3.6&&[14,45].some(r=>Math.abs(y-r)<=1.8))return (x-3)*3.6/6.6
  if(x>=-9&&y<55)return -3.6
@@ -616,14 +625,14 @@ function texture(kind,color){
   g.fillStyle=rnd()<.57?'#fffcef17':'#4c453927';g.beginPath();g.ellipse(x,y,r*.86,r*.48,rnd()*2.5,0,6.29);g.fill()
  }
 }
- let brick=kind=='brick'||kind=='umber',pave=kind=='pave'||kind=='tile'
+ let brick=kind=='brick'||kind=='umber'||kind=='sandbrick',pave=kind=='pave'||kind=='tile'
  if(brick||pave){let w=brick?64:128,h=brick?20.48:128;for(let j=0;j<512/h;j++)for(let i=-1;i<512/w;i++){let x=w*(i+(brick&&j%2?.5:0));g.fillStyle='rgba(10,12,15,'+rnd()*.12+')';g.fillRect(x,j*h,w,h);g.strokeStyle=brick?'#ebc8ac77':'#59463866';g.lineWidth=brick?1.8:2;g.strokeRect(x,j*h,w,h);if(kind=='pave'){g.fillStyle='#776458';g.fillRect(x-6,j*h-6,12,12)}}}
  for(let i=0;i<44000;i++){g.fillStyle=rnd()<.5?'#ffffff1d':'#08070822';g.fillRect(rnd()*512,rnd()*512,1+rnd()*2,1+rnd()*2)}
  let map=new THREE.CanvasTexture(c);map.wrapS=map.wrapT=THREE.RepeatWrapping;map.colorSpace=THREE.SRGBColorSpace;map.anisotropy=8
  let m=mats[kind]=new THREE.MeshStandardMaterial({map,roughness:kind=='tile'?.48:.91})
  m.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <uv_vertex>','#include <uv_vertex>\n vec3 wp=(modelMatrix*instanceMatrix*vec4(position,1.)).xyz; vMapUv=abs(normal.y)>.5?wp.xz/2.4:vec2(abs(normal.x)>.5?wp.z:wp.x,wp.y)/2.4;')}
 }
-texture('brick','#8c5041');texture('tile','#d9d6c9');texture('pave','#bcaf9b');texture('turf','#497649');texture('grass','#809745')
+texture('brick','#8c5041');texture('tile','#d9d6c9');texture('pave','#bcaf9b');texture('sandbrick','#c9b189');texture('turf','#497649');texture('grass','#809745')
 mats.classglass=new THREE.MeshStandardMaterial({color:0xa6cacc,transparent:true,opacity:.22,depthWrite:false})
 mats.glass=new THREE.MeshStandardMaterial({color:0x317d81,transparent:true,opacity:.55,roughness:.16,metalness:.3,depthWrite:false})
 mats.light=new THREE.MeshBasicMaterial({color:0xfff6dc})
@@ -652,7 +661,7 @@ function sign(x,y,z,a,b,t,w=2,h=.48){
 }
 // Terrain follows the green circuit, with a cut in the upper terrace for the stair.
 let geo=new THREE.PlaneGeometry(340,340,340,340);geo.rotateX(-Math.PI/2)
-let a=geo.attributes.position;for(let i=0;i<a.count;i++){let x=a.getX(i),y=-a.getZ(i);a.setY(i,ground(x===3?2.99:x, (y===9&&x>=-31)?10:y) - (x>=-4&&x<=3&&[14,45].some(v=>Math.abs(y-v)<=2)?3.6:0)-.015)}
+let a=geo.attributes.position;for(let i=0;i<a.count;i++){let x=a.getX(i),y=-a.getZ(i),gy=ground(x===3?2.99:x, (y===9&&x>=-31)?10:y);if(x>-45&&x<3&&y>=58.2&&y<=59.2)gy=-3.6;a.setY(i,gy - (x>=-4&&x<=3&&[14,45].some(v=>Math.abs(y-v)<=2)?3.6:0)-.015)}
 geo.computeVertexNormals();let t=mats.pave.map.clone();t.repeat.set(120,120);t.needsUpdate=true
 let land=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({map:t}));land.receiveShadow=true;scene.add(land)
 box(-3,9.61,-.23,12.1,1.18,.23,'pave')
@@ -884,7 +893,9 @@ function tree(x,y,r=3.4){
  }
  }
 }
-for(let x=-49;x<2;x+=5.2){tree(Math.abs(x+12.5)<2?-16:x,52+rnd(),3+rnd()*1.65);if(x< -41||x> -32&&x< -21)tree(x,7,3.7)}
+// 德文广场北侧只保留报告厅门廊两侧的大榕树；原整排树冠会把新主席台完全遮住。
+for(let [x,y,r] of [[-36.6,51.7,4.35],[-4.1,51.3,4.2]])tree(x,y,r)
+for(let x of [-49,-43.8])tree(x,7,3.7)
 for(let y=12;y<50;y+=5.4){if(y<23||y>38)tree(-48.19,y,4.52);if(Math.abs(y-45)>5&&Math.abs(y-14)>4&&y>10)tree(1.44,y,4.6)}
 for(let y=25;y<44;y+=6.6)tree(-59,y,5.2)
 for(let x=-93;x< -53;x+=6)tree(x===-57?-55.8:x,57,4.4)
@@ -894,7 +905,7 @@ for(let x=-87;x<68;x+=7)tree(x,128,5.4)
 for(let y=-20;y<125;y+=8)tree(-101,y,5.4)
 for(let x of [17.4,22.7,28.4])for(let y of [79.4,87,94,101,108,115,122])if(x>26||y<86)tree(x+rnd()*2,y,3.8)
  
- for(let [x,y,r] of [[-75,8,5.2],[-75,-4,5.4],[-63,-4,5.1],[-61,5,4.9],[-26,84,3.6],[-8,84,2.7],[-34,55,4.9],[48,-83,6],[53,-89,6],[55,-79,4.8],[95,-85,6],[99,-81,5.2],[56.4,-13,4.4],[63,-91.4,4.82],[85.3,-92.4,4.9],[88,-90.4,4.1],[94,-91,5],[101,-78,4.5],[104,-32,5.2],[96,-24,5.8],[69,-20,5.1],[77,-19,4.9],[84,-21,5.6],[51,-72,4.2]])if(y!==70&&y!==84)tree(x,y,r)
+ for(let [x,y,r] of [[-75,8,5.2],[-75,-4,5.4],[-63,-4,5.1],[-61,5,4.9],[-26,84,3.6],[-8,84,2.7],[48,-83,6],[53,-89,6],[55,-79,4.8],[95,-85,6],[99,-81,5.2],[56.4,-13,4.4],[63,-91.4,4.82],[85.3,-92.4,4.9],[88,-90.4,4.1],[94,-91,5],[101,-78,4.5],[104,-32,5.2],[96,-24,5.8],[69,-20,5.1],[77,-19,4.9],[84,-21,5.6],[51,-72,4.2]])if(y!==70&&y!==84)tree(x,y,r)
  let leaf=document.createElement('canvas');leaf.width=leaf.height=256;let ctx=leaf.getContext('2d')
 for(let i=0;i<320;i++){let a=rnd()*TAU,r=Math.sqrt(rnd())*110;ctx.fillStyle='hsl(76,17%,'+(42+rnd()*52)+'%)';ctx.beginPath();ctx.ellipse(128+Math.cos(a)*r,128+Math.sin(a)*r,4+rnd()*3,8+rnd()*9,a+rnd(),0,TAU);ctx.fill()}
 let lm=new THREE.CanvasTexture(leaf);lm.colorSpace=THREE.SRGBColorSpace
@@ -906,10 +917,92 @@ function plant(list,geo,mat,fn){
 plant(branches,new THREE.CylinderGeometry(.049,.139,1,6),new THREE.MeshStandardMaterial({color:0x60503b}),(o,p,v)=>{o.position.lerpVectors(p,v,.5);o.scale.y=p.distanceTo(v);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),p.clone().sub(v).normalize())})
 plant(crowns,new THREE.SphereGeometry(1,7,5),new THREE.MeshStandardMaterial(),(o,p,r)=>{o.position.copy(p);o.scale.set(.78*r,.67*r,.78*r)})
 plant(LOW?leaves.filter((_,i)=>i%2===0):leaves,new THREE.PlaneGeometry(),new THREE.MeshLambertMaterial({map:lm,side:THREE.DoubleSide,alphaTest:.26}),(o,p,r)=>{o.position.copy(p);o.scale.setScalar(r);o.rotation.set(rnd()*6,rnd()*6,rnd()*6)})
-// Terrace stairs just north of the pitch
-for(let x of [-21,-12.5]){
- for(let j=0;j<22;j++)box(x,55+(j+.5)*8/22,-3.65,5,8/22+.002,.05+(j+1)*3.6/22,'tile')
- for(let s of [-1,1])for(let j=0;j<=22;j++){box(x+2.46*s,55+j*8/22,-3.6+j*3.6/22,.054,.063,1,steel);box(x+2.46*s,55+j*8/22,-2.6+j*3.6/22,.08,.38,.08,steel)}
+// ——— 德文广场北侧：平主席台 + 多功能报告厅门廊 ———
+// 依据 72a4c 夜场、集体照与 6524 航拍：抬高平平台、金属栏杆、米黄砖方柱与深檐口。
+// 旧版是 55→63m 的整幅大斜砖坡（视觉上就是「斜砖头」），已整体替换。
+{
+ const PX=-16.35, PY=68.85, FASCIA=66.82;
+ // 平台整板：x -45..3，y 59..70.3；顶面严格与 N1 首层地坪（0）齐平。
+ box(-21,64.65,-.07,48,11.3,.08,'tile')
+ box(-20,59.17,-.025,38,.5,.1,0xd9d3c4,true)
+ // 正立面挡土墙（只保留中间一段；两侧是下行台阶）。
+ box(-20,59.42,-3.6,38,.5,3.58,'pave',true)
+ // 两侧下行台阶：西 x -45..-40，东 x -1..3；坡面高度与 ground() 完全一致。
+ for(const [x0,x1] of [[-45,-40],[-1,3]]){
+  const sx=(x0+x1)/2, sw=x1-x0-.14;
+  for(let j=0;j<15;j++){
+   const top=-j*.24, y=59-(j+.5)*(5/15)
+   box(sx,y,-3.6,sw,5/15+.012,top+3.6,'tile')
+   box(sx,y-(5/30)+.03,top-.015,sw+.025,.05,.03,0xb7b3a6)
+  }
+  // 梯段两端方形扶壁柱（与平台栏杆同色）
+  for(const x of [x0+.07,x1-.07]){
+   box(x,59.06,.04,.11,.11,1.05,0xb9c0bd,true)
+   box(x,54.92,-3.58,.11,.11,1.05,0xb9c0bd,true)
+  }
+ }
+ // 平台前沿栏杆：浅灰金属横杆 + 浅色石球柱头。
+ {
+  const xs=[]; for(let x=-39.2;x<=-1.8+1e-6;x+=38.4/15)xs.push(x)
+  for(const x of xs)box(x,59.28,.09,.12,.12,1.0,0xaeb6b4,true)
+  for(const z of [.52,1.02])box(-20.5,59.28,z,38.3,.08,.06,0x879291,true)
+  for(let x=-38.9;x<-1.9;x+=.37)box(x,59.28,.16,.028,.028,.83,0x879291)
+  const balls=new THREE.InstancedMesh(new THREE.SphereGeometry(.145,12,8),new THREE.MeshStandardMaterial({color:0xd6d0c0,roughness:.8}),xs.length)
+  const o=new THREE.Object3D(); xs.forEach((x,i)=>{o.position.set(x,1.235,-59.28);o.updateMatrix();balls.setMatrixAt(i,o.matrix)})
+  balls.castShadow=!LOW;balls.receiveShadow=!LOW;balls.name='德文广场主席台 · 石球栏杆';scene.add(balls)
+  colliders.push({name:'德文广场主席台栏杆',x0:-39.6,x1:-1.4,y0:58.95,y1:59.6,b:0,h:1.25})
+ }
+ // 四根米黄砖方柱（红砖嵌条 + 小画框），三开间。
+ const cols=[-25.65,-19.45,-13.25,-7.05];
+ {
+  const pc=document.createElement('canvas');pc.width=pc.height=256;const pcx=pc.getContext('2d')
+  pcx.fillStyle='#c9c3b2';pcx.fillRect(0,0,256,256);pcx.fillStyle='#7e9b9a';pcx.fillRect(16,16,224,224)
+  pcx.fillStyle='#d8c9a0';pcx.beginPath();pcx.arc(170,76,28,0,TAU);pcx.fill()
+  pcx.fillStyle='#567d5a';pcx.beginPath();pcx.moveTo(16,240);pcx.lineTo(88,104);pcx.lineTo(150,176);pcx.lineTo(186,140);pcx.lineTo(240,240);pcx.closePath();pcx.fill()
+  pcx.fillStyle='#315d69';pcx.beginPath();pcx.moveTo(16,160);pcx.lineTo(78,188);pcx.lineTo(140,160);pcx.lineTo(240,210);pcx.lineTo(240,240);pcx.lineTo(16,240);pcx.closePath();pcx.fill()
+  const pm=new THREE.CanvasTexture(pc);pm.colorSpace=THREE.SRGBColorSpace
+  const pmat=new THREE.MeshBasicMaterial({map:pm})
+  for(const x of cols){
+   box(x,PY,0,1.95,1.72,.34,'pave',true)
+   box(x,PY,.32,1.5,1.28,4.72,'sandbrick',true)
+   box(x,PY,5.04,1.86,1.62,.26,white,true)
+   box(x,PY-.655,.7,.46,.075,3.62,'brick')
+   box(x,PY-.70,2.07,.85,.07,.85,0x4b372d)
+   const q=new THREE.Mesh(new THREE.PlaneGeometry(.65,.65),pmat);q.position.set(x,2.495,-(PY-.755));q.name='报告厅 · 柱面小画框';scene.add(q)
+   // 柱脚两侧细白压条
+   for(const dx of [-.83,.83])box(x+dx,PY-.68,.35,.07,.075,4.7,0xe4dfcf)
+  }
+ }
+ // 深檐口 + 白色檐底 + 英文题字。
+ box(PX,68.85,5.3,25.9,4.02,.17,white)
+ box(PX,68.85,5.48,26.0,4.05,.14,0x6a4e3d)
+ box(PX,FASCIA,5.43,25.95,.32,1.14,0x584035)
+ box(PX-12.98,68.85,5.43,.32,3.95,1.14,0x584035)
+ box(PX+12.98,68.85,5.43,.32,3.95,1.14,0x584035)
+ box(PX,68.75,6.57,26.2,4.16,.15,0x6d5040)
+ // 檐底筒灯
+ for(const x of [-27.5,-22.8,-18.1,-13.4,-8.7])box(x,68.45,5.285,1.0,.22,.03,'light')
+ {
+  const c=document.createElement('canvas');c.width=2048;c.height=96;const g=c.getContext('2d')
+  const grd=g.createLinearGradient(0,0,0,96);grd.addColorStop(0,'#5d4336');grd.addColorStop(.55,'#543b2f');grd.addColorStop(1,'#47332a');g.fillStyle=grd;g.fillRect(0,0,2048,96)
+  for(let i=0;i<700;i++){g.fillStyle=i%2?'#ffffff09':'#0000000c';g.fillRect(rnd()*2048,rnd()*96,1+rnd()*6,1)}
+  const txt='FIGHT FOR A POWERFUL AND PROSPEROUS COUNTRY'
+  g.font='600 58px Georgia, "Times New Roman", serif';g.textBaseline='middle';g.fillStyle='#d3bc96';g.textAlign='center'
+  g.fillText(txt,1024,52,1700)
+  const	map=new THREE.CanvasTexture(c);map.colorSpace=THREE.SRGBColorSpace;map.anisotropy=8
+  const mesh=new THREE.Mesh(new THREE.PlaneGeometry(20.0,.9375),new THREE.MeshBasicMaterial({map}));mesh.position.set(PX-.8,5.99,-(FASCIA-.165));mesh.name='多功能报告厅 · 英文檐口题字';scene.add(mesh)
+ }
+ // 入口玻璃门厅（遮住原 N1 的通用入口与首层窗）
+ for(const [cx,w] of [[-22.45,4.4],[-16.35,4.65],[-10.15,4.65]]){
+  box(cx,70.24,.24,w,.07,4.52,0x243b38)
+  box(cx,70.205,.3,w,.02,4.4,'glass')
+  for(const dx of [-w/2+.09,0,w/2-.09])box(cx+dx,70.16,.22,.09,.06,4.52,white)
+  for(const z of [1.58,3.25])box(cx,70.16,z,w,.06,.1,0xe2ddce)
+  box(cx,70.12,.25,.1,.08,2.0,0xb99f6e)
+  box(cx,70.12,1.5,.13,.08,.13,0xe7d7a5)
+ }
+ // 报告厅入口名牌（挂在左侧柱间上方）
+ sign(-27.25,69.35,2.86,0,-1,'多功能报告厅',2.6,.42)
 }
 for(let y of [19,28,37]){
  for(let x of [-48,1.5]){
@@ -1107,7 +1200,7 @@ for(let [x,y,r,z,N] of [[-36.7,65.35,7.65,0,8],[-56.9,19.55,3.23,-3.6,4]]){
 // The existing GLB contains all steps and the white columns of the rostrum.
 box(105.85,-52.57,0,.34,23.4,9.72,'brick',true)
 
-colliders.push({x0:-40.2,x1:-35.8,y0:7.4,y1:10.2,b:-3.6,h:-2.78});
+colliders.push({name:'德文广场 · 升旗台',x0:-28.1,x1:-19.35,y0:7.25,y1:10.4,b:-3.6,h:-2.78});
 addCampusDetails({THREE,scene,box,sign,labels,mats,white,steel,LOW});
 addGarden({THREE,scene,box,white,steel,LOW,mats});buildDistrict(THREE,scene,LOW,colliders);
 indexWalls();
