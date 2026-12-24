@@ -33,6 +33,7 @@ const tests = [
   ['v8_mobile_sports_test.cjs', '手机横屏安全漫游篮球'],
   ['v9_mobile_combat_test.cjs', '手机横屏战斗触屏'],
   ['v17_quality_default_probe.cjs', '原画质默认验证（手机默认全高画质 / 原始 GLB）'],
+  ['v19_mobile_load_test.cjs', '手机首屏加载（拆分资源/缓存/gzip 兼容）'],
 ];
 
 const results = [];

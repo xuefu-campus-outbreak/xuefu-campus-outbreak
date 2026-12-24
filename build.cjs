@@ -1,21 +1,63 @@
-const fs = require('fs'), path = require('path'), zlib = require('zlib'), sharp = require('sharp');
-(async () => {
-  const root = __dirname;
-  const data = JSON.parse(fs.readFileSync(path.join(root, 'game_data.json'), 'utf8'));
-  const aerial = await sharp(path.join(root, 'aerial.png')).resize(1200, 1240, { fit: 'fill' }).webp({ quality: 82, effort: 5 }).toBuffer();
-  data.aerial = 'data:image/webp;base64,' + aerial.toString('base64');
-  let boot = 'window.__GAME__ = ' + JSON.stringify(data).replace(/</g, '\\u003c') + ';';
-  const glb = zlib.gzipSync(fs.readFileSync(path.join(root, 'Xuefu.glb')), { level: 9 }).toString('base64');
-  let html = fs.readFileSync(path.join(root, 'game_shell.html'), 'utf8');
-  let css = fs.readFileSync(path.join(root, 'game.css'), 'utf8');
-  if (fs.existsSync(path.join(root, 'sports.css'))) css += '\n' + fs.readFileSync(path.join(root, 'sports.css'), 'utf8');
-  if (fs.existsSync(path.join(root, 'zombie.css'))) css += '\n' + fs.readFileSync(path.join(root, 'zombie.css'), 'utf8');
-  let js = fs.readFileSync(path.join(root, 'game.js'), 'utf8');
-  const built = require('esbuild').buildSync({ entryPoints: [path.join(root, 'game_entry.js')], nodePaths:process.env.NODE_PATH?[process.env.NODE_PATH]:[],bundle: true, minify: true, write: false, format: 'iife', legalComments: 'none', target: ['es2020'] });
-  js = built.outputFiles[0].text.replace(/<\/script/gi, '<\\/script');
-  html = html.replace('/*__GAME_CSS__*/', () => css).replace('__GAME_GLB__', () => glb).replace('/*__GAME_BOOT__*/', () => boot).replace('/*__GAME_JS__*/', () => js);
-  const out = path.resolve(root, '学府校区·丧尸危机·实景重制版.html');
-  fs.writeFileSync(out, html, 'utf8');
-  console.log('WROTE', out, (fs.statSync(out).size / 1048576).toFixed(2) + 'MB', 'js', (js.length / 1024).toFixed(0) + 'KB');
-})().catch(e => { console.error(e); process.exit(1); });
+const fs = require('node:fs');
+const path = require('node:path');
+const crypto = require('node:crypto');
+const sharp = require('sharp');
+const { packCampus } = require('./campus_pack.cjs');
+
+const root = __dirname;
+const offlineName = '学府校区·丧尸危机·实景重制版.html';
+const read = file => fs.readFileSync(path.join(root, file), 'utf8');
+function publishAsset(base, extension, bytes) {
+  const hash = crypto.createHash('sha256').update(bytes).digest('hex').slice(0, 16);
+  const file = 'assets/' + base + '-' + hash + '.' + extension;
+  fs.writeFileSync(path.join(root, file), bytes);
+  return file;
+}
+
+async function build() {
+  const data = JSON.parse(read('game_data.json'));
+  const aerial = await sharp(path.join(root, 'aerial.png')).resize(1200, 1240, {fit: 'fill'}).webp({quality: 82, effort: 5}).toBuffer();
+  const { bytes, deltaStart } = packCampus(fs.readFileSync(path.join(root, 'Xuefu.glb')), data);
+  const js = require('esbuild').buildSync({
+    entryPoints: [path.join(root, 'game_entry.js')],
+    nodePaths: process.env.NODE_PATH ? process.env.NODE_PATH.split(path.delimiter) : [],
+    bundle: true, minify: true, write: false, format: 'iife', legalComments: 'none', target: ['es2020']
+  }).outputFiles[0].text;
+  const css = ['game.css', 'sports.css', 'zombie.css'].map(read).join('\n');
+  const shell = read('game_shell.html')
+    .replace('/*__GAME_CSS__*/', () => css)
+    .replace('id="glbdata"', 'id="glbdata" data-delta="' + deltaStart + '"');
+  function boot(aerialUrl) {
+    return 'window.__GAME__=' + JSON.stringify({ ...data, aerial: aerialUrl }).replace(/</g, '\\u003c') + ';';
+  }
+
+  // The standalone HTML doubles as the offline APK payload.
+  const offline = shell
+    .replace('__GAME_GLB__', () => bytes.toString('base64'))
+    .replace('/*__GAME_BOOT__*/', () => boot('data:image/webp;base64,' + aerial.toString('base64')))
+    .replace('/*__GAME_JS__*/', () => js.replace(/<\/script/gi, '<\\/script'));
+  fs.writeFileSync(path.join(root, offlineName), offline);
+
+  // Start the model transfer in parallel with the small aerial image and the app.
+  fs.mkdirSync(path.join(root, 'assets'), {recursive: true});
+  const model = publishAsset('campus', 'bin', bytes);
+  const image = publishAsset('aerial', 'webp', aerial);
+  const script = publishAsset('app', 'js', js);
+  const online = shell
+    .replace('</head>', () => [
+      '<script>if(location.protocol==="file:")location.replace("' + offlineName + '"+location.search+location.hash)</script>',
+      '<link rel="preload" href="' + model + '" as="fetch" crossorigin>',
+      '<link rel="preload" href="' + image + '" as="image">',
+      '<link rel="preload" href="' + script + '" as="script">',
+      '</head>'
+    ].join('\n'))
+    .replace('id="glbdata"', 'id="glbdata" data-url="' + model + '" data-length="' + bytes.length + '"')
+    .replace('__GAME_GLB__', '')
+    .replace('/*__GAME_BOOT__*/', () => boot(image))
+    .replace('<script>/*__GAME_JS__*/</script>', '<script src="' + script + '"></script>');
+  fs.writeFileSync(path.join(root, 'index.html'), online);
+  console.log('Standalone bytes', Buffer.byteLength(offline));
+  console.log('Web bytes', {page: Buffer.byteLength(online), model: bytes.length, image: aerial.length, code: Buffer.byteLength(js)});
+}
+build().catch(error => { console.error(error); process.exitCode = 1; });
 

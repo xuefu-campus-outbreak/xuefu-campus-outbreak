@@ -1,3 +1,4 @@
+import { loadCampus } from './map_load.js';
 import {furnish,installRoomDetails} from './rooms.js';
 import {addGarden} from './garden.js';
 import {addCampusDetails} from './campus.js';
@@ -167,11 +168,7 @@ function cleanName(raw) {
 }
 
 async function loadWorld() {
-  els.startStatus.textContent = '正在解压 3D 校园模型（约 25%）…'; await new Promise(r => requestAnimationFrame(() => setTimeout(r, 0)));
-  const b64 = els.glbdata.textContent.trim(); els.glbdata.remove();
-  let bytes = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
-  const buffer = await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
-  bytes = null;
+  const buffer = await loadCampus(els.glbdata, els.startStatus);
   els.startStatus.textContent = '正在解析 3D 校园模型（约 40%）…'; await new Promise(r => requestAnimationFrame(() => setTimeout(r, 0)));
   const gltf = await new GLTFLoader().parseAsync(buffer, '');
   model = gltf.scene;
