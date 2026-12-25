@@ -1028,6 +1028,8 @@ function tree(x,y,r=3.4){
 }
 // 德文广场北侧只保留报告厅门廊两侧的大榕树；原整排树冠会把新主席台完全遮住。
 for(let [x,y,r] of [[-36.6,51.7,4.35],[-4.1,51.3,4.2]])tree(x,y,r)
+// 主席台背后按航拍保留一排成熟乔木，遮住报告厅高层并还原低矮台廊的实景层次。
+for(const [x,r] of [[-36.5,3.05],[-28.5,3.25],[-20.5,3.15],[-12.5,3.2],[-4.5,3.0]])tree(x,73.25,r)
 for(let x of [-49,-43.8])tree(x,7,3.7)
 for(let y=12;y<50;y+=5.4){if(y<23||y>38)tree(-48.19,y,4.52);if(Math.abs(y-45)>5&&Math.abs(y-14)>4&&y>10)tree(1.44,y,4.6)}
 for(let y=25;y<44;y+=6.6)tree(-59,y,5.2)
@@ -1052,91 +1054,89 @@ plant(branches,new THREE.CylinderGeometry(.049,.139,1,6),new THREE.MeshStandardM
 plant(crowns,new THREE.SphereGeometry(1,7,5),new THREE.MeshStandardMaterial(),(o,p,r)=>{o.position.copy(p);o.scale.set(.78*r,.67*r,.78*r)})
 plant(LOW?leaves.filter((_,i)=>i%2===0):leaves,new THREE.PlaneGeometry(),new THREE.MeshLambertMaterial({map:lm,side:THREE.DoubleSide,alphaTest:.26}),(o,p,r)=>{o.position.copy(p);o.scale.setScalar(r);o.rotation.set(rnd()*6,rnd()*6,rnd()*6)})
 // ——— 德文广场北侧：平主席台 + 多功能报告厅门廊 ———
-// 依据 72a4c 夜场、集体照与 6524 航拍：抬高平平台、金属栏杆、米黄砖方柱与深檐口。
-// 旧版是 55→63m 的整幅大斜砖坡（视觉上就是「斜砖头」），已整体替换。
+// 航拍校准：北侧是连续平整平台，南缘为红色嵌板挡墙，两端各有下行台阶。
 {
  const PX=-16.35, PY=68.85, FASCIA=66.82;
- // 平台整板：x -45..3，y 59..70.3；顶面严格与 N1 首层地坪（0）齐平。
- box(-21,64.65,-.07,48,11.3,.08,'tile')
- box(-20,59.17,-.025,38,.5,.1,0xd9d3c4,true)
- // 正立面挡土墙（只保留中间一段；两侧是下行台阶）。
- box(-20,59.42,-3.6,38,.5,3.58,'pave',true)
- // 两侧下行台阶：西 x -45..-40，东 x -1..3；坡面高度与 ground() 完全一致。
+ // 台面与 N1 首层齐平，整块浅灰方砖铺地，南北边线保持水平。
+ box(-21,64.65,-.07,48,11.3,.08,'tile');
+ box(-20,70.05,-.01,38,.12,.08,0xd9d3c4,true);
+ // 前沿连续挡土体，使用砖、石和红色嵌板分层，避免无纹理的整面灰墙。
+ box(-20,59.42,-3.6,38,.5,3.58,'brick',true);
+ box(-20,59.11,-3.6,38.05,.08,.27,0x8b877e,true);
+ box(-20,59.05,-.09,38.1,.1,.15,0xd8d2c5,true);
+ const panels=[[-34.6,10.05],[-23.95,10.05],[-13.3,10.05],[-2.65,5.05]];
+ for(const [x,w] of panels){
+   box(x,59.00,-2.33,w-.28,.055,1.52,0x8e4038);
+   box(x,58.955,-1.56,w-.20,.026,.06,0xd8c8b2);
+   box(x,58.955,-3.12,w-.20,.026,.06,0xd8c8b2);
+ }
+ for(const x of [-39.5,-29.3,-18.65,-8.0,-.0]){
+   box(x,58.98,-3.42,.28,.12,3.34,0xd7d0c1,true);
+   box(x,58.91,-.09,.46,.20,.13,0xf1ece1);
+ }
+ // 低矮石基线和台面边缘压顶。
+ box(-20,58.86,-3.52,38.3,.16,.16,0xb5b0a6,true);
+ box(-20,59.02,.02,38.28,.16,.10,0xe2ddd0,true);
+ // 两端十五级下行踏步，宽度和坡向与 terrain/ground 一致。
  for(const [x0,x1] of [[-45,-40],[-1,3]]){
-  const sx=(x0+x1)/2, sw=x1-x0-.14;
-  for(let j=0;j<15;j++){
-   const top=-j*.24, y=59-(j+.5)*(5/15)
-   box(sx,y,-3.6,sw,5/15+.012,top+3.6,'tile')
-   box(sx,y-(5/30)+.03,top-.015,sw+.025,.05,.03,0xb7b3a6)
-  }
-  // 梯段两端方形扶壁柱（与平台栏杆同色）
-  for(const x of [x0+.07,x1-.07]){
-   box(x,59.06,.04,.11,.11,1.05,0xb9c0bd,true)
-   box(x,54.92,-3.58,.11,.11,1.05,0xb9c0bd,true)
-  }
+   const sx=(x0+x1)/2, sw=x1-x0-.14;
+   for(let j=0;j<15;j++){
+     const top=-j*.24, y=59-(j+.5)*(5/15);
+     box(sx,y,-3.6,sw,5/15+.012,top+3.6,'tile');
+     box(sx,y-(5/30)+.03,top-.015,sw+.025,.05,.03,0xb7b3a6);
+   }
+   for(const x of [x0+.07,x1-.07]){
+     box(x,59.06,.04,.11,.11,1.05,0xb9c0bd,true);
+     box(x,54.92,-3.58,.11,.11,1.05,0xb9c0bd,true);
+   }
  }
- // 平台前沿栏杆：浅灰金属横杆 + 浅色石球柱头。
+ // 实景中的银色横杆栏杆与浅色球形柱头。
  {
-  const xs=[]; for(let x=-39.2;x<=-1.8+1e-6;x+=38.4/15)xs.push(x)
-  for(const x of xs)box(x,59.28,.09,.12,.12,1.0,0xaeb6b4,true)
-  for(const z of [.52,1.02])box(-20.5,59.28,z,38.3,.08,.06,0x879291,true)
-  for(let x=-38.9;x<-1.9;x+=.37)box(x,59.28,.16,.028,.028,.83,0x879291)
-  const balls=new THREE.InstancedMesh(new THREE.SphereGeometry(.145,12,8),new THREE.MeshStandardMaterial({color:0xd6d0c0,roughness:.8}),xs.length)
-  const o=new THREE.Object3D(); xs.forEach((x,i)=>{o.position.set(x,1.235,-59.28);o.updateMatrix();balls.setMatrixAt(i,o.matrix)})
-  balls.castShadow=!LOW;balls.receiveShadow=!LOW;balls.name='德文广场主席台 · 石球栏杆';scene.add(balls)
-  colliders.push({name:'德文广场主席台栏杆',x0:-39.6,x1:-1.4,y0:58.95,y1:59.6,b:0,h:1.25})
+   const xs=[]; for(let x=-39.2;x<=-1.8+1e-6;x+=38.4/15)xs.push(x);
+   for(const x of xs)box(x,59.28,.09,.12,.12,1.0,0xaeb6b4,true);
+   for(const z of [.52,1.02])box(-20.5,59.28,z,38.3,.08,.06,0x879291,true);
+   for(let x=-38.9;x<-1.9;x+=.37)box(x,59.28,.16,.028,.028,.83,0x879291);
+   const balls=new THREE.InstancedMesh(new THREE.SphereGeometry(.145,12,8),new THREE.MeshStandardMaterial({color:0xd6d0c0,roughness:.8}),xs.length);
+   const o=new THREE.Object3D(); xs.forEach((x,i)=>{o.position.set(x,1.235,-59.28);o.updateMatrix();balls.setMatrixAt(i,o.matrix)});
+   balls.castShadow=!LOW;balls.receiveShadow=!LOW;balls.name='德文广场主席台 · 石球栏杆';scene.add(balls);
+   colliders.push({name:'德文广场主席台栏杆',x0:-39.6,x1:-1.4,y0:58.95,y1:59.6,b:0,h:1.25});
  }
- // 四根米黄砖方柱（红砖嵌条 + 小画框），三开间。
+ // 四根米黄砖方柱、红砖嵌条和开放门厅。
  const cols=[-25.65,-19.45,-13.25,-7.05];
  {
-  const pc=document.createElement('canvas');pc.width=pc.height=256;const pcx=pc.getContext('2d')
-  pcx.fillStyle='#c9c3b2';pcx.fillRect(0,0,256,256);pcx.fillStyle='#7e9b9a';pcx.fillRect(16,16,224,224)
-  pcx.fillStyle='#d8c9a0';pcx.beginPath();pcx.arc(170,76,28,0,TAU);pcx.fill()
-  pcx.fillStyle='#567d5a';pcx.beginPath();pcx.moveTo(16,240);pcx.lineTo(88,104);pcx.lineTo(150,176);pcx.lineTo(186,140);pcx.lineTo(240,240);pcx.closePath();pcx.fill()
-  pcx.fillStyle='#315d69';pcx.beginPath();pcx.moveTo(16,160);pcx.lineTo(78,188);pcx.lineTo(140,160);pcx.lineTo(240,210);pcx.lineTo(240,240);pcx.lineTo(16,240);pcx.closePath();pcx.fill()
-  const pm=new THREE.CanvasTexture(pc);pm.colorSpace=THREE.SRGBColorSpace
-  const pmat=new THREE.MeshBasicMaterial({map:pm})
+  const pc=document.createElement('canvas');pc.width=pc.height=256;const pcx=pc.getContext('2d');
+  pcx.fillStyle='#c9c3b2';pcx.fillRect(0,0,256,256);pcx.fillStyle='#7e9b9a';pcx.fillRect(16,16,224,224);
+  pcx.fillStyle='#d8c9a0';pcx.beginPath();pcx.arc(170,76,28,0,TAU);pcx.fill();
+  pcx.fillStyle='#567d5a';pcx.beginPath();pcx.moveTo(16,240);pcx.lineTo(88,104);pcx.lineTo(150,176);pcx.lineTo(186,140);pcx.lineTo(240,240);pcx.closePath();pcx.fill();
+  pcx.fillStyle='#315d69';pcx.beginPath();pcx.moveTo(16,160);pcx.lineTo(78,188);pcx.lineTo(140,160);pcx.lineTo(240,210);pcx.lineTo(240,240);pcx.lineTo(16,240);pcx.closePath();pcx.fill();
+  const pm=new THREE.CanvasTexture(pc);pm.colorSpace=THREE.SRGBColorSpace;const pmat=new THREE.MeshBasicMaterial({map:pm});
   for(const x of cols){
-   box(x,PY,0,1.95,1.72,.34,'pave',true)
-   box(x,PY,.32,1.5,1.28,4.72,'sandbrick',true)
-   box(x,PY,5.04,1.86,1.62,.26,white,true)
-   box(x,PY-.655,.7,.46,.075,3.62,'brick')
-   box(x,PY-.70,2.07,.85,.07,.85,0x4b372d)
-   const q=new THREE.Mesh(new THREE.PlaneGeometry(.65,.65),pmat);q.position.set(x,2.495,-(PY-.755));q.name='报告厅 · 柱面小画框';scene.add(q)
-   // 柱脚两侧细白压条
-   for(const dx of [-.83,.83])box(x+dx,PY-.68,.35,.07,.075,4.7,0xe4dfcf)
+   box(x,PY,0,1.95,1.72,.34,'pave',true); box(x,PY,.32,1.5,1.28,4.72,'sandbrick',true); box(x,PY,5.04,1.86,1.62,.26,white,true);
+   box(x,PY-.655,.7,.46,.075,3.62,'brick'); box(x,PY-.70,2.07,.85,.07,.85,0x4b372d);
+   const q=new THREE.Mesh(new THREE.PlaneGeometry(.65,.65),pmat);q.position.set(x,2.495,-(PY-.755));q.name='报告厅 · 柱面小画框';scene.add(q);
+   for(const dx of [-.83,.83])box(x+dx,PY-.68,.35,.07,.075,4.7,0xe4dfcf);
   }
  }
- // 深檐口 + 白色檐底 + 英文题字。
- box(PX,68.85,5.3,25.9,4.02,.17,white)
- box(PX,68.85,5.48,26.0,4.05,.14,0x6a4e3d)
- box(PX,FASCIA,5.43,25.95,.32,1.14,0x584035)
- box(PX-12.98,68.85,5.43,.32,3.95,1.14,0x584035)
- box(PX+12.98,68.85,5.43,.32,3.95,1.14,0x584035)
- box(PX,68.75,6.57,26.2,4.16,.15,0x6d5040)
- // 檐底筒灯
- for(const x of [-27.5,-22.8,-18.1,-13.4,-8.7])box(x,68.45,5.285,1.0,.22,.03,'light')
+ // 深檐口、白色檐底与实景题字。
+ box(PX,68.85,5.3,25.9,4.02,.17,white); box(PX,68.85,5.48,26.0,4.05,.14,0x6a4e3d);
+ box(PX,FASCIA,5.43,25.95,.32,1.14,0x584035); box(PX-12.98,68.85,5.43,.32,3.95,1.14,0x584035); box(PX+12.98,68.85,5.43,.32,3.95,1.14,0x584035); box(PX,68.75,6.57,26.2,4.16,.15,0x6d5040);
+ for(const x of [-27.5,-22.8,-18.1,-13.4,-8.7])box(x,68.45,5.285,1.0,.22,.03,'light');
  {
-  const c=document.createElement('canvas');c.width=2048;c.height=96;const g=c.getContext('2d')
-  const grd=g.createLinearGradient(0,0,0,96);grd.addColorStop(0,'#5d4336');grd.addColorStop(.55,'#543b2f');grd.addColorStop(1,'#47332a');g.fillStyle=grd;g.fillRect(0,0,2048,96)
-  for(let i=0;i<700;i++){g.fillStyle=i%2?'#ffffff09':'#0000000c';g.fillRect(rnd()*2048,rnd()*96,1+rnd()*6,1)}
-  const txt='FIGHT FOR A POWERFUL AND PROSPEROUS COUNTRY'
-  g.font='600 58px Georgia, "Times New Roman", serif';g.textBaseline='middle';g.fillStyle='#d3bc96';g.textAlign='center'
-  g.fillText(txt,1024,52,1700)
-  const	map=new THREE.CanvasTexture(c);map.colorSpace=THREE.SRGBColorSpace;map.anisotropy=8
-  const mesh=new THREE.Mesh(new THREE.PlaneGeometry(20.0,.9375),new THREE.MeshBasicMaterial({map}));mesh.position.set(PX-.8,5.99,-(FASCIA-.165));mesh.name='多功能报告厅 · 英文檐口题字';scene.add(mesh)
+  const c=document.createElement('canvas');c.width=2048;c.height=96;const g=c.getContext('2d');
+  const grd=g.createLinearGradient(0,0,0,96);grd.addColorStop(0,'#5d4336');grd.addColorStop(.55,'#543b2f');grd.addColorStop(1,'#47332f');g.fillStyle=grd;g.fillRect(0,0,2048,96);
+  for(let i=0;i<700;i++){g.fillStyle=i%2?'#ffffff09':'#0000000c';g.fillRect(rnd()*2048,rnd()*96,1+rnd()*6,1);}
+  const txt='FIGHT FOR A POWERFUL AND PROSPEROUS COUNTRY';g.font='600 58px Georgia, "Times New Roman", serif';g.textBaseline='middle';g.fillStyle='#d3bc96';g.textAlign='center';g.fillText(txt,1024,52,1700);
+  const map=new THREE.CanvasTexture(c);map.colorSpace=THREE.SRGBColorSpace;map.anisotropy=8;
+  const mesh=new THREE.Mesh(new THREE.PlaneGeometry(20.0,.9375),new THREE.MeshBasicMaterial({map}));mesh.position.set(PX-.8,5.99,-(FASCIA-.165));mesh.name='多功能报告厅 · 英文檐口题字';scene.add(mesh);
  }
- // 入口玻璃门厅（遮住原 N1 的通用入口与首层窗）
+ // 入口玻璃门厅，保留原 N1 首层窗的分格和三组开门。
  for(const [cx,w] of [[-22.45,4.4],[-16.35,4.65],[-10.15,4.65]]){
-  box(cx,70.24,.24,w,.07,4.52,0x243b38)
-  box(cx,70.205,.3,w,.02,4.4,'glass')
-  for(const dx of [-w/2+.09,0,w/2-.09])box(cx+dx,70.16,.22,.09,.06,4.52,white)
-  for(const z of [1.58,3.25])box(cx,70.16,z,w,.06,.1,0xe2ddce)
-  box(cx,70.12,.25,.1,.08,2.0,0xb99f6e)
-  box(cx,70.12,1.5,.13,.08,.13,0xe7d7a5)
+  box(cx,70.24,.24,w,.07,4.52,0x243b38);box(cx,70.205,.3,w,.02,4.4,'glass');
+  for(const dx of [-w/2+.09,0,w/2-.09])box(cx+dx,70.16,.22,.09,.06,4.52,white);
+  for(const z of [1.58,3.25])box(cx,70.16,z,w,.06,.1,0xe2ddce);
+  box(cx,70.12,.25,.1,.08,2.0,0xb99f6e);box(cx,70.12,1.5,.13,.08,.13,0xe7d7a5);
  }
- // 报告厅入口名牌（挂在左侧柱间上方）
- sign(-27.25,69.35,2.86,0,-1,'多功能报告厅',2.6,.42)
+ sign(-27.25,69.35,2.86,0,-1,'多功能报告厅',2.6,.42);
 }
 for(let y of [19,28,37]){
  for(let x of [-48,1.5]){
