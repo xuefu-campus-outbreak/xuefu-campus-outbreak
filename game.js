@@ -1,3 +1,4 @@
+import {northFlight,westStair,addNorthCourt} from './north.js';
 import { loadCampus } from './map_load.js';
 import {furnish,installRoomDetails} from './rooms.js';
 import {addGarden} from './garden.js';
@@ -86,7 +87,34 @@ function sfxJump() { tone(170, .12, { type: 'sine', vol: .035, to: 240 }); }
 /* ————————————————— 渲染器、天空与光照 ————————————————— */
 let renderer, scene, camera, clockLast = performance.now();
 let composer = null;
-let fastMode=false; function renderView() {refreshDistance(); if (!fastMode && composer) composer.render(); else renderer.render(scene, camera); }
+const washDoors=[],washMirrors=[];
+// 隔间门使用与地形相同的平面坐标
+function washFocus(){
+ if(!state.started||state.paused||state.mapOpen||state.helpOpen||px<11.58||px>18.61||py<85.6||py>93.05)return null
+ let best=null,score=Infinity
+ for(const d of washDoors){
+  const depth=(px-d.X)*d.side,dy=d.Y-py
+  if(Math.abs(feet-d.Z)>.4||depth>2||depth< -1.56||Math.abs(dy)>.8)continue
+  if(depth>.08&&Math.abs(dy)<.57)return d
+  let dot=d.side*Math.sin(heading)*(-depth)+Math.cos(heading)*dy
+  if(depth<-.22&&dot<.32*Math.hypot(depth,dy))continue
+  let f=Math.abs(dy)-.22*dot
+  if(f<score){score=f;best=d}
+ }
+ return best
+}
+let washTick=0
+function updateWash(){
+ if(!camera||!washDoors.length)return
+ const p=camera.position,t=performance.now(),delta=Math.min(1,(t-washTick)/255)
+ washTick=t
+ for(let d of washDoors)if(d.open!==!!d.q||d.q>0&&d.q<1){d.q=d.open?Math.min(1,d.q+delta):Math.max(0,d.q-delta);d.draw()}
+ if(p.x<11.2||p.x>18.5||p.z> -81.98||p.z< -86.16)return
+ for(const mirror of washMirrors)mirror(p,t)
+}
+
+
+let fastMode=false; function renderView() {refreshDistance(); updateWash(); if (!fastMode && composer) composer.render(); else renderer.render(scene, camera); }
 let sunLight, hemiLight, sky;
 let model = null;
 let ledDisplay = null, sports = null, zombies = null;
@@ -259,7 +287,7 @@ function buildTrack() {
   drape(pos); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); geo.setIndex(new THREE.BufferAttribute(idx, 1));
   geo.computeVertexNormals();
   const mat = new THREE.MeshStandardMaterial({ map: makeTrackTexture(), roughness: .87, metalness: 0, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 });
-  trackMesh = new THREE.Mesh(geo, mat); trackMesh.name = '环校跑道 · 实景重制版（478m）'; trackMesh.receiveShadow = !LOW; trackMesh.renderOrder = 2; scene.add(trackMesh);
+  trackMesh = new THREE.Mesh(geo, mat); trackMesh.name = '环校跑道 · 实景重制版（474m）'; trackMesh.receiveShadow = !LOW; trackMesh.renderOrder = 2; scene.add(trackMesh);
   // a slightly raised, very soft warm trim makes the loop readable from afar
   const trimGeo = new THREE.BufferGeometry(), tp = new Float32Array(N * 2 * 3), ti = new Uint32Array(N * 6);
   for (let i = 0; i < N; i++) {
@@ -366,7 +394,7 @@ function updateTrackHud() {
   const pct = Math.floor((trackState.done ? 1 : trackState.progress) * 100 + 1e-6);
   els.trackPct.textContent = trackState.done ? '完成' : pct + '%';
   els.trackBar.style.width = (trackState.done ? 100 : clamp(pct, 0, 100)) + '%';
-  if (trackState.done) els.trackDesc.textContent = '一圈完成！478 m 的环校风景已经收进记忆';
+  if (trackState.done) els.trackDesc.textContent = '一圈完成！474 m 的环校风景已经收进记忆';
   else if (trackState.progress > 0.005) els.trackDesc.textContent = '正在沿绿白相间的环校跑道前进 · 已走 ' + Math.round(trackState.progress * TRACK_LEN) + ' m';
   else els.trackDesc.textContent = '找到绿白相间的环校跑道，沿它走完一整圈';
 }
@@ -432,8 +460,8 @@ function indexWalls(){
  }
  }
 }
-const jumps={KeyG:[4.48,38.3,35,.29,'厚德楼 · 回字楼门厅'],KeyB:[22,81,-14,.21,'东北弯道 · 双层卫生间'],Digit1:[35,41,-72,.28,'蓝球场'],Digit2:[5.8,45,-90,-.4,'穿楼通道'],Digit3:[-6,21,-63,.07,'德文广场'],Digit4:[30,59,0,.16,'东楼楼梯'],Digit5:[17.48,66.55,-90,-.11,'东楼教室 · 西侧讲台'],Digit6:[73,-42,173,.04,'外操场'],Digit7:[5.55,32,9,.09,'东段跑道'],Digit8:[-16,84,15,.19,'北庭连桥'],Digit9:[4,84,113,-.13,'二层连桥'],Digit0:[-11,38,62,.1,'草坪东侧']}
-let lastVisit=-5000;function visit(code){zombies?.cancelAllInputs();lastVisit=performance.now();if(sports)sports.onPlayerTeleport();let [x,y,h,p,label]=jumps[code];px=x;py=y;heading=h*DEG;pitch=p;feet=code=='Digit9'?3.6:surface(x,y,ground(x,y));jumpY=vy=0;grounded=true;keys.clear();toast(label)}
+const jumps={KeyJ:[-30.08,91.6,180,.102,'北庭西桥 · 三楼至四楼'],KeyG:[4.48,38.3,35,.29,'厚德楼 · 回字楼门厅'],KeyB:[7.31,80.49,98,.151,'北庭东侧 · 双层卫生间'],Digit1:[35,41,-72,.28,'蓝球场'],Digit2:[5.8,45,-90,-.4,'穿楼通道'],Digit3:[-6,21,-63,.07,'德文广场'],Digit4:[30,59,0,.16,'东楼楼梯'],Digit5:[17.48,66.55,-90,-.11,'东楼教室 · 西侧讲台'],Digit6:[73,-42,173,.04,'外操场'],Digit7:[5.55,32,9,.09,'东段跑道'],Digit8:[-16,84,15,.19,'北庭连桥'],Digit9:[2.64,75.45,180,.13,'二层连桥'],Digit0:[-11,38,62,.1,'草坪东侧']}
+let lastVisit=-5000;function visit(code){zombies?.cancelAllInputs();lastVisit=performance.now();if(sports)sports.onPlayerTeleport();let [x,y,h,p,label]=jumps[code];px=x;py=y;heading=h*DEG;pitch=p;feet=code==='KeyJ'?7.2:code=='Digit9'?3.6:surface(x,y,ground(x,y));jumpY=vy=0;grounded=true;keys.clear();toast(label)}
 // 后操场与主席台按 9° 实测坐标统一抬高 2m；主席台东侧再抬 1.5m，两处坡道经台阶上去。
 const REAR={x:75.95,y:-54.18,c:Math.cos(Math.PI/20),s:Math.sin(Math.PI/20),level:2,west:-28.3,east:29.1,south:-36.9,north:36.6,stair:30.5,run:4.08,width:5}
 function rearPoint(u,v){
@@ -593,16 +621,31 @@ function refreshDistance(){
  }
 }
 const joins=[[19,29.7,29.8],[19,60.2,60.8],[47.3,29.7,30],[47.3,60.5,60.8]]
-function surface(x,y,z){
- if(z>2.8&&z<5.9&&x>=2.98&&x<=8.35&&y>61&&y<62.97)return 3.6
- if(z>2.8&&joins.some(([a,b,c])=>x>=a-.001&&x<=a+2.001&&y>=b-.001&&y<=c+.001))return clamp(Math.round(z/3.6),1,5)*3.6
- if(x>15&&x<26&&y>86&&y<99){
- let u=x-18,v=y-88.5,a=(Math.atan2(v,u)+TAU)%TAU,r=Math.hypot(u,v)
- if(r<=2.13&&a>=Math.PI/2)return (a-Math.PI/2)*3.6/(1.5*Math.PI)
- if(z>2.9&&((x>=17&&x<=25&&y>=91.4&&y<=98.6)||(x>=18&&x<=20.6&&y>=88.5&&y<=91.5)))return 3.6
+function surface(east,northing,z){
+ const x=east,y=northing
+ if(east>=-31.12&&east<=-29.08&&northing>=westStair.end&&northing<=westStair.start&&z>6.4&&z<12.4){
+  const {start,door,turn,end,lo,mid,hi}=westStair
+  return northing>=door?lo+(start-northing)*(mid-lo)/(start-door):northing>turn?mid:mid+(turn-northing)*(hi-mid)/(turn-end)
  }
- if(x>41&&y< -7)return rearHeight(x,y,true)
- if(z>2.6&&((x>=-3.75&&x<=-1.45&&y>=82.7&&y<=87.31)||(x>=-3.75&&x<=13.5&&y>=82.7&&y<=85.3)||(x>=10.9&&x<=13.5&&y>=72.29&&y<=85.3)))return 3.6
+
+ if(z>2.65&&z<9.6&&east>=1.81&&east<=10.13&&northing>=60.81&&northing<=72.5){
+  const {north,south,low,high}=northFlight
+  if(east<=3.63&&northing>=south&&northing<=north)return low+(north-northing)*(high-low)/(north-south)
+  if(z>6.12&&((northing<=south&&east>=1.81)||(east>=7.69&&northing>=south)))return high
+ }
+if(z>2.8&&joins.some(([ee,ye,Ge])=>east>=ee-.001&&east<=ee+2.001&&northing>=ye-.001&&northing<=Ge+.001))return clamp(Math.round(z/3.6),1,5)*3.6;
+if(east>7.13&&east<19.33&&northing>74.45&&northing<99){
+ const x=east-11.38,y=northing-82.6,dx=x-1.95,dy=y+1.25,r=Math.hypot(dx,dy)
+ if(x>=0&&x<=7.4&&y>=0&&y<=10.6){let up=z>2.95;return (up?4:.54)+(y>3.16&&(up?(x<=2.26||x>=5.14):x>=5.14)?.136:0)}
+ if(dx>=0&&dy<=0&&r>=2.68&&r<=4.32)return .54+3.46*Math.atan2(dx,-dy)/(Math.PI/2)
+ if(y>=-1.25&&y<=0&&x>=4.6&&x<=6.32)return 4
+ if(y>=-5.6&&y<=0&&x>=-.98&&x<=6.35&&(dx<=0||dy>=0||r<2.76))return .54
+ if(x>=-1.94&&x<-.98&&y>=-5.6&&y<=0)return y>-.98?.1+(x+1.94)*.44/.96:.1+.44*Math.ceil((x+1.94)/.32)/3
+ if(y>=10.6&&y<=15.09&&x>1.42&&x<7.4)return .185
+ if(x>=-3.82&&x<=1.43&&y>=-7.7&&y<=15.14)return .1
+}
+if(east>41&&northing<-7)return rearHeight(east,northing,true);if(z>2.6&&z<5.71&&east>=1.3&&east<=3.56&&northing>=69&&northing<=87.34)return 3.6;
+
  if(z>6&&z<9&&x>=8&&x<18.9&&y>=40.3&&y<=49.7)return 7.2; if(z>6&&x>=18.9&&x<=21.1&&y>=40&&y<=50)return clamp(Math.round(z/3.6),2,5)*3.6
  for(const b of halls){
  let u=(x-b.x)*b.ax+(y-b.y)*b.ay,v=(x-b.x)*b.bx+(y-b.y)*b.by
@@ -702,7 +745,14 @@ mats.classglass=new THREE.MeshStandardMaterial({color:0xa6cacc,transparent:true,
 mats.glass=new THREE.MeshStandardMaterial({color:0x317d81,transparent:true,opacity:.55,roughness:.16,metalness:.3,depthWrite:false})
 mats.light=new THREE.MeshBasicMaterial({color:0xfff6dc})
 const chalk=0x174f48,white=0xeae9e2,steel=0x68777b,wood=0xbb8144
+let northGallery=false
 function box(x,y,z,w,d,h,c,solid=false,rot=0,yaw=0){
+ if(northGallery){
+  const limit=y>=60.77&&y<70.23&&z>=6.82&&z<10.52?1.806:z>=3.58&&z<6.82&&y>60.96&&y<81.15?1.59:Infinity
+  const left=x-w*.5
+  if(left>=limit)return
+  if(x+w*.5>limit){x=(left+limit)/2;w=limit-left}
+ }
  if(w<=0||h<=0||d<=0)return
  let k=(c in mats?c:"color")+"|"+Math.floor((x+8)/32)+"|"+Math.floor((y+8)/32)+"|"+Math.floor(z/9)
  if(roomDetail)k+="|near"
@@ -721,6 +771,7 @@ function box(x,y,z,w,d,h,c,solid=false,rot=0,yaw=0){
 alignPerimeter(box,ground,colliders)
  let labels={}
 function sign(x,y,z,a,b,t,w=2,h=.48){
+ if(northGallery&&x>1.55&&z>3.6&&(z<6.86||y<70.3&&z<10.52))return
  if(!labels[t]){let c=document.createElement('canvas');c.width=512;c.height=112;let g=c.getContext('2d');g.fillStyle='#164b4b';g.fillRect(0,0,512,112);g.strokeStyle='#dcbe82';g.lineWidth=4;g.strokeRect(6,6,500,100);g.textAlign='center';g.textBaseline='middle';g.fillStyle='#fffae7';g.font='bold 58px Microsoft YaHei';g.fillText(t,256,55,468);let map=new THREE.CanvasTexture(c);map.colorSpace=THREE.SRGBColorSpace;labels[t]=new THREE.MeshBasicMaterial({map})}
  let o=new THREE.Mesh(new THREE.PlaneGeometry(w,h),labels[t]);o.position.set(x,z,-y);o.rotation.y=Math.atan2(a,-b);scene.add(o);if(w<2.5)nearDetail.push([o,LOW?29:48])
 }
@@ -783,19 +834,21 @@ for(let x of [-49,1.45])for(let y of [10.7,51]){
 }
 // Local u runs along the facade. v runs from the gallery to the rear wall.
 function hall(id,x,y,w,d,dir,n,h,base=0){
+ northGallery=id==='N1'||id==='N2'
  let [bx,by]=[[0,1],[0,-1],[-1,0],[1,0]][dir],ax=by,ay=-bx,L=w/2,cut=false,wing=id=='E5'||id=='E6'
  const yaw=id==='S3'?-Math.atan(37.9/72):0
  if(yaw){ax=-Math.cos(yaw);ay=-Math.sin(yaw);bx=-ay;by=ax}
  // The north gallery serves uninterrupted classrooms. The stairwells are
  // in its west and east returns, connected by open corners at every level.
  const northCourt=id==='N3', courtWing=id==='N4'||id==='N5'
- const bays=northCourt?[[-L+.16,L-.16]]:[[-L+.16,-4.55],[2.12,L-.16]]
+ let bays=northCourt?[[-L+.16,L-.16]]:[[-L+.16,-4.55],[2.12,L-.16]]
  halls.push({id,x,y,w,d,ax,ay,bx,by,n,h,base,bays})
  function B(u,v,z,l,f,k,c,s=false){box(x+ax*u+bx*v,y+ay*u+by*v,z+base,ax?l:f,ax?f:l,k,c,s,0,yaw)}
  function S(u,v,z,t,l=2,side=-1){sign(x+ax*u+bx*v,y+ay*u+by*v,z+base,bx*side,by*side,t,l)}
  function cross(l,r,v,z,k,c,solid=true){B((l+r)/2,v,z,r-l,.16,k,c,solid)}
  
  for(let i=0;i<n;i++){
+ if(id==='E1'&&i===2){x+=.91;w-=1.82;L=w/2;bays=[[-L+.16,-4.55],[2.12,L-.16]]}
  let z=i*h
  const wall=northCourt&&!i?'courtBrick':white
  // leave stair void and separate return corridor
@@ -825,11 +878,11 @@ function hall(id,x,y,w,d,dir,n,h,base=0){
  if(!i)B(-3.3,d-2,z,2.38,.13,1.13,steel,true);if(i)S(-3.3,d-1.88,z+2.5,'楼梯  ↓  '+i+'F',2,1)
  for(let u of [-4.5,-2.1])B(u,d/2,z,.15,d-4,h,white,true)
  }
- for(let u of [-L+.1,L-.1]){let link=id==="E4"||(id==="E5"&&u<0)||(id==="E6"&&u>0)||(id=='N5'&&i==1&&u>0)||(i>=2&&((id=='E5'&&u>0)||(id=='E6'&&u<0)))
- if((id==='N4'&&u>0)||(id==='N5'&&u<0))link=true
- if(i===1&&id==='E1'&&u<0)link=true
+ for(let u of [-L+.1,L-.1]){let link=id==="E4"||(id==="E5"&&u<0)||(id==="E6"&&u>0)||(id=='N1'&&i==1&&u<0)||(i>=2&&((id=='E5'&&u>0)||(id=='E6'&&u<0)))
+ if((id==='N4'&&(u>0||i===2))||(id==='N5'&&u<0))link=true
+ if(i===2&&id==='E1'&&u<0)link=true
  if(i===0&&id==='E2'&&u<0)link=true
- if(i===1&&id==='N2'&&u<0){B(u,(d-2)/2,z,.2,d-2,h,'brick',true);continue}
+ if(i===1&&(id==='N2'&&u<0||id==='N5'&&u>0)){B(u,(d-2)/2,z,.2,d-2,h,'brick',true);continue}
  let start=link?2:0;B(u,(d+start)/2,z,.2,d-start,h,wing?white:"brick",true)}
  // balcony and two-level glazing
  let count=Math.ceil(w/3.7)
@@ -838,8 +891,9 @@ function hall(id,x,y,w,d,dir,n,h,base=0){
  if(!northCourt&&!courtWing&&!(id==="E2"&&Math.abs(x+ax*(u-len/2)-20)<1)&&(!id.startsWith("E")||j%2===0)&&Math.abs(u-len/2)>1.8&&Math.abs(u-len/2+3.3)>1.14)B(u-len/2,.03,z,.49,.53,h,white,true)
  if(i){
  let pieces=[[u-len/2,u+len/2]]
+ if(id==='N1'&&i===3){let l=x+29.1,r=x+31.1;pieces=pieces.flatMap(([a,b])=>[[a,Math.min(l,b)],[Math.max(r,a),b]]).filter(([a,b])=>b-a>.001)}
  if(northCourt){
-   for(const start of [-31.1,-3.6]){
+   for(const start of [-31.1,-6.6]){
      const opening=start-x
      pieces=pieces.flatMap(([l,r])=>[[l,Math.min(r,opening)],[Math.max(l,opening+2),r]]).filter(([l,r])=>r-l>.001)
    }
@@ -887,7 +941,7 @@ function hall(id,x,y,w,d,dir,n,h,base=0){
  for(const [l,r] of rearSpans){
  let m=Math.max(1,Math.round((r-l)/3.4))
  for(let j=0;j<m;j++){
- let a=(r-l)/m,u=l+a*(j+.5);if(id=='E1'&&i==1&&u+x>10&&u+x<14)continue
+ let a=(r-l)/m,u=l+a*(j+.5);
  B(u,d-.12,z,a,.24,.93,'brick',true);B(u,d-.12,z+2.74,a,.24,h-2.74,'brick')
  B(u,d-.12,z+.93,a-.44,.06,1.81,'glass',true)
  B(u-a/2+.19,d-.12,z+.93,.4,.25,1.81,'brick',true)
@@ -899,6 +953,7 @@ function hall(id,x,y,w,d,dir,n,h,base=0){
  // classroom bays and washroom
  for(let [a,b] of bays){
  if(b-a<1.8)continue
+ if(id==='N5'&&i===1&&a>0){B(a,d/2,z,.15,d-4,h,white,true);for(let v of [2.8,5,7.2])B(3.43,v,z+h-.31,.21,.43,.07,'light');continue}
  let num=Math.max(1,Math.round((b-a)/9.6)),len=(b-a)/num
  const hasWashroom=(a>0||northCourt)&&len>4.2&&w>=18
  for(let j=0;j<num;j++){
@@ -956,6 +1011,7 @@ if(wc){
   }else{
    const length=ax?len:d-4
    const room={id,floor:i,index:j,L:length,W:ax?d-4:len,H:h,X:x+ax*(u+v)/2+bx*d/2-Math.cos(yaw)*length/2,Y:y+ay*(u+v)/2+by*d/2-Math.sin(yaw)*length/2,Z:base+z,yaw,cross:!ax,dir,two,gap:a>0&&j===0}
+   if(id==='N1'&&i===1&&room.X+room.L>1.59)room.L=1.54-room.X
    classrooms.push(room);furnish(room,box)
    // The old building advanced the landscape generator for three rooms.
    if((id==='E1'||northCourt&&j<3)&&len>8.5&&i<2)for(let rr=0;rr<42;rr++)rnd()
@@ -998,9 +1054,9 @@ hall('E5',21,35,10.4,12.98,2,6,3.6)
 hall('E6',21,55,10.4,12.98,2,6,3.6)
 hall('N1',-16.4,80.8,38.8,10.5,1,5,3.6)
 hall('N2',-2.7,70.2,11.4,9.15,1,5,3.6)
-hall('N3',-17,97,45.6,13,0,5,3.6)
+hall('N3',-18.5,97,42.6,13,0,5,3.6)
 hall('N4',-29.1,91.975,10.05,10.6,2,5,3.6)
-hall('N5',-3.6,92.15,9.7,10,3,5,3.6)
+hall('N5',-6.6,92.15,9.7,10,3,5,3.6)
 hall('NW',-66.5,66.8,32,11.8,0,5,3.36)
 hall('W3',-73,38.6,30.2,12.7,2,4,3.6,-3.6)
 hall('M1',28,5.9,39,11.35,1,5,3.66)
@@ -1013,7 +1069,7 @@ hall('S4',32.8,-58.65,14.6,11.5,1,5,3.46)
  // Green belts around the field. Small clusters of individual leaf silhouettes break up the crowns.
 let leaves=[],crowns=[],branches=[]
 function tree(x,y,r=3.4){
- const base=ground(x,y),h=(x===1.44?8.45:5.45)+rnd()*3
+ const base=ground(x,y),h=(x===1.44?y===55.32?13.58:8.45:5.45)+rnd()*3
  box(x,y,base,.36,.4,h*.74,0x665440,true); if(y<60&&y>5)box(x,y,base,.368,.41,1.09,0xddd8c8)
  let tint=new THREE.Color().setHSL(.225+rnd()*.058,.36+rnd()*.26,.24+rnd()*.09)
  for(let i=0;i<10;i++){
@@ -1039,8 +1095,9 @@ for(let x=-93;x< -53;x+=6)tree(x===-57?-55.8:x,57,4.4)
 for(let y=-63;y<90;y+=7)tree(y< -19?75.95+(-27.58+REAR.s*(y+54.18))/REAR.c:61,y===-21?-24:y,3.7)
 for(let x=-87;x<68;x+=7)tree(x,128,5.4)
 for(let y=-20;y<125;y+=8)tree(-101,y,5.4)
-for(let x of [17.4,22.7,28.4])for(let y of [79.4,87,94,101,108,115,122])if(x>26||y<86)tree(x+rnd()*2,y,3.8)
+for(let x of [17.4,22.7,28.4])for(let y of [79.4,87,94,101,108,115,122])if(x>26||y<86)tree(x+rnd()*2+(x===17.4?10:0),x===17.4?87.1:y,3.8)
  
+{let oldSeed=seed;tree(1.44,55.32,3.94);for(let [x,y,r] of [[-41.59,83.43,2.7],[-43.34,82.73,2.38],[-42.98,88.31,2.14],[-42.99,95,2.18],[-25.25,81.69,2.18],[-20.1,81.57,1.92]]){let begin=crowns.length;tree(x,y,r);for(let j=begin;j<crowns.length;j++)crowns[j][1]*=.45}seed=oldSeed}
  for(let [x,y,r] of [[-75,8,5.2],[-75,-4,5.4],[-63,-4,5.1],[-61,5,4.9],[-26,84,3.6],[-8,84,2.7],[46,-83,6],[53,-89,6],[50,-87,4.8],[98,-85,6],[99,-81,5.2],[56.4,-13,4.4],[63,-91.4,4.82],[57,-88.6,4.9],[82,-96,4.1],[104,-89,5],[101,-78,4.5],[109,-32,5.2],[96,-20.2,5.8],[69,-15.8,5.1],[77,-17.2,4.9],[84,-18,5.6],[45.3,-72,4.2]])if(y!==70&&y!==84)tree(x,y,r)
  let leaf=document.createElement('canvas');leaf.width=leaf.height=256;let ctx=leaf.getContext('2d')
 for(let i=0;i<320;i++){let a=rnd()*TAU,r=Math.sqrt(rnd())*110;ctx.fillStyle='hsl(76,17%,'+(42+rnd()*52)+'%)';ctx.beginPath();ctx.ellipse(128+Math.cos(a)*r,128+Math.sin(a)*r,4+rnd()*3,8+rnd()*9,a+rnd(),0,TAU);ctx.fill()}
@@ -1222,111 +1279,13 @@ for(let i=0;i<=56;i++)box(21,29.8+i*.545,21.68,.04,.04,.91,white)
 box(21,45,22.57,.065,30.45,.07,steel)
 
 
-// Northeast bend, external three-quarter spiral
-for(let i=0;i<2;i++){
- let z=i*3.6
- box(21,95,z-.18,8,7.2,.21,'tile')
- box(24.9,95,z,.2,7.2,3.6,'umber',true)
- box(21,98.5,z,8,.2,3.6,'umber',true)
- box(17.12,95,z,.24,7.2,1.94,'umber',true)
- box(17.12,95,z+1.94,.14,7.2,1.18,0x81999a,true)
- for(let k=0;k<5;k++)box(17,95,z+2.02+k*.23,.12,7.2,.072,white)
- for(let k=0;k<=4;k++)box(17,91.5+k*1.75,z,.33,.28,3.6,white)
- box(17.12,95,z+3.1,.42,7.2,.51,white)
- box(17.8,91.5,z,1.6,.2,3.6,'umber',true)
- box(22.65,91.5,z,4.7,.2,3.6,'umber',true)
- box(19.45,91.5,z+2.44,1.7,.23,1.16,'tile')
- sign(19.45,91.36,z+2.83,0,-1,i?'女卫生间  2F':'男卫生间  1F',1.58,.43)
- box(18.88,93.53,z,3.7,.15,2.52,'tile',true)
- box(17.62,96,z+.73,.89,3.92,.14,'tile',true)
- for(let j=0;j<3;j++){
- let y=94.8+j*1.28
- box(17.68,y,z+.87,.63,.86,.12,white);box(17.68,y,z+.99,.44,.64,.01,0x9eaead)
- box(17.36,y,z+.96,.055,.06,.29,steel);box(17.47,y,z+1.23,.26,.06,.06,steel)
- }
- for(let k=0;k<5;k++){
- let y=92.4+k*1.32
- box(23.88,y-.66,z+.1,1.91,.075,2.01,0xb2cac6,true)
- box(22.94,y,z+.1,.07,1.26,1.92,0x668f91,true)
- box(22.89,y+.42,z+1,.05,.07,.11,white)
- }
-}
-box(21,95,7.02,8.64,7.83,.32,white)
-box(19.3,90,3.38,2.6,3,.25,'tile')
-for(let X of [18,20.6]){
- box(X,90,3.6,.07,3,1.06,steel,true)
- box(X,90,4.66,.1,3,.07,white)
-}
-box(18,88.5,0,.57,.57,3.64,steel,true)
-let polar=(a,r,h)=>new THREE.Vector3(18+r*Math.cos(a),h,-88.5-r*Math.sin(a))
-for(let j=0;j<24;j++){
- let a=Math.PI/2+j*Math.PI/16,b=a+Math.PI/16,h=.15*(j+1)
- let shape=new THREE.Shape()
- shape.absarc(0,0,2.13,a,b,false);shape.absarc(0,0,.22,b,a,true);shape.closePath()
- let step=new THREE.Mesh(new THREE.ExtrudeGeometry(shape,{depth:.167,bevelEnabled:false,curveSegments:4}),new THREE.MeshStandardMaterial({color:j%2?0xcac6b7:0xbebcad}))
- step.rotation.x=-Math.PI/2;step.position.set(18,h-.167,-88.5);step.castShadow=step.receiveShadow=true;scene.add(step)
- for(let r of [.43,2.08]){
- let p=polar(a,r,h);box(p.x,-p.z,h-.13,.044,.044,1.19,steel)
- }
-}
-for(let r of [.43,2.08])for(let z of [.51,1.07]){
- let arc=new THREE.CatmullRomCurve3(Array.from({length:65},(_,i)=>polar(Math.PI/2+i*Math.PI*1.5/64,r,z+3.6*i/64)))
- scene.add(new THREE.Mesh(new THREE.TubeGeometry(arc,72,.041,8),new THREE.MeshStandardMaterial({color:0x566268})))
-}
-sign(17.78,91.38,1.63,0,-1,'← 女厕上楼',1.32,.38)
-box(15.26,87,3.04,1.92,8.8,.085,0x208877)
-for(let i=0;i<=8;i++){
- let y=82.6+i*1.1;box(15.26,y,2.97,2,.06,.09,0x374948)
- if(i%4===0)box(i===8?15.82:14.34,y,0,.1,.1,3.1,0x374948,true)
-}
-for(let x of [14.34,16.18])box(x,87,2.95,.09,8.9,.12,0x374948)
+addNorthCourt({worldBox:box,mats,LOW,scene,sign,labels,renderer,colliders,player:()=>({x:px,y:py}),toast,washDoors,washMirrors})
 
-// Short overpass over Shide Road, leaving the ground track open
-box(5.65,61.94,3.32,5.32,1.9,.29,0xa4a6a2)
-for(let y of [61.04,62.83]){
- box(5.65,y,3.59,5.32,.074,1.13,'glass',true)
- for(let k=0;k<=25;k++)box(3+.211*k,y,3.6,.045,.06,1.11,steel)
- box(5.65,y,4.68,5.32,.087,.081,silverRail())
-}
-function silverRail(){return 0xb4bfc2}
-for(let k=0;k<6;k++)box(3.18+k*1,61.94,3.13,.15,1.83,.25,steel)
-// North practice court. One two-storey level bridge, with the other end left open.
-function rail(x,y,w,d){
- box(x,y,3.6,w,d,1.1,'glass',true)
- box(x,y,4.69,w+.02,d+.02,.065,steel)
- let n=Math.ceil(Math.max(w,d)/.16)
- for(let j=0;j<=n;j++)box(x+(w>.1?w*(j/n-.5):0),y+(d>.1?d*(j/n-.5):0),3.6,.038,.038,1.07,0xc6caca)
-}
-box(-2.6,86.3,3.29,2.3,2.02,.33,steel)
-box(4.875,84,3.29,17.25,2.6,.33,steel)
-box(12.2,77.5,3.29,2.6,10.42,.33,steel)
-rail(-3.73,85,.05,4.56);rail(-1.47,86.3,.05,2)
-rail(6.025,85.28,14.95,.05);rail(3.575,82.72,14.65,.05)
-rail(10.92,77.5,.05,10.4);rail(13.48,78.8,.05,13)
-for(let x of [-3.55,4.4,13.28])for(let y of [82.95,85.05])box(x,y,0,.24,.24,3.31,steel,true)
-for(let y of [73.2,77.9])box(13.29,y,0,.24,.24,3.31,steel,true)
 for(let j=0;j<10;j++)box(-5.4+j*.62,82,0,.21,.21,.45,0x9e998a,true)
 
-// ——— 21345：北庭→回字楼路段（绿玻璃雨棚 / 身边榜样照片墙 / 灰圆柱柱廊）———
-// 面向南时屏幕左侧是东侧：E1 西立面（x≈8.3，y60.8..72.3）挂深绿钢架绿玻璃长雨棚（21345 0–8s 左侧）。
-{
- const green=0x1d4b42, ya=65.7, yb=72.15, zz=3.36
- // 靠墙 ledger、外沿梁、每 .9m 一道钢梁；玻璃为青绿半透明，整体挑出约 1.6m
- box(8.2,68.9,zz,.11,6.5,.17,green)
- box(6.55,68.9,zz,.10,6.5,.17,green)
- for(let y=ya+.2;y<yb;y+=.88)box(7.36,y,zz-.02,1.68,.085,.15,green)
- for(let y=ya+.65;y<yb;y+=.88){box(7.37,y,zz+.085,1.62,.75,.035,'glass');box(7.37,y,zz+.17,1.62,.03,.045,0x2f685a)}
- for(const y of [66.4,69.05,71.7]){
-  box(8.04,y,0,.1,.1,3.35,green)
-  box(8.04,y,0,.22,.22,.13,0x9c9e8d)
-  box(8.04,y,3.05,.08,.92,.08,green)
- }
- box(8.17,68.9,zz+.2,.2,6.52,.09,green)
- box(6.57,68.9,zz+.17,.08,6.52,.09,green)
-}
 // 西侧 N2 东立面（x≈3.0，y61.05..70.2）：“身边榜样”大幅照片墙 + 白门洞（21345 0–8s 右侧）
 {
- const x=3.04, wy=65.35, wz=2.2, ww=4.9, wh=3.38
+ const x=3.04, wy=65.35, wz=1.68, ww=4.9, wh=2.4
  const c=document.createElement('canvas');c.width=1024;c.height=640;const q=c.getContext('2d')
  q.fillStyle='#e9e4d6';q.fillRect(0,0,1024,640)
  q.fillStyle='#9f2633';q.fillRect(0,0,1024,108);q.fillStyle='#f6e3b1';q.fillRect(0,104,1024,5)
@@ -1354,6 +1313,7 @@ for(let j=0;j<10;j++)box(-5.4+j*.62,82,0,.21,.21,.45,0x9e998a,true)
  const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=8
  const panel=new THREE.Mesh(new THREE.PlaneGeometry(ww,wh),new THREE.MeshBasicMaterial({map:tex}))
  panel.position.set(x,wz,-wy);panel.rotation.y=Math.PI/2;panel.name='身边榜样 · 学生肖像墙';scene.add(panel)
+ {let board=panel.clone();board.position.set(3.19,1.66,-76.54);board.scale.set(.836,.94,1);scene.add(board);box(3.1,76.54,.45,.148,4.25,2.43,0x4a3328)}
  // 深色木边框
  box(x+.04,wy,wz-wh/2-.08,.09,ww+.25,.13,0x4a3328)
  box(x+.04,wy,wz+wh/2+.08,.09,ww+.25,.13,0x4a3328)
@@ -1363,7 +1323,7 @@ for(let j=0;j<10;j++)box(-5.4+j*.62,82,0,.21,.21,.45,0x9e998a,true)
  for(const oy of [-1.05,1.05])box(x+.05,dy+oy,.02,.11,.14,2.78,white)
  box(x+.05,dy,2.67,.11,2.24,.13,white)
  box(x+.02,dy,.02,.075,1.84,2.62,0x1b3331)
- box(x+.07,dy,1.38,.045,.045,2.48,0xcaccc5)
+ box(x+.07,dy,1.05,.045,.045,2.48,0xcaccc5)
  box(x+.075,dy-.4,1.05,.03,.035,.34,0xcfb475)
 }
 // 过桥后道路西侧（屏幕右侧）：灰色圆柱柱廊（21345 12–23s），外仍为草地/树/跑道。
@@ -1697,8 +1657,8 @@ function collidesAt(x,y){
  if(!insideCampus(x,y))return true
  const floor=surface(x,y,feet)
  if(Math.abs(floor-feet)>.31)return true
- const radius=Math.hypot(x-18,y-88.5)
- if(radius<.65||((x<18||y<88.5)&&radius>1.85&&radius<2.31))return true
+
+
  
  const nearby=spatial.get(Math.floor(x/5)*100+Math.floor(y/5))
  if(!nearby)return false
@@ -1775,7 +1735,7 @@ function updatePlayer(dt, now) {
       trackState.progress = clamp(trackState.progress + inc, 0, 1);
       if (trackState.progress >= 0.997 && !trackState.done) {
         trackState.done = true; trackState.progress = 1; updateTrackHud(); persistProgress(); sfxLap();
-        showBanner('挑战完成 · 环校一圈', '478 米，把学府跑成一圈', '绿白相间的环校跑道已完整走过', true, 5200, 3);
+        showBanner('挑战完成 · 环校一圈', '474 米，把学府跑成一圈', '绿白相间的环校跑道已完整走过', true, 5200, 3);
         setTimeout(() => { if (state.started) toast('环校一圈完成！继续自由探索校园吧'); }, 3000);
       }
     }
@@ -1816,11 +1776,13 @@ function syncPrompt() {
   let show = false;
   if (usePick) { els.promptText.textContent = pick.text; els.promptSub.textContent = pick.sub; show = true; }
   else if (roam && nearestStamp) { els.promptText.textContent = '拾取校园印记 · ' + nearestStamp.userData.stamp.title; els.promptSub.textContent = nearestStamp.userData.stamp.tag; show = true; }
+  const door=washFocus();if(door){els.promptText.textContent=door.open?'关闭隔间门':'打开隔间门';els.promptSub.textContent='卫生间';show=true}
   els.prompt.classList.toggle('show', show); els.crosshair.classList.toggle('near', show);
   els.btnInteractTouch.disabled = !show; els.btnInteractTouch.classList.toggle('ready', show);
 }
 function interact() {
   if (!state.started || state.paused || state.mapOpen || state.helpOpen) return;
+  const door=washFocus();if(door){door.toggle();updateNearestStamp();return}
   if (zombies && !zombies.isRoamMode()) {
     if (zombies.tryPickup(Infinity, Infinity)) updateNearestStamp();
     return;
@@ -1914,7 +1876,7 @@ function drawMinimap() {
   c.strokeStyle = 'rgba(246,236,196,.8)'; c.lineWidth = 1.2; c.stroke();
   // uncollected stamps
   for (const g of stamps) { if (!g.visible) continue; const s = g.userData.stamp, q = toS(s.x, s.y); const tw = .5 + .5 * Math.sin(performance.now() / 380 + s.x); c.beginPath(); c.arc(q[0], q[1], 5 + tw * 1.4, 0, TAU); c.fillStyle = '#ffd27a'; c.shadowColor = '#ffb94a'; c.shadowBlur = 10; c.fill(); c.shadowBlur = 0; c.lineWidth=1.3; c.strokeStyle='rgba(61,46,21,.8)'; c.stroke(); }
-  {let [x,y]=toS(21,95);c.fillStyle='#124b4b';c.fillRect(x-14,y-10,28,20);c.fillStyle='white';c.textAlign='center';c.font='bold 14px Arial';c.fillText('WC',x,y+5)}
+  {let [x,y]=toS(15.08,87.9);c.fillStyle='#124b4b';c.fillRect(x-14,y-10,28,20);c.fillStyle='white';c.textAlign='center';c.font='bold 14px Arial';c.fillText('WC',x,y+5)}
   // view cone + player arrow, north-up
   c.save(); c.translate(S / 2, S / 2); c.rotate(heading);
   const co = c.createRadialGradient(0, 0, 0, 0, 0, 98); co.addColorStop(0, 'rgba(255,232,170,.31)'); co.addColorStop(1, 'rgba(255,232,170,0)');
@@ -1946,7 +1908,46 @@ function drawBigMap() {
   for (const p of D.places) { const q = toS(p.x, p.y), got = placesFound.has(p.id); c.beginPath(); c.arc(q[0], q[1], got ? 11 : 8, 0, TAU); c.fillStyle = got ? '#5bd2ad' : 'rgba(255,245,220,.26)'; c.fill(); c.lineWidth = 3; c.strokeStyle = got ? '#edf5d5' : 'rgba(255,240,205,.55)'; c.stroke(); }
   // stamps
   for (const g of stamps) { if (!g.visible) continue; const s = g.userData.stamp, q = toS(s.x, s.y); c.beginPath(); c.arc(q[0], q[1], 14, 0, TAU); c.fillStyle = '#ffd27a'; c.shadowColor = '#ffb544'; c.shadowBlur = 20; c.fill(); c.shadowBlur = 0; c.lineWidth=3; c.strokeStyle='#4e3a18'; c.stroke(); c.beginPath(); c.arc(q[0], q[1], 5, 0, TAU); c.fillStyle='#8e5c20'; c.fill(); }
-  {let [x,y]=toS(21,95);c.fillStyle='#15403e';c.fillRect(x-20,y-20,40,40);c.fillStyle='white';c.font='bold 21px Arial';c.textAlign='left';c.fillText('B',x-7,y+7);c.lineWidth=6;c.strokeStyle='#15403e';c.strokeText('双层卫生间',x+24,y+6);c.fillText('双层卫生间',x+24,y+6)}
+  {c.save();
+   c.beginPath();
+   c.moveTo(...toS(2.44,87.3));
+   c.lineTo(...toS(2.44,61.94));
+   c.lineTo(...toS(8.78,61.94));
+   c.lineTo(...toS(8.78,71.75));
+   c.moveTo(...toS(-30.1,88.13));
+   c.lineTo(...toS(-30.1,79.74));
+   c.strokeStyle="#204743";
+   c.lineWidth=10;
+   c.stroke();
+   c.strokeStyle="#e7e3bd";
+   c.lineWidth=5;
+   c.stroke();
+   let[stx,sty]=toS(2.65,66);
+   c.beginPath();
+   for(let j=-2;
+   j<=2;
+   j++){c.moveTo(stx-6,sty+5.4*j);
+   c.lineTo(stx+6,sty+5.4*j)}c.strokeStyle="#fff7bf";
+   c.lineWidth=2;
+   c.stroke();
+   {let[x,y]=toS(-30.1,83.7);
+   c.beginPath();
+   for(let i=-2;
+   i<=2;
+   i++){c.moveTo(x-5,y+i*4.6);
+   c.lineTo(x+5,y+i*4.6)}c.stroke()}let[a,b]=toS(15.5,95.8);
+   c.fillStyle="#18504a";
+   c.fillRect(a-12,b-10,24,20);
+   c.font="bold 18px Microsoft YaHei";
+   c.textAlign="left";
+   c.lineWidth=5;
+   c.strokeStyle="#15403e";
+   c.strokeText("垃圾分类站",a+18,b+6);
+   c.fillStyle="#d9f6e9";
+   c.fillText("垃圾分类站",a+18,b+6);
+   c.fillRect(a-6,b-4,12,10);
+   c.restore()}
+  {let [x,y]=toS(15.08,87.9);c.fillStyle='#15403e';c.fillRect(x-20,y-20,40,40);c.fillStyle='white';c.font='bold 21px Arial';c.textAlign='left';c.fillText('B',x-7,y+7);c.lineWidth=6;c.strokeStyle='#15403e';c.strokeText('双层卫生间',x+24,y+6);c.fillText('双层卫生间',x+24,y+6)}
   let start=toS(-4,45),end=toS(33,45);c.lineWidth=13;c.strokeStyle='#ffe58b';c.beginPath();c.moveTo(...start);c.lineTo(...end);c.stroke();c.font='bold 25px Microsoft YaHei';c.textAlign='center';c.lineWidth=7;c.strokeStyle='#15403e';c.fillStyle='#fff5cc';c.strokeText('穿楼通道',(start[0]+end[0])/2,end[1]-17);c.fillText('穿楼通道',(start[0]+end[0])/2,end[1]-17);
  // player arrow
   const q = toS(px, py); c.save(); c.translate(q[0], q[1]); c.rotate(heading);
@@ -2088,7 +2089,7 @@ function bindInput() {
   els.btnMapKey.addEventListener('click', () => { if (state.started) { if (zombies && !zombies.isRoamMode()) { toast('战斗中无法查看校园地图 · 暂停菜单可切到安全漫游', 1900); return; } state.mapOpen ? closeMap() : openMap(); } });
 
   const targets=document.getElementById('targets')
-  for(const [key,label] of Object.entries({KeyG:'厚德楼',Digit1:'回字广场',Digit3:'足球场',Digit6:'外操场',Digit8:'北庭',KeyB:'双层卫生间',Digit9:'连桥',Digit4:'楼梯',Digit5:'教室',Digit7:'师德路',Digit2:'通道',Digit0:'草坪东侧'})){
+  for(const [key,label] of Object.entries({KeyG:'厚德楼',Digit1:'回字广场',Digit3:'足球场',Digit6:'外操场',Digit8:'北庭',KeyB:'双层卫生间',Digit9:'东侧连桥',KeyJ:'西侧连桥',Digit4:'楼梯',Digit5:'教室',Digit7:'师德路',Digit2:'通道',Digit0:'草坪东侧'})){
     let b=document.createElement('button');b.type='button';b.dataset.key=key;b.innerHTML='<b>'+key.at(-1)+'</b>'+label
     b.addEventListener('click',()=>{if(!state.mapOpen)return;closeMap();visit(key);if(!IS_TOUCH)requestLock()})
     targets.appendChild(b)

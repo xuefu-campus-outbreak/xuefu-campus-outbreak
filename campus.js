@@ -120,7 +120,7 @@ export function addCampusDetails({THREE,scene,box,sign,labels,mats,white,steel,L
   for(let s of [-1,1]){B(x,y+d/2*s,21.83,w,.12,.41,white);B(x+w/2*s,y,21.83,.12,d,.41,white)}
  }
  // West-facing building ends. White spandrels break up former empty gables.
- for(let [x,y,w] of [[8.19,66.6,11.48],[8.88,24,11.1],[8.88,13.6,9.1]]){
+ for(let [x,y,w] of [[10.02,67.55,9.48],[8.88,24,11.1],[8.88,13.6,9.1]]){
   for(let i=2;i<6;i++){
     let z=i*3.6
     if(i===5)row(x,y,z,w,3,3.58,true)
@@ -145,7 +145,7 @@ export function addCampusDetails({THREE,scene,box,sign,labels,mats,white,steel,L
    let y=a+d*(i+.5)
    B(7.96,y-d/2,0,.57,.38,6.89,'umber')
    B(7.89,y,3.04,.32,d-.31,.77,white)
-   B(7.94,y,6.75,.54,d,.51,'umber')
+   B(7.94,y,6.75,.54,d,.425,'umber')
    B(7.91,y,3.83,.067,d-.34,2.91,0x374143)
    for(let j=-2;j<=2;j++)B(7.8,y+j*(d-.45)/5,3.81,.07,.045,2.94,silver)
    if(Math.abs(y-35)<1.8||Math.abs(y-55)<1.8) continue
@@ -206,11 +206,11 @@ export function addCampusDetails({THREE,scene,box,sign,labels,mats,white,steel,L
  const drape=(x,y,z,h,w,a)=>vineData.push([x,y,z,h,w,a])
  for(let i=0;i<45;i++){
   const y=19+i*1.13
-  if(y>40&&y<50)continue
+  if(y>40&&y<50||y>60.1&&y<63.7)continue
   drape(7.46,y,7.42,.74+rand()*1.75,1.74,Math.PI/2)
-  B(7.69,y,7.04,.44,1.14,.22,0x3c5b2e)
+  B(7.69,y,7.025,.44,1.14,.149,0x3c5b2e)
  }
- for(let i=0;i<7;i++)drape(3.45+.78*i,60.98,4.72,.69+rand()*.88,1.46,0)
+ for(let i=0;i<7;i++)drape(3.73+.62*i,63.138,8.24,.47+rand()*.61,1.04,0)
  for(let i=0;i<11;i++)drape(7.42,40.4+i*.92,8.35,.52+rand()*.84,1.64,Math.PI/2)
  let ivy=new THREE.InstancedMesh(new THREE.PlaneGeometry(),new THREE.MeshLambertMaterial({map:ivyMap,alphaTest:.31,side:THREE.DoubleSide}),vineData.length)
  let tr=new THREE.Object3D()
@@ -230,15 +230,6 @@ export function addCampusDetails({THREE,scene,box,sign,labels,mats,white,steel,L
    for(let j=0;j<=10;j++)B(22.76+2.248*j,y,.113,.082,.079,4.98,0x278461)
    for(let z of [.19,2.64,5.02])B(34,y,z,22.53,.08,.08,0x287554)
  }
- // Elevated and covered walkway to the northern buildings.
- for(let y of [82.72,85.28]){
-   B(4.86,y,6.64,17.33,.13,.14,steel)
-   for(let x of [-3.44,1.58,6.72,10.86,13.36])B(x,y,3.57,.093,.13,3.16,steel)
- }
- B(4.86,84,6.72,17.5,2.67,.1,0x498d80)
- for(let y=72.35;y<=82.8;y+=2.62)for(let x of [10.92,13.48])B(x,y,3.6,.12,.13,3.17,steel)
- B(12.2,77.5,6.72,2.68,10.55,.11,0x498d80)
- 
  // New wings on the west and northeast fitted around the green circuit.
  function annex(x,y,w,d,base,h,n,open=false){
   let top=base+n*h
@@ -268,7 +259,7 @@ export function addCampusDetails({THREE,scene,box,sign,labels,mats,white,steel,L
  annex(-84.3,-1.43,10.45,22.20,-3.6,3.6,4)
  annex(-70.4,17.4,29.65,11.68,-3.6,4.38,4,true)
  annex(-63.7,50.72,18.48,9.95,-3.6,3.6,4)
- annex(20.83,113,8.61,26.23,0,3.42,5)
+ annex(17.16,113,8.61,26.23,0,3.42,5)
  annex(10.48,123.61,11.9,8.74,0,3.42,5)
  for(let y of [11.79,22.84])for(let x of [-84,-79,-74,-69,-62,-54.18])B(x,y,-3.67,.5,.5,4.29,'umber',true)
  // West clock and arcade: green roof, masonry beams and interrupted bays.

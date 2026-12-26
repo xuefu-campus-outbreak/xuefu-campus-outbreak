@@ -1,3 +1,16 @@
+# v8.1.7 · 双桥与卫生间重制版（当前版 · 2026-12-26）
+
+> **v8.1.7 更新**：北庭东侧 **双层卫生间重制**（洗手区/男女卫生间/可开合隔间门/盥洗镜/烘手机/洗手七步法）、**北庭西桥 + 三层横桥 + 东侧露台**；德文广场北侧平台继续细化（红褐嵌板/浅色柱/石基/银色横杆球头/开槽台阶/西侧台地）；保留 v8.1.2 全部功能。
+>
+> - 网页版：https://xuefu-campus-outbreak.github.io/xuefu-campus-outbreak/
+> - 圣诞特别版：https://xuefu-campus-outbreak.github.io/xuefu-campus-outbreak/christmas.html
+> - APK：https://xuefu-campus-outbreak.github.io/xuefu-campus-outbreak/downloads/quanwai-outbreak-v8.1.7.apk （2.33 MB，8.1.7 / 81007）
+> - Release：https://github.com/xuefu-campus-outbreak/xuefu-campus-outbreak/releases/tag/v8.1.7
+> - 离线成品 SHA-256：7C172F802B4010BD7B4C153A7B45E0A4DBBB614FACF20CF2AEA16968F285CD2E；APK SHA-256：4B0EC5EA7932BC389D04B27FE3C9521EAE71AAD3B7E90B7B09F78C224882AC9F
+> - 更新说明：[docs/v8.1.7更新说明.md](docs/v8.1.7更新说明.md)
+
+---
+
 # v8.1.3 · 德文广场主席台重做 + 手机加载优化
 
 > **2026-12-26 更新。** 依据 6 段校园实拍视频与 3 张照片完成校园实景修正，并重做德文广场北侧主席台前沿，同时把手机首屏从 10.18 MB 降到约 **2.37 MB / 3.3 秒**，画质一点不压缩；新增触屏键位自定义、画质设置、音量/静音与独立的 **🎄 圣诞特别版**。
@@ -7,8 +20,8 @@
 > **v8.1.2 追加**：**主版本主菜单也下雪了**——标题页轻量 Canvas 飘雪（不挡按钮、不降画质，进入游戏即停绘）；圣诞版继续用全屏雪，不重复叠加。**后操场台面补实体挡土墙**（红砖 + 白压顶 + 石基，封住 2m 高差四周边界与东侧连接口）+ **整圈红跑道同色台面填实层**（补满墙内缘到跑道之间约 1.5m 环带与内部空腔）；楼梯/挡土墙顶统一 **2.079m** 与环形跑道齐平，填实层 2.077m；678 点全周射线扫描 0 孔洞，不再悬空/露底或对接不齐。旧浮空“品学力行”金字已隐藏，按实景照片重建 **毛主席题词石墙**（“发展体育运动 增强人民体质 毛泽东”，深红石面 + 浅石框/柱 + 压顶），并为后操场边界加 **铁艺围栏**（88 立柱 / 948 竖杆 / 上下横杆；楼梯口、东侧通道、题词墙处留口）。
 >
 > - 网页版：https://xuefu-campus-outbreak.github.io/xuefu-campus-outbreak/ （或 [christmas.html](christmas.html) 圣诞特别版）
-> - APK：https://xuefu-campus-outbreak.github.io/xuefu-campus-outbreak/downloads/quanwai-outbreak-v8.1.2.apk （2.30 MB，versionName 8.1.2 / versionCode 81002）
-> - Release：https://github.com/xuefu-campus-outbreak/xuefu-campus-outbreak/releases/tag/v8.1.2
+> - APK：https://xuefu-campus-outbreak.github.io/xuefu-campus-outbreak/downloads/quanwai-outbreak-v8.1.7.apk （2.33 MB，versionName 8.1.2 / versionCode 81007）
+> - Release：https://github.com/xuefu-campus-outbreak/xuefu-campus-outbreak/releases/tag/v8.1.7
 > - **场景修正**：德文广场平抬高主席台 + 报告厅门廊 / 旗杆移到草坪南侧；北庭 N3 连续教室（仅两侧楼梯）；21345 绿玻璃雨棚、身边榜样照片墙、灰圆柱柱廊；入校日新楼、红砖白条塔、教师风采墙、白色门框；后操场整体抬高 2m（6 副外场篮筐 / 球随高）并改灰格栅场馆 + 红底标语；回字楼内院红褐竖肋立面。
 > - **手机设置**：设置面板含画质（默认原画质·无损 / 流畅模式·省电）、主音量 0–100 + 静音、触屏键位自定义（8 键可拖动，按屏幕比例持久化，可恢复默认）；默认布局已修复“指南”与“投篮”按钮重叠。
 > - **教室**：179 间（原 167 间正西讲台 + 5 间沿街斜课堂 + 北庭连续化后增加的 7 间），全部由同一套模板生成；原 172 间口径不再适用。
@@ -23,18 +36,18 @@
 > 守住球场，还是先在校园里走一圈？
 
 [![在线试玩](https://img.shields.io/badge/网页版-在线试玩-2f855a?style=for-the-badge)](https://xuefu-campus-outbreak.github.io/xuefu-campus-outbreak/)
-[![安卓 APK](https://img.shields.io/badge/Android-APK%20直链-eda55b?style=for-the-badge)](https://xuefu-campus-outbreak.github.io/xuefu-campus-outbreak/downloads/quanwai-outbreak-v8.1.2.apk)
-[![Version](https://img.shields.io/badge/version-v8.1.2%20原画质-2f855a.svg)](https://github.com/xuefu-campus-outbreak/xuefu-campus-outbreak/releases/tag/v8.1.2)
+[![安卓 APK](https://img.shields.io/badge/Android-APK%20直链-eda55b?style=for-the-badge)](https://xuefu-campus-outbreak.github.io/xuefu-campus-outbreak/downloads/quanwai-outbreak-v8.1.7.apk)
+[![Version](https://img.shields.io/badge/version-v8.1.2%20原画质-2f855a.svg)](https://github.com/xuefu-campus-outbreak/xuefu-campus-outbreak/releases/tag/v8.1.7)
 [![License: MIT](https://img.shields.io/badge/license-MIT-2f855a.svg)](LICENSE)
 
-**▶ [立即网页试玩](https://xuefu-campus-outbreak.github.io/xuefu-campus-outbreak/)** · **⬇ [安卓 APK 直接下载](https://xuefu-campus-outbreak.github.io/xuefu-campus-outbreak/downloads/quanwai-outbreak-v8.1.2.apk)** · **[APK 下载页](https://xuefu-campus-outbreak.github.io/xuefu-campus-outbreak/download.html)** · **[v8.1.2 Release](https://github.com/xuefu-campus-outbreak/xuefu-campus-outbreak/releases/tag/v8.1.2)**
+**▶ [立即网页试玩](https://xuefu-campus-outbreak.github.io/xuefu-campus-outbreak/)** · **⬇ [安卓 APK 直接下载](https://xuefu-campus-outbreak.github.io/xuefu-campus-outbreak/downloads/quanwai-outbreak-v8.1.7.apk)** · **[APK 下载页](https://xuefu-campus-outbreak.github.io/xuefu-campus-outbreak/download.html)** · **[v8.1.2 Release](https://github.com/xuefu-campus-outbreak/xuefu-campus-outbreak/releases/tag/v8.1.7)**
 
 | 下载 / 进入 | 大小 | 说明 |
 |---|---:|---|
-| **[安卓 APK 直链（原画质）](https://xuefu-campus-outbreak.github.io/xuefu-campus-outbreak/downloads/quanwai-outbreak-v8.1.2.apk)** | **2.30 MB**（2,409,354 字节） | 离线 WebView 安装包，Android 7.0+，内置原画质最终版游戏；无损 zip 封装；无需联网 |
-| **[网页版在线试玩](https://xuefu-campus-outbreak.github.io/xuefu-campus-outbreak/)** | **3.78 MiB**（3,979,687 字节；gzip 约 2.28 MB） | 原画质单文件 HTML；桌面 / 手机横屏；标题页有安卓 APK 下载入口 |
+| **[安卓 APK 直链（原画质）](https://xuefu-campus-outbreak.github.io/xuefu-campus-outbreak/downloads/quanwai-outbreak-v8.1.7.apk)** | **2.33 MB**（2,442,122 字节） | 离线 WebView 安装包，Android 7.0+，内置原画质最终版游戏；无损 zip 封装；无需联网 |
+| **[网页版在线试玩](https://xuefu-campus-outbreak.github.io/xuefu-campus-outbreak/)** | **3.87 MiB**（4,054,433 字节；gzip 约 2.32 MB） | 原画质单文件 HTML；桌面 / 手机横屏；标题页有安卓 APK 下载入口 |
 | **[网页版单文件下载](学府校区·丧尸危机·实景重制版.html)** | 同上网页版 | 离线双击可玩；需要支持 WebGL 2 的现代浏览器 |
-| **[v8.1.2 Release](https://github.com/xuefu-campus-outbreak/xuefu-campus-outbreak/releases/tag/v8.1.2)** | — | APK、网页成品、源码 ZIP、SHA256SUMS |
+| **[v8.1.2 Release](https://github.com/xuefu-campus-outbreak/xuefu-campus-outbreak/releases/tag/v8.1.7)** | — | APK、网页成品、源码 ZIP、SHA256SUMS |
 
 > **v8.1.2 是原画质版本。** 2026-12-24 收到「画质太差」反馈后，已撤销 v8.0.0 的两项降质优化：**不再用 14-bit 量化 / meshopt 压缩模型，不再让手机默认流畅画质**。现在使用原始 39.84 MB 校园模型，手机与电脑默认都开启阴影、环境反射、抗锯齿、1.25× 像素比与全量植被/细节。`?quality=low` 仅保留为手动省流选项，默认不启用。旧 v8.0.0 低画质 APK 已从 main / 下载页 / Release 下架。
 
@@ -42,13 +55,13 @@
 
 ## 📱 安卓 APK
 
-- **直链（点击即下载，2.30 MB）**：https://xuefu-campus-outbreak.github.io/xuefu-campus-outbreak/downloads/quanwai-outbreak-v8.1.2.apk
+- **直链（点击即下载，2.33 MB）**：https://xuefu-campus-outbreak.github.io/xuefu-campus-outbreak/downloads/quanwai-outbreak-v8.1.7.apk
 - **下载页（安装说明）**：https://xuefu-campus-outbreak.github.io/xuefu-campus-outbreak/download.html
-- **GitHub Release 附件**：`quanwai-outbreak-v8.1.2.apk`
-- 包名 `com.xuefu.outbreak` · versionName `8.1.2` · versionCode `81002` · minSdk 24（Android 7.0）· targetSdk 34
+- **GitHub Release 附件**：`quanwai-outbreak-v8.1.7.apk`
+- 包名 `com.xuefu.outbreak` · versionName `8.1.2` · versionCode `81007` · minSdk 24（Android 7.0）· targetSdk 34
 - 应用名「泉外丧尸危机」；纯 Android WebView 壳 + 本地 `assets/index.html`，**不申请任何网络权限**，安装后完全离线运行。
 - 强制横屏（sensorLandscape）、沉浸式全屏、屏幕常亮；系统返回键先打开暂停菜单，再按一次退出。
-- 文件校验：`9DF03B83BA88342845829E5A2D7A259646EF1D35C71F1AE7B52CBF7626C0C0E3`（SHA-256）。
+- 文件校验：`4B0EC5EA7932BC389D04B27FE3C9521EAE71AAD3B7E90B7B09F78C224882AC9F`（SHA-256）。
 - 安装：下载后若系统提示「未知来源 / 外部应用」，允许当前浏览器/文件管理器安装即可；部分国产系统会再弹一次风险确认。
 - APK 源码（`MainActivity.java`、Manifest、图标）在 [`android/`](android/)；未在仓库中提交签名私钥，Release APK 使用维护者本地自签证书（v2 + v3 签名）。本构建环境无 Android 真机，APK 已做 `aapt2 dump badging`、`apksigner verify`、`zipalign -c` 与包内 HTML 哈希校验，未做真机启动测试（详见 [测试报告](docs/测试报告.md)）。
 
@@ -107,13 +120,13 @@
 
 ## 🎨 画质：v8.1.2 原画质恢复清单
 
-| 项目 | v8.0.0（低画质省流测试，已下架） | **v8.1.2 原画质版（当前）** |
+| 项目 | v8.0.0（低画质省流测试，已下架） | **v8.1.7 双桥与卫生间重制版（当前）** |
 |---|---|---|
 | 校园 3D 模型 | meshopt 14-bit 量化 8.66 MB | **原始 39,842,888 B GLB，不量化、不简化** |
 | 手机默认画质 | 流畅：关阴影/环境贴图/抗锯齿、DPR1、树叶减半 | **完整高画质：阴影/环境反射/抗锯齿/1.25× DPR/全量植被** |
 | 桌面画质 | 完整高画质 | 完整高画质（不变） |
-| 网页成品 | 6.07 MB | **3.78 MB**（原画质水平；gzip 约 2.28 MB） |
-| APK | 4.09 MB | **2.30 MB**（无损 zip 封装） |
+| 网页成品 | 6.07 MB | **3.78 MB**（原画质水平；gzip 约 2.32 MB） |
+| APK | 4.09 MB | **2.33 MB**（无损 zip 封装） |
 | 小地图 | LOW 90 ms | 高画质 60 ms（与旧版一致） |
 
 - 想要原版观感：**直接打开即原画质**，不需要加任何参数。`?quality=low` 仍保留给低端设备/省流用户手动选择。
@@ -167,7 +180,7 @@ npm run test:stress    # 45 秒压力测试
 ├─ 学府校区·丧尸危机·实景重制版.html  原画质单文件成品（3.78 MB）
 ├─ index.html                           GitHub Pages 入口（跳转成品）
 ├─ download.html                        安卓 APK 下载页
-├─ downloads/quanwai-outbreak-v8.1.2.apk
+├─ downloads/quanwai-outbreak-v8.1.7.apk
 ├─ game.js / zombie.js / sports.js ...  游戏源码与模块
 ├─ game.css / zombie.css / sports.css   界面样式
 ├─ build.cjs / game_shell.html         单文件构建脚本与壳

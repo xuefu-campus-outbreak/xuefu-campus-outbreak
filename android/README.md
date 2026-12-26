@@ -4,7 +4,7 @@
 
 - 包名：`com.xuefu.outbreak`
 - 应用名：`泉外丧尸危机`
-- versionName `8.1.2` / versionCode `81002`
+- versionName `8.1.7` / versionCode `81007`
 - minSdk 24（Android 7.0）/ targetSdk 34
 - `sensorLandscape` 强制横屏；沉浸式全屏；保持屏幕常亮
 - 不申请任何权限（**无 INTERNET**）；本地 `file:///android_asset/index.html`；完全离线
@@ -68,21 +68,21 @@ keytool -genkeypair -keystore build\release.keystore -alias quanwai -keyalg RSA 
   -dname 'CN=Quanwai Outbreak, OU=Game, O=Xuefu Campus Outbreak, L=Quanzhou, ST=Fujian, C=CN'
 apksigner sign --ks build\release.keystore --ks-key-alias quanwai `
   --ks-pass 'pass:你的密码' --key-pass 'pass:你的密码' `
-  --out ..\downloads\quanwai-outbreak-v8.1.2.apk build\aligned.apk
+  --out ..\downloads\quanwai-outbreak-v8.1.7.apk build\aligned.apk
 
 # 7) 验证
-apksigner verify --verbose --print-certs ..\downloads\quanwai-outbreak-v8.1.2.apk
-aapt dump badging ..\downloads\quanwai-outbreak-v8.1.2.apk
-zipalign -c -v 4 ..\downloads\quanwai-outbreak-v8.1.2.apk
+apksigner verify --verbose --print-certs ..\downloads\quanwai-outbreak-v8.1.7.apk
+aapt dump badging ..\downloads\quanwai-outbreak-v8.1.7.apk
+zipalign -c -v 4 ..\downloads\quanwai-outbreak-v8.1.7.apk
 ```
 
 `build.cjs` 只负责网页单文件；Android 壳与网页成品无编译耦合，改网页后重新复制 `assets\index.html` 并重签 APK 即可。
 
-## Release v8.1.2 的签名信息
+## Release v8.1.7 的签名信息
 
-- APK：`downloads/quanwai-outbreak-v8.1.2.apk`（2,409,354 字节；SHA-256 `9DF03B83BA88342845829E5A2D7A259646EF1D35C71F1AE7B52CBF7626C0C0E3`）
+- APK：`downloads/quanwai-outbreak-v8.1.7.apk`（2,442,122 字节；SHA-256 `4B0EC5EA7932BC389D04B27FE3C9521EAE71AAD3B7E90B7B09F78C224882AC9F`）
 - 自签证书：`CN=Quanwai Outbreak, OU=Game, O=Xuefu Campus Outbreak, L=Quanzhou, ST=Fujian, C=CN`
-- 证书 SHA-256：`D6:FE:91:EB:0C:96:4D:B9:DD:A8:79:BE:7A:42:01:AC:D0:89:F2:80:A4:8D:93:9C:B8:5C:14:0E:AD:B7:56:9`
+- 证书 SHA-256：`D6:FE:91:EB:0C:96:4D:B9:DD:A8:79:BE:7A:42:01:AC:D0:89:F2:80:A4:8D:93:9C:B8:5C:14:00:EA:DB:75:69`
 - APK Signature Scheme v2 ✅ / v3 ✅（minSdk 24，无需 v1）
 - 签名私钥不随仓库公开；如果你自行构建，请使用自己的 keystore，因此安装时会与 Release 包签名不同（需要先卸载旧包再安装）。
 - 本环境无 Android 真机/模拟器，Release 只做了 `aapt` / `apksigner` / `zipalign` / 包内 HTML 哈希校验；真机安装、系统 WebView 渲染与返回键请在 Android 7.0+ 设备上复测。若 WebView 过旧，请先在应用商店更新「Android System WebView」。
