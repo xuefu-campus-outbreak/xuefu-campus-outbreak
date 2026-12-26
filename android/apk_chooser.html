@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#07110f">
+<title>泉外丧尸危机 · 选择版本</title>
+<style>
+  :root{--gold:#ffdc98;--gold2:#ffc06a;--cream:#fff3d6;--muted:#bfae8e;--sans:"Microsoft YaHei","PingFang SC","Noto Sans SC",system-ui,sans-serif;--serif:"STKaiti","KaiTi","SimSun","Songti SC",serif}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;min-height:100%;background:#07110f;color:var(--cream);font-family:var(--sans)}
+  body{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:22px 26px 14px;position:relative;overflow-x:hidden;background:
+    radial-gradient(62vw 60vh at 84% 12%,rgba(204,42,46,.34),transparent 65%),
+    radial-gradient(70vw 70vh at 9% 92%,rgba(16,86,68,.42),transparent 66%),
+    radial-gradient(30vw 30vh at 50% 46%,rgba(255,188,94,.09),transparent 70%),
+    linear-gradient(155deg,#06110f 0%,#0b1d19 48%,#11160f 100%)}
+  body:before{content:"";position:fixed;inset:0;pointer-events:none;background-image:radial-gradient(circle,rgba(255,222,162,.55) 0 1.2px,transparent 1.6px),radial-gradient(circle,rgba(255,236,196,.3) 0 1px,transparent 1.5px);background-size:76px 76px,117px 117px;background-position:12px 8px,38px 46px;opacity:.5;mask-image:linear-gradient(180deg,#000,transparent 78%)}
+  .wrap{position:relative;z-index:1;width:min(100%,1040px);display:flex;flex-direction:column;align-items:center;text-align:center}
+  .kicker{font-size:10.5px;letter-spacing:.26em;color:#d5bc91;text-transform:uppercase;display:flex;align-items:center;gap:10px;margin-bottom:2px}
+  .kicker:before,.kicker:after{content:"";width:34px;height:1px;background:linear-gradient(90deg,transparent,rgba(255,208,135,.65));display:block}
+  .kicker:after{transform:scaleX(-1)}
+  h1{margin:0;font-family:var(--serif);font-weight:700;font-size:clamp(30px,5.3vw,56px);line-height:1.08;letter-spacing:.07em;color:#ffe6b4;text-shadow:0 3px 24px rgba(0,0,0,.65),0 0 40px rgba(255,173,85,.18)}
+  .sub{margin:5px 0 0;font-size:12px;line-height:1.6;color:#d9c5a1;letter-spacing:.02em}
+  .sub b{color:#ffe2a6}
+  .cards{display:flex;gap:14px;width:100%;margin-top:13px;align-items:stretch}
+  .card{flex:1;min-width:0;text-decoration:none;color:inherit;border-radius:18px;padding:13px 17px 11px;display:flex;flex-direction:column;text-align:left;position:relative;overflow:hidden;border:1px solid rgba(255,215,158,.34);box-shadow:0 18px 50px rgba(0,0,0,.34);transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease}
+  .card:hover,.card:focus-visible{transform:translateY(-3px);border-color:rgba(255,230,178,.9);box-shadow:0 22px 60px rgba(0,0,0,.48);outline:none}
+  .card:active{transform:scale(.988)}
+  .card.normal{background:linear-gradient(155deg,rgba(19,63,52,.96),rgba(8,30,29,.98))}
+  .card.ny{background:linear-gradient(155deg,rgba(132,25,29,.96),rgba(48,13,18,.98));border-color:rgba(255,203,121,.6)}
+  .card.ny:before{content:"";position:absolute;right:-50px;top:-64px;width:190px;height:190px;border-radius:50%;background:radial-gradient(circle,rgba(255,205,110,.24),transparent 65%);pointer-events:none}
+  .tag{font-size:9.5px;letter-spacing:.16em;font-weight:800;color:#f4d497;border:1px solid rgba(255,221,165,.38);border-radius:999px;padding:3px 9px;align-self:flex-start;background:rgba(0,0,0,.15)}
+  .card.ny .tag{color:#ffe7b4;border-color:rgba(255,225,170,.55);background:rgba(255,218,144,.1)}
+  h2{margin:8px 0 1px;font-family:var(--serif);font-size:clamp(22px,2.9vw,31px);line-height:1.15;color:#fff0cc;letter-spacing:.04em}
+  .ver{font-size:10.5px;color:#e5c893;letter-spacing:.03em;margin-bottom:5px}
+  .card ul{margin:0 0 8px;padding:0;list-style:none;display:flex;flex-direction:column;gap:3px}
+  .card li{font-size:11.5px;line-height:1.45;color:#e9d8b7;padding-left:13px;position:relative}
+  .card li:before{content:"·";position:absolute;left:2px;color:#ffd384;font-weight:800}
+  .go{margin-top:auto;padding-top:8px;border-top:1px dashed rgba(255,223,168,.22);font-size:12px;font-weight:800;letter-spacing:.04em;color:#ffe4a7;display:flex;justify-content:space-between;align-items:center}
+  .go i{font-style:normal;font-size:16px;color:#ffd27a;transition:transform .15s ease}
+  .card:hover .go i{transform:translateX(4px)}
+  .foot{margin-top:10px;font-size:10px;line-height:1.5;color:#9d947f;letter-spacing:.02em}
+  .foot b{color:#c9b790;font-weight:600}
+  @media (max-height:470px){body{padding:10px 18px 7px}h1{font-size:clamp(27px,5vw,38px)}.sub{font-size:10.5px;margin-top:2px}.cards{margin-top:8px;gap:10px}.card{padding:9px 13px 8px;border-radius:14px}h2{font-size:22px;margin-top:5px}.ver{font-size:9.5px;margin-bottom:3px}.card ul{gap:1px}.card li{font-size:9.8px;line-height:1.42}.go{font-size:10.5px;padding-top:5px}.tag{font-size:8px;padding:2px 7px}.foot{margin-top:6px;font-size:8.5px}.kicker{font-size:9px}}
+  @media (max-width:640px){.cards{flex-direction:column}.card li:nth-child(3){display:none}body{align-items:flex-start}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="kicker">福建泉州外国语学校 · 学府校区 · 离线版</div>
+  <h1>泉外丧尸危机</h1>
+  <p class="sub">选择进入的版本 · <b>两个版本都已装在本机</b> · 随时可在主菜单点「⇄ 切换版本」回来</p>
+  <section class="cards">
+    <a class="card normal" href="normal.html" aria-label="进入普通版">
+      <span class="tag">01 · 普通版 · 昼夜开关</span>
+      <h2>实景重制版</h2>
+      <div class="ver">v8.1.7 实景 + 昼夜更替开关</div>
+      <ul>
+        <li>白天 / 夜晚一键切换，4500K 暖窗与星空月亮</li>
+        <li>原版校园实景，没有元旦装饰与烟花</li>
+        <li>主打原汁原味的五波感染潮 / 安全漫游</li>
+      </ul>
+      <div class="go"><span>进入普通版</span><i>→</i></div>
+    </a>
+    <a class="card ny" href="newyear.html" aria-label="进入2027元旦特别版">
+      <span class="tag">02 · 当前特别版 · 推荐</span>
+      <h2>2027 元旦特别版</h2>
+      <div class="ver">v8.6.0 · 新年装饰 + 烟花会</div>
+      <ul>
+        <li>2027 横幅 / 灯笼 / LED / 教室新年装饰；僵尸新年服饰</li>
+        <li>吉祥花 · 财源广进 80 发高空大花；摔炮 · 仙女棒 · 5 秒鞭炮</li>
+        <li>放置 / 右键删除烟花 · 夜晚模式默认开 · 全熄灭</li>
+      </ul>
+      <div class="go"><span>进入 2027 元旦特别版</span><i>→</i></div>
+    </a>
+  </section>
+  <div class="foot"><b>v8.6.0 APK · 完全离线 · 无网络权限</b> · 建议横屏游玩 · 两版可随时返回切换</div>
+</main>
+</body>
+</html>
