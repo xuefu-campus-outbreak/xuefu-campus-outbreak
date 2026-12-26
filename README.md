@@ -2,15 +2,17 @@
 
 > 2027 元旦版正式上线：**新年装饰 + 夜晚模式（4500K 暖窗）+ 吉祥花/财源广进 80 发高空大花 + 鞭炮/摔炮/仙女棒 + 放置/右键删除烟花**。
 > **新 APK 同一个安装包内置「普通版（昼夜开关）」与「2027 元旦特别版」，启动时可选、主菜单可随时切换。**
-> 网页版首页为 2027 元旦特别版；普通版 + 昼夜开关作为独立单文件保留。
+> **网页版首页 = 普通版 + 昼夜开关**；**2027 元旦特别版与圣诞版一样是独立链接 `newyear.html`**（单文件 `学府校区·丧尸危机·2027元旦特别版.html` 也保留）。
 
-- 网页在线试玩（元旦版）：https://xuefu-campus-outbreak.github.io/xuefu-campus-outbreak/
+- 网页在线试玩（普通版 + 昼夜开关）：https://xuefu-campus-outbreak.github.io/xuefu-campus-outbreak/
+- 2027 元旦特别版（独立链接，同圣诞版）：https://xuefu-campus-outbreak.github.io/xuefu-campus-outbreak/newyear.html
 - 下载页：https://xuefu-campus-outbreak.github.io/xuefu-campus-outbreak/download.html
 - APK：https://xuefu-campus-outbreak.github.io/xuefu-campus-outbreak/downloads/quanwai-outbreak-v8.6.0.apk （**4.73 MB**，8.6.0 / 86000，双版本切换）
 - Release：https://github.com/xuefu-campus-outbreak/xuefu-campus-outbreak/releases/tag/v8.6.0
 - 更新说明：[docs/v8.6.0更新说明.md](docs/v8.6.0更新说明.md) · 历史记录：[CHANGELOG.md](CHANGELOG.md)
 
-[![在线试玩](https://img.shields.io/badge/网页版-2027%20元旦版-2f855a?style=for-the-badge)](https://xuefu-campus-outbreak.github.io/xuefu-campus-outbreak/)
+[![在线试玩](https://img.shields.io/badge/网页版-普通版%20%2B%20昼夜开关-2f855a?style=for-the-badge)](https://xuefu-campus-outbreak.github.io/xuefu-campus-outbreak/)
+[![2027 元旦版](https://img.shields.io/badge/独立网页-2027%20元旦特别版-c9272d?style=for-the-badge)](https://xuefu-campus-outbreak.github.io/xuefu-campus-outbreak/newyear.html)
 [![安卓 APK](https://img.shields.io/badge/Android-APK%20双版本切换-eda55b?style=for-the-badge)](https://xuefu-campus-outbreak.github.io/xuefu-campus-outbreak/downloads/quanwai-outbreak-v8.6.0.apk)
 [![Version](https://img.shields.io/badge/version-v8.6.0%20%E5%85%83%E6%97%A6-2f855a.svg)](https://github.com/xuefu-campus-outbreak/xuefu-campus-outbreak/releases/tag/v8.6.0)
 [![License: MIT](https://img.shields.io/badge/license-MIT-2f855a.svg)](LICENSE)
@@ -20,7 +22,8 @@
 | 入口 | 大小 | 说明 |
 |---|---:|---|
 | **[安卓 APK（双版本切换）](downloads/quanwai-outbreak-v8.6.0.apk)** | **4.73 MB**（4,957,195 B） | 离线 WebView；启动先选 **普通版** 或 **2027 元旦特别版**；主菜单左下「⇄ 切换版本」；无网络权限；同证书覆盖升级 |
-| **[网页在线试玩（元旦版）](https://xuefu-campus-outbreak.github.io/xuefu-campus-outbreak/)** | 冷启 2.59 MB / 4.82s | index + app + campus + aerial 四个 hash 资源；v19 手机加载 PASS |
+| **[网页在线试玩（普通版 + 昼夜开关）](https://xuefu-campus-outbreak.github.io/xuefu-campus-outbreak/)** | 冷启 2.41 MB / 3.84s | 首页 `index.html` + app-e389 + campus + aerial；v19 手机加载 PASS |
+| **[2027 元旦特别版（独立在线链接）](https://xuefu-campus-outbreak.github.io/xuefu-campus-outbreak/newyear.html)** | 冷启 2.59 MB / 4.82s | 与圣诞版同理独立页面：`newyear.html` + app-ec6e + campus/aerial |
 | **[2027 元旦特别版 · 单文件](学府校区·丧尸危机·2027元旦特别版.html)** | 4.17 MiB（4,375,366 B） | 离线双击；完整元旦特别版 |
 | **[普通版 + 昼夜开关 · 单文件](学府校区·丧尸危机·实景重制版.html)** | 3.87 MiB（4,058,943 B） | v8.1.7 实景基底，默认白天；主菜单/暂停/N 切夜晚；无元旦装饰与烟花 |
 | **[v8.6.0 Release](https://github.com/xuefu-campus-outbreak/xuefu-campus-outbreak/releases/tag/v8.6.0)** | — | APK、元旦/普通版 HTML、源码 ZIP、SHA256SUMS |
@@ -70,8 +73,10 @@
 | `downloads/quanwai-outbreak-v8.6.0.apk` | 4,957,195 | `E900F5820ADE13E75642164244A6125692C0FA6D92CF325D601F235202DDDB52` |
 | `学府校区·丧尸危机·2027元旦特别版.html` | 4,375,366 | `A266DF2D1A7372BA3C0591BEEE783EFBFBEF37E84F59CDB428E3B5FEE841DBC4` |
 | `学府校区·丧尸危机·实景重制版.html`（普通版 + 昼夜） | 4,058,943 | `D7360C82F78B7CC5C1D18C766BFC753EDA16E7BA499655EFA4C8097CBBB675B9` |
-| `index.html`（在线元旦版拆分壳） | 531,834 | `9ADEEBEF91D16D9635E20A7D91603F8C0857FF01A610A0F6F555E6A4C874A23F` |
-| `assets/app-ec6e0e697897e3f2.js` | 1,241,619 | `EC6E0E697897E3F2FCE3B0B149AAADA3EDC945DC8A2D0848C769369F1D3AE333` |
+| `index.html`（在线 · 普通版+昼夜 拆分壳） | 213,284 | `4581003910D63B4EFCA1F741B78CCB99954C0BC0F54BC601DA571303498B83FA` |
+| `newyear.html`（在线 · 2027 元旦版 独立壳） | 531,838 | `B7A81D7A82318DEE9292FA8B9029FC23CF0AC1C37519F8DF21B89B024533A0DD` |
+| `assets/app-e389aea09e79b273.js`（普通版） | 1,243,746 | `E389AEA09E79B273843FC76A483B0F297BF0BD545E8F3B20303EC73CE4B56F63` |
+| `assets/app-ec6e0e697897e3f2.js`（元旦版） | 1,241,619 | `EC6E0E697897E3F2FCE3B0B149AAADA3EDC945DC8A2D0848C769369F1D3AE333` |
 | `assets/campus-e62de4c3dd19fce4.bin` | 1,654,300 | `E62DE4C3DD19FCE417A7E5374B2B4C1754B2B199790C56F1D4FB272A61DFF238` |
 | `assets/aerial-068d3f08fd94cd01.webp` | 297,504 | `068D3F08FD94CD010CE69B8D302DCB859BE073BA83FEC282922999086AD21983` |
 
@@ -84,11 +89,12 @@
 - 战斗伤害：脚边丢让尸群靠近 → 5 秒后 `kills 1`；v8.2 回归通过（cap 60 → 31 只第 6 波、HUD ∞）。
 - 右键 / 长按删除、放置菜单、F/R/G/C 快键、手机 844×390 全通过，0 pageerror。
 - 吉祥花：57.9s / 80 发 / 78 爆 + 2 收尾 / 15.4–31.4m / 8 配色 × 8 花型 / 最大帧 16.9ms。
-- v19 手机加载 PASS：冷启 2,587,918 B / 4.824s；热启 0 B / 1.692s；gzip-bin 2,456,858 B。
+- v19 手机加载 PASS：**普通版在线**冷启 2,405,477 B / 3.839s、热启 0 B / 1.381s、gzip-bin 2,274,417 B；**元旦版在线**冷启 2,587,918 B / 4.824s、热启 0 B / 1.692s、gzip-bin 2,456,858 B。
 - **无 Android 真机/模拟器**：APK 做了 aapt badging、apksigner verify、zipalign -c、包内 HTML 哈希校验与 file:// 页面导航测试；真机安装请实机复测。
 
 ## 构建 / 源码
-- 元旦版是在最新 v8.1.7 成品内联包上打补丁：v8.2 设置与无限模式 → 元旦 bundle 补丁（THREE 暴露、LED/标语/服饰）→ 元旦 addon（装饰、烟花、夜晚、菜单）→ 拆分成在线壳。
+- 元旦版是在最新 v8.1.7 成品内联包上打补丁：v8.2 设置与无限模式 → 元旦 bundle 补丁（THREE 暴露、LED/标语/服饰）→ 元旦 addon（装饰、烟花、夜晚、菜单）→ 拆分成 `newyear.html` 独立在线壳。
+- 普通版在线壳来自 `work/preview_plain_online`（普通版离线拆分）；只拆 `index.html`，元旦在线壳单独为 `newyear.html`。
 - 普通版 = v8.1.7 内联包 + 独立昼夜 addon（`night_normal_addon.js`），不加载元旦 addon。
 - APK 源码在 [`android/`](android/)；APK 的 assets 生成与页面选择见 [`android/README.md`](android/README.md) 和 `android/make_apk_v86_assets.cjs`。
 - 构建脚本与补丁保存在本地工作目录（未全部提交）；离线成品与 APK 为最终发布准绳。
