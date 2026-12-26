@@ -6,7 +6,7 @@
 
 ### APK 双版本切换（新增）
 - `assets/index.html` 版本选择页 + `assets/normal.html` 普通版 + `assets/newyear.html` 元旦特别版；启动先选，主菜单左下「⇄ 切换版本」可返回。
-- versionName 8.6.0 / versionCode 86000；无 INTERNET；同证书续签 v2+v3；APK 4,957,195 B；SHA-256 `E900F5820ADE13E75642164244A6125692C0FA6D92CF325D601F235202DDDB52`。
+- versionName 8.6.0 / versionCode 86000；无 INTERNET；同证书续签 v2+v3；APK 4,961,291 B；SHA-256 `6549B9E449C75364D43DBE08C7DD74A1FB039CD0262921182E4A0A65DC1B0FE9`。
 - 首个包内含双版本的 APK；旧 v8.1.7 APK 保留在 downloads/ 与旧 Release。
 
 ### 2027 元旦特别版（v8.4 → v8.6 累计）
@@ -18,13 +18,16 @@
 
 ### 普通版昼夜开关（独立）
 - 线上 v8.1.7 普通版基底，默认白天；主菜单右上「🌙 夜晚」/ 暂停菜单 / N；独立 localStorage `xuefu-night-normal`；无元旦装饰与烟花。
-- 根目录 `学府校区·丧尸危机·实景重制版.html` 现为普通版 + 昼夜开关（4,058,943 B，SHA-256 `D7360C82F78B7CC5C1D18C766BFC753EDA16E7BA499655EFA4C8097CBBB675B9`）。
+- 根目录 `学府校区·丧尸危机·实景重制版.html` 现为普通版 + 昼夜开关（4,058,944 B，SHA-256 `2B9E8F403AA9C4A9FE2B5C074600100CE237FF353DDF02BB3B399B8AA74B53C8`）。
 
 ### 文件与校验
-- 元旦版离线 4,375,366 B；SHA-256 `A266DF2D1A7372BA3C0591BEEE783EFBFBEF37E84F59CDB428E3B5FEE841DBC4`。
-- 在线首页普通版：`index.html` 213,284 B、`assets/app-e389aea09e79b273.js` 1,243,746 B；元旦版独立链接 `newyear.html` 531,838 B + `assets/app-ec6e0e697897e3f2.js` 1,241,619 B；campus/aerial 同 v8.1.7。
-- v19 手机加载 PASS：普通版在线冷启 2,405,477 B / 3.839s、热启 0 B / 1.381s、gzip-bin 2,274,417 B；元旦版在线冷启 2,587,918 B / 4.824s、热启 0 B / 1.692s、gzip-bin 2,456,858 B。
+- 元旦版离线 4,377,606 B；SHA-256 `0ADD19946A654E542FD458544D16F24207A13A391D0E70BD676F8BFFD5F73D69`。
+- 在线首页普通版：`index.html` 213,284 B、`assets/app-3d86204c1c57aff9.js` 1,243,747 B；元旦版独立链接 `newyear.html` 534,077 B + `assets/app-ea62a1eecef91b3b.js` 1,241,620 B；campus/aerial 同 v8.1.7。
+- v19 手机加载 PASS：普通版在线冷启 2,405,487 B / 3.803s、热启 0 B / 1.320s、gzip-bin 2,274,427 B；元旦版在线冷启 2,588,711 B / 3.922s、热启 0 B / 1.656s、gzip-bin 2,457,651 B。
 - 测试：5s 鞭炮时间线 + camShake 0 + 相机偏移 0；战斗 5s 后 kills 1；右键/长按删除、放置 4 种/上限 12、F/R/G 快键、手机 844×390、v8.2 回归、0 pageerror；APK aapt/apksigner/zipalign/包内哈希校验通过；无 Android 真机（未做真机启动）。
+- 手机互动点燃：靠近烟花时右下「互动」按钮自动启用并金色高亮（提示显示「互动」而不是 E），点它或 Dock「点燃」都能点燃。
+- 脚步音量降到约 1/3（0.075→0.024、奔跑 0.11→0.035、低频 0.055→0.018），普通版与元旦版同步；其他音效不变。
+- 网页版首页为普通版 + 昼夜开关；2027 元旦版独立链接 newyear.html（与圣诞版一样单独）。
 - 详见 `docs/v8.6.0更新说明.md`。
 ## v8.1.7 — 2026-12-26 · 史诗级67更新
 

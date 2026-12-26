@@ -21,11 +21,11 @@
 
 | 入口 | 大小 | 说明 |
 |---|---:|---|
-| **[安卓 APK（双版本切换）](downloads/quanwai-outbreak-v8.6.0.apk)** | **4.73 MB**（4,957,195 B） | 离线 WebView；启动先选 **普通版** 或 **2027 元旦特别版**；主菜单左下「⇄ 切换版本」；无网络权限；同证书覆盖升级 |
-| **[网页在线试玩（普通版 + 昼夜开关）](https://xuefu-campus-outbreak.github.io/xuefu-campus-outbreak/)** | 冷启 2.41 MB / 3.84s | 首页 `index.html` + app-e389 + campus + aerial；v19 手机加载 PASS |
-| **[2027 元旦特别版（独立在线链接）](https://xuefu-campus-outbreak.github.io/xuefu-campus-outbreak/newyear.html)** | 冷启 2.59 MB / 4.82s | 与圣诞版同理独立页面：`newyear.html` + app-ec6e + campus/aerial |
-| **[2027 元旦特别版 · 单文件](学府校区·丧尸危机·2027元旦特别版.html)** | 4.17 MiB（4,375,366 B） | 离线双击；完整元旦特别版 |
-| **[普通版 + 昼夜开关 · 单文件](学府校区·丧尸危机·实景重制版.html)** | 3.87 MiB（4,058,943 B） | v8.1.7 实景基底，默认白天；主菜单/暂停/N 切夜晚；无元旦装饰与烟花 |
+| **[安卓 APK（双版本切换）](downloads/quanwai-outbreak-v8.6.0.apk)** | **4.73 MB**（4,961,291 B） | 离线 WebView；启动先选 **普通版** 或 **2027 元旦特别版**；主菜单左下「⇄ 切换版本」；无网络权限；同证书覆盖升级 |
+| **[网页在线试玩（普通版 + 昼夜开关）](https://xuefu-campus-outbreak.github.io/xuefu-campus-outbreak/)** | 冷启 2.41 MB / 3.80s | 首页 `index.html` + app-3d86 + campus + aerial；v19 手机加载 PASS |
+| **[2027 元旦特别版（独立在线链接）](https://xuefu-campus-outbreak.github.io/xuefu-campus-outbreak/newyear.html)** | 冷启 2.59 MB / 3.92s | 与圣诞版同理独立页面：`newyear.html` + app-ea62 + campus/aerial |
+| **[2027 元旦特别版 · 单文件](学府校区·丧尸危机·2027元旦特别版.html)** | 4.17 MiB（4,377,606 B） | 离线双击；完整元旦特别版 |
+| **[普通版 + 昼夜开关 · 单文件](学府校区·丧尸危机·实景重制版.html)** | 3.87 MiB（4,058,944 B） | v8.1.7 实景基底，默认白天；主菜单/暂停/N 切夜晚；无元旦装饰与烟花 |
 | **[v8.6.0 Release](https://github.com/xuefu-campus-outbreak/xuefu-campus-outbreak/releases/tag/v8.6.0)** | — | APK、元旦/普通版 HTML、源码 ZIP、SHA256SUMS |
 | **[下载页](download.html)** | — | APK 安装说明、哈希、版本切换说明、更新内容 |
 
@@ -70,13 +70,13 @@
 ## 文件与校验（v8.6.0）
 | 文件 | 字节 | SHA-256 |
 |---|---:|---|
-| `downloads/quanwai-outbreak-v8.6.0.apk` | 4,957,195 | `E900F5820ADE13E75642164244A6125692C0FA6D92CF325D601F235202DDDB52` |
-| `学府校区·丧尸危机·2027元旦特别版.html` | 4,375,366 | `A266DF2D1A7372BA3C0591BEEE783EFBFBEF37E84F59CDB428E3B5FEE841DBC4` |
-| `学府校区·丧尸危机·实景重制版.html`（普通版 + 昼夜） | 4,058,943 | `D7360C82F78B7CC5C1D18C766BFC753EDA16E7BA499655EFA4C8097CBBB675B9` |
-| `index.html`（在线 · 普通版+昼夜 拆分壳） | 213,284 | `4581003910D63B4EFCA1F741B78CCB99954C0BC0F54BC601DA571303498B83FA` |
-| `newyear.html`（在线 · 2027 元旦版 独立壳） | 531,838 | `B7A81D7A82318DEE9292FA8B9029FC23CF0AC1C37519F8DF21B89B024533A0DD` |
-| `assets/app-e389aea09e79b273.js`（普通版） | 1,243,746 | `E389AEA09E79B273843FC76A483B0F297BF0BD545E8F3B20303EC73CE4B56F63` |
-| `assets/app-ec6e0e697897e3f2.js`（元旦版） | 1,241,619 | `EC6E0E697897E3F2FCE3B0B149AAADA3EDC945DC8A2D0848C769369F1D3AE333` |
+| `downloads/quanwai-outbreak-v8.6.0.apk` | 4,961,291 | `6549B9E449C75364D43DBE08C7DD74A1FB039CD0262921182E4A0A65DC1B0FE9` |
+| `学府校区·丧尸危机·2027元旦特别版.html` | 4,377,606 | `0ADD19946A654E542FD458544D16F24207A13A391D0E70BD676F8BFFD5F73D69` |
+| `学府校区·丧尸危机·实景重制版.html`（普通版 + 昼夜） | 4,058,944 | `2B9E8F403AA9C4A9FE2B5C074600100CE237FF353DDF02BB3B399B8AA74B53C8` |
+| `index.html`（在线 · 普通版+昼夜 拆分壳） | 213,284 | `B67CFDA4FAB8A8330CBF013FCE1AA72751BF1E68B13DA2D5180F72ADED7A63BC` |
+| `newyear.html`（在线 · 2027 元旦版 独立壳） | 534,077 | `C73A1E591FC79AEF84E2986CB69406769254A5E62C5FF288A353DBBC5832F65F` |
+| `assets/app-3d86204c1c57aff9.js`（普通版） | 1,243,747 | `3D86204C1C57AFF94A1522D11B61C0A2769972590B004BFA3C5ECC87850CE430` |
+| `assets/app-ea62a1eecef91b3b.js`（元旦版） | 1,241,620 | `EA62A1EECEF91B3BDEADF00E1309BD98F67FC1D66A0F21903A3FED4895588545` |
 | `assets/campus-e62de4c3dd19fce4.bin` | 1,654,300 | `E62DE4C3DD19FCE417A7E5374B2B4C1754B2B199790C56F1D4FB272A61DFF238` |
 | `assets/aerial-068d3f08fd94cd01.webp` | 297,504 | `068D3F08FD94CD010CE69B8D302DCB859BE073BA83FEC282922999086AD21983` |
 
@@ -84,12 +84,16 @@
 - APK 内三页面哈希见 [docs/v8.6.0更新说明.md](docs/v8.6.0更新说明.md)。
 - 旧 v8.1.7 `downloads/quanwai-outbreak-v8.1.7.apk`、`christmas.html` / 圣诞特别版文件保留作历史归档；旧版本完整记录见 [CHANGELOG.md](CHANGELOG.md) 与 [v8.1.7 Release](https://github.com/xuefu-campus-outbreak/xuefu-campus-outbreak/releases/tag/v8.1.7)。
 
+### 手机「互动」点燃 & 脚步音量
+- **手机点燃**：安全漫游靠近大烟花 / 鞭炮串时，右下「互动」按钮会临时启用并金色高亮（提示显示「互动」而非 E）；点「互动」或 Dock「点燃」都能用打火机点燃。离开烟花范围后恢复游戏原本互动状态。
+- **脚步音量**：走路 / 奔跑脚步声降到约 1/3（噪声 0.075→0.024、奔跑 0.11→0.035、低频 0.055→0.018），普通版与元旦版同步；其他音效不变。
+
 ## 验证摘要
 - 5 秒鞭炮：0.6s fuse4.32 → 1.5s 落地 fuse3.45 → 3.9s fuse1.03 → 5.4s 爆炸 + 消失；`camShake` 全程 0，1.8s 相机位置/旋转偏移 0。
 - 战斗伤害：脚边丢让尸群靠近 → 5 秒后 `kills 1`；v8.2 回归通过（cap 60 → 31 只第 6 波、HUD ∞）。
-- 右键 / 长按删除、放置菜单、F/R/G/C 快键、手机 844×390 全通过，0 pageerror。
+- 右键 / 长按删除、放置菜单、F/R/G/C 快键、手机 844×390 全通过，0 pageerror；**手机点「互动」成功点燃 court-wall 大烟花（disabled→enabled、lit 0→1）**。
 - 吉祥花：57.9s / 80 发 / 78 爆 + 2 收尾 / 15.4–31.4m / 8 配色 × 8 花型 / 最大帧 16.9ms。
-- v19 手机加载 PASS：**普通版在线**冷启 2,405,477 B / 3.839s、热启 0 B / 1.381s、gzip-bin 2,274,417 B；**元旦版在线**冷启 2,587,918 B / 4.824s、热启 0 B / 1.692s、gzip-bin 2,456,858 B。
+- v19 手机加载 PASS：**普通版在线**冷启 2,405,487 B / 3.803s、热启 0 B / 1.320s、gzip-bin 2,274,427 B；**元旦版在线**冷启 2,588,711 B / 3.922s、热启 0 B / 1.656s、gzip-bin 2,457,651 B。
 - **无 Android 真机/模拟器**：APK 做了 aapt badging、apksigner verify、zipalign -c、包内 HTML 哈希校验与 file:// 页面导航测试；真机安装请实机复测。
 
 ## 构建 / 源码

@@ -17,8 +17,8 @@ APK 的 `assets/` 放三份自包含 HTML；`MainActivity` 仍然只 `loadUrl("f
 | assets 文件 | 内容 | 字节 | SHA-256 |
 |---|---|---:|---|
 | `index.html` | 版本选择页（普通版 / 2027 元旦特别版两张卡片） | 6,802 | `A0C24A8B90A40981862FEFE319B1BF7D9DA563CDDC72DDF462A0C25808D1389D` |
-| `newyear.html` | 2027 元旦特别版 v8.6.0 + 「⇄ 切换版本」按钮 | 4,376,711 | `14A42018BBB3697AF00CD4534A8386F197AB4F6D6987D8AF62B8ADDC0DD1E23B` |
-| `normal.html` | 普通版 v8.1.7 + 昼夜开关 + 「⇄ 切换版本」按钮 | 4,060,288 | `9F03153875E82EE88BB7AC1F3D12DB8BF2A0963A99B56ECE566898A6AD0375ED` |
+| `newyear.html` | 2027 元旦特别版 v8.6.0 + 「⇄ 切换版本」按钮 | 4,378,951 | `008B3E0C7B9DBA1791CF4A9447E729B957C3295813EC640277C589CF7D60C7CC` |
+| `normal.html` | 普通版 v8.1.7 + 昼夜开关 + 「⇄ 切换版本」按钮 | 4,060,289 | `F8D535E70FF4F99217B02E04E8998526F8B5DA523EDD75328CF66F304B713226` |
 
 - 选择页来源：`android/apk_chooser.html`（复制为 `assets/index.html`）。
 - `android/make_apk_v86_assets.cjs` 会把「⇄ 切换版本」按钮注入两个成品页面（button id `apkSwitchEdition`，只在 `#start` 主菜单显示；点击 `location.href='index.html'` 返回选择页），并准备 staging。
@@ -62,7 +62,7 @@ zipalign -c -v 4 build\quanwai-outbreak-v8.6.0.apk
 
 ## v8.6.0 APK 结果
 
-- `downloads/quanwai-outbreak-v8.6.0.apk`：**4,957,195 字节**；SHA-256 `E900F5820ADE13E75642164244A6125692C0FA6D92CF325D601F235202DDDB52`
+- `downloads/quanwai-outbreak-v8.6.0.apk`：**4,961,291 字节**；SHA-256 `6549B9E449C75364D43DBE08C7DD74A1FB039CD0262921182E4A0A65DC1B0FE9`
 - versionName 8.6.0 / versionCode 86000；package `com.xuefu.outbreak`；minSdk 24 / targetSdk 34；无 INTERNET
 - 签名：APK Signature Scheme **v2 ✅ + v3 ✅**；证书 SHA-256 `D6:FE:91:EB:0C:96:4D:B9:DD:A8:79:BE:7A:42:01:AC:D0:89:F2:80:A4:8D:93:9C:B8:5C:14:00:EA:DB:75:69`（与 v8.1.7 同证书，可直接覆盖安装）
 - 包内 assets 3 个 HTML 与 staging 哈希逐字节一致；`zipalign -c 4` 通过
