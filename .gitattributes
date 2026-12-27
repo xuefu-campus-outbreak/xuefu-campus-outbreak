@@ -10,5 +10,7 @@
 
 # Generated single-file build: keep in repo, collapse in language stats.
 *.html linguist-generated=true
+# Published HTML hashes are byte-exact deliverables: preserve their line endings as-is.
+*.html -text
 docs/screenshots/*.webp binary -diff
 downloads/*.apk binary -diff
