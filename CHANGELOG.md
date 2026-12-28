@@ -1,5 +1,24 @@
 # 更新记录
 
+## v8.8.9 · 隐藏作者标识重建 — 2026-12-29
+
+> 版本号保持 v8.8.9 / 88900；普通版、2027 元旦版与 APK 同版本重打包，加入不可见作者标识 `linjialiang`。GitHub Pages、`downloads/quanwai-outbreak-v8.8.9.apk`、tag / Release `v8.8.9` 与源码 ZIP 均更新为此构建；圣诞版保持 v8.8.5 不动。
+
+### 隐藏作者标识
+- 普通版 / 元旦版页面多层埋点：`<meta name="author">`、`<meta name="xuefu-origin">`、HTML / JS 注释；未使用 CSS 变量 `--ljl-*`；核心 app bundle、`smoke-event-script`、`fu-extra-script` 开头的作者注释；不可枚举的 `window.__ljlOrigin` / `document.__ljlOrigin`、`Symbol.for("xuefu.origin.linji")`、`<html data-xuefu-author>`、隐藏 `meta` 与 head 内 `template#xuefu-origin-mark`。不打印控制台、不生成可见节点、不改界面或玩法。
+- 构建 ID：普通版 `XUEFU-889-LJL-A-20261229`、元旦版 `XUEFU-889-LJL-B-20261229`、本地选择页 `XUEFU-889-LJL-C-20261229`、APK 选择页 `XUEFU-889-LJL-D-20261229`；`seal` 为水印前原文件的 SHA-256。
+- APK 额外埋点：AndroidManifest 的 `<meta-data android:name="xuefu.origin.author" android:value="linjialiang">` 与 `xuefu.origin.build`；`res/values/strings.xml` 的 `xuefu_origin_author` / `xuefu_origin_build`。
+- 界面无感验证：加水印前后，普通版 / 元旦版的 `document.title`、`document.body.innerText`、按钮数量完全一致；3D 冒烟、设置、跑跳、APK 页面回归全部通过，0 pageerror。
+
+### 新构建与校验
+- 普通版 `index.html`：4,594,412 B，SHA-256 `ce7b0c19deecd2a8a82aaa30380c8b0b4118c83b9bd8db601d69472882badfd1`。
+- 2027 元旦版 `newyear.html`：4,901,714 B，SHA-256 `013501e5f1452ac40a94587268bec6d9a92dcdaf2c87180c0a037d79363c5daf`。
+- APK `downloads/quanwai-outbreak-v8.8.9.apk`：**5,649,419 B**，SHA-256 `21240225238f95b045dbba7bfecd1f168284c1f17fb4c38199272938bc055c44`；versionName 8.8.9 / versionCode 88900；v2+v3 同证书；无 INTERNET；无任何权限；zipalign 通过。
+- APK assets：`index.html` 9,604 B / `8c7adc904e613353aaaef47914e8da1ab0cb3f85cfcded92b74078f59e059bdd`；`normal.html` 4,595,757 B / `f5a53b8d224987beb4a1ee8068ff70a8ec49b817a7ebed98ca9726fffb53e831`；`newyear.html` 4,903,059 B / `0716f05dbf98dd18671c3d3bf88cdef9b5c6d151119943e7707556d34bfb520b`；与 `android/make_apk_v889_assets.cjs` staging 及 AndroidManifest / strings 资源逐字节一致。
+- 圣诞版 `christmas.html` 未改：4,514,323 B，SHA-256 `40acdce3517321227867514065379982aa2eb3807b437bfd2d634164137d578f`（v8.8.5）。
+- 水印后复测：普通版 / 元旦版桌面冒烟 `PUFFS 30/30, CLICK ok, ERR 0 []`；普通版设置 18/18；普通版桌面跑跳 8/8、元旦版手机跑跳 8/8；APK 选择页往返、包内普通版 / 元旦版冒烟（`PUFFS 29/28`）、APK 内普通版设置 18/18 与跑跳 8/8；均 0 pageerror。
+- 本次为同版本水印重打包；此前 v8.8.9 条目中的页面 / APK 哈希由本条目取代，功能变更记录保留。
+
 ## v8.8.9 — 2026-12-29 · 校门双斑马线 + 普通版设置同步（普通版 / 元旦版 / APK）
 
 > 本次只更新普通版、2027 元旦特别版与双版本 APK；**圣诞版不更新，保持 v8.8.5**。

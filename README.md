@@ -4,13 +4,14 @@
 > **普通版同步元旦版的全部设置**：灵敏度、FOV、视野加载范围、触屏键位大小、尸潮上限、无限模式、60 秒等待 / 跳过 / 通关提示。
 > 两版继续带隐藏「冒烟」事件、**3D 浮空香烟**（无手、无 2D 香烟贴图）与**跑跳互斥**。
 > APK 同步升级为 **v8.8.9 / 88900**（普通版 + 2027 元旦版双切换）。
+> 普通版、元旦版与 APK 均已埋入**不可见的作者标识 linjialiang**（多处代码层，不影响界面与玩法）。
 > **圣诞版本次不更新，保持 v8.8.5。**
 
 - 在线试玩（普通版 + 昼夜开关，首页）：https://xuefu-campus-outbreak.github.io/xuefu-campus-outbreak/
 - 2027 元旦特别版（独立链接）：https://xuefu-campus-outbreak.github.io/xuefu-campus-outbreak/newyear.html
 - 圣诞特别版（**仍为 v8.8.5**）：https://xuefu-campus-outbreak.github.io/xuefu-campus-outbreak/christmas.html
 - 下载页：https://xuefu-campus-outbreak.github.io/xuefu-campus-outbreak/download.html
-- APK 直链：https://xuefu-campus-outbreak.github.io/xuefu-campus-outbreak/downloads/quanwai-outbreak-v8.8.9.apk （**5.38 MiB**，8.8.9 / 88900）
+- APK 直链：https://xuefu-campus-outbreak.github.io/xuefu-campus-outbreak/downloads/quanwai-outbreak-v8.8.9.apk （**5.39 MiB**，8.8.9 / 88900）
 - Release：https://github.com/xuefu-campus-outbreak/xuefu-campus-outbreak/releases/tag/v8.8.9
 - 更新说明：[docs/v8.8.9更新说明.md](docs/v8.8.9更新说明.md) · 历史记录：[CHANGELOG.md](CHANGELOG.md)
 
@@ -34,9 +35,9 @@
 
 | 入口 | 大小 | 说明 |
 |---|---:|---|
-| **[安卓 APK（普通版 / 元旦版双切换）](downloads/quanwai-outbreak-v8.8.9.apk)** | **5.38 MiB**（5,645,323 B） | 离线 WebView；启动先选普通版或 2027 元旦版；主菜单左下「⇄ 切换版本」；无网络权限；同证书覆盖升级 |
-| **[网页首页 · 普通版 + 昼夜 + 设置](https://xuefu-campus-outbreak.github.io/xuefu-campus-outbreak/)** | 4.38 MiB（4,591,457 B） | 单文件自包含；默认白天，`N` / 主菜单 / 暂停菜单切夜；已同步灵敏度 / FOV / 视野加载 / 触屏键位大小 / 尸潮上限 / 无限模式 / 60 秒等待 |
-| **[2027 元旦特别版](https://xuefu-campus-outbreak.github.io/xuefu-campus-outbreak/newyear.html)** | 4.67 MiB（4,898,766 B） | 单文件自包含；新年装饰 / 夜景 / 烟花会 / 无限尸潮 / 设置全部保留；含 3D 浮空香烟与跑跳互斥 |
+| **[安卓 APK（普通版 / 元旦版双切换）](downloads/quanwai-outbreak-v8.8.9.apk)** | **5.39 MiB**（5,649,419 B） | 离线 WebView；启动先选普通版或 2027 元旦版；主菜单左下「⇄ 切换版本」；无网络权限；同证书覆盖升级 |
+| **[网页首页 · 普通版 + 昼夜 + 设置](https://xuefu-campus-outbreak.github.io/xuefu-campus-outbreak/)** | 4.38 MiB（4,594,412 B） | 单文件自包含；默认白天，`N` / 主菜单 / 暂停菜单切夜；已同步灵敏度 / FOV / 视野加载 / 触屏键位大小 / 尸潮上限 / 无限模式 / 60 秒等待 |
+| **[2027 元旦特别版](https://xuefu-campus-outbreak.github.io/xuefu-campus-outbreak/newyear.html)** | 4.67 MiB（4,901,714 B） | 单文件自包含；新年装饰 / 夜景 / 烟花会 / 无限尸潮 / 设置全部保留；含 3D 浮空香烟与跑跳互斥 |
 | **[圣诞特别版（本次未更新，v8.8.5）](https://xuefu-campus-outbreak.github.io/xuefu-campus-outbreak/christmas.html)** | 4.30 MiB（4,514,323 B） | 保持 v8.8.5：圣诞主题 / 飘雪 / 圣诞帽 / 圣诞树与花环；不含本次普通版设置同步与 8.8.9 校门双斑马线 |
 | **[v8.8.9 Release](https://github.com/xuefu-campus-outbreak/xuefu-campus-outbreak/releases/tag/v8.8.9)** | — | APK、普通版 / 元旦版 HTML、SHA256SUMS、源码 ZIP |
 | **[下载页](download.html)** | — | APK 安装说明、哈希、版本切换说明、更新内容 |
@@ -88,19 +89,19 @@
 
 | 文件 | 字节 | SHA-256 |
 |---|---:|---|
-| `downloads/quanwai-outbreak-v8.8.9.apk` | 5,645,323 | `728eea4a82ff6f1ee0d07c3269bcd9b5cb8559bbdbd8fd39ad1f97d89fc16c5b` |
-| `index.html`（在线普通版 + 昼夜 + 设置，单文件） | 4,591,457 | `63043f2a87a46b1bdaba8c29c3e38d767bdf024d7cd9e132a8f962877ef2c928` |
-| `newyear.html`（在线元旦版，单文件） | 4,898,766 | `1d1301aa50d5f6c0cc439fadffcf1133da9bf857bdddc950732d0fd7661bc6ab` |
+| `downloads/quanwai-outbreak-v8.8.9.apk` | 5,649,419 | `21240225238f95b045dbba7bfecd1f168284c1f17fb4c38199272938bc055c44` |
+| `index.html`（在线普通版 + 昼夜 + 设置，单文件） | 4,594,412 | `ce7b0c19deecd2a8a82aaa30380c8b0b4118c83b9bd8db601d69472882badfd1` |
+| `newyear.html`（在线元旦版，单文件） | 4,901,714 | `013501e5f1452ac40a94587268bec6d9a92dcdaf2c87180c0a037d79363c5daf` |
 | `christmas.html`（**未更新**，v8.8.5） | 4,514,323 | `40acdce3517321227867514065379982aa2eb3807b437bfd2d634164137d578f` |
-| `学府校区·丧尸危机·实景重制版.html` | 4,591,457 | 同 `index.html` |
-| `学府校区·丧尸危机·2027元旦特别版.html` | 4,898,766 | 同 `newyear.html` |
+| `学府校区·丧尸危机·实景重制版.html` | 4,594,412 | 同 `index.html` |
+| `学府校区·丧尸危机·2027元旦特别版.html` | 4,901,714 | 同 `newyear.html` |
 | `学府校区·丧尸危机·圣诞特别版.html`（**未更新**） | 4,514,323 | 同 `christmas.html` |
 
 - **APK**：versionName 8.8.9 / versionCode 88900；包名 `com.xuefu.outbreak`；minSdk 24 / targetSdk 34；**无 INTERNET / 无任何权限**；APK Signature Scheme **v2 + v3**（同 v8.1.7 / v8.6.0 / v8.8.5 证书，可直接覆盖安装）；`zipalign -c -p 4` 通过。
 - APK 内三个页面（与 `android/make_apk_v889_assets.cjs` staging 逐字节一致）：
-  - `index.html`：7,071 B，`cbbff471f68b08ba8e11ba78ecab9c60b83a28bba9e04f692165238a47028204`
-  - `normal.html`：4,592,802 B，`ca6afbc5bab086aa7ef9bc861d10f97ff4c025363f5b1bac45a887536050e0d1`
-  - `newyear.html`：4,900,111 B，`ffaa326f20a113ebea72386370f9e5c9507efbb63c745372e9a039b53668056e`
+  - `index.html`：9,604 B，`8c7adc904e613353aaaef47914e8da1ab0cb3f85cfcded92b74078f59e059bdd`
+  - `normal.html`：4,595,757 B，`f5a53b8d224987beb4a1ee8068ff70a8ec49b817a7ebed98ca9726fffb53e831`
+  - `newyear.html`：4,903,059 B，`0716f05dbf98dd18671c3d3bf88cdef9b5c6d151119943e7707556d34bfb520b`
 - 校验文件：[downloads/SHA256SUMS_v8.8.9.txt](downloads/SHA256SUMS_v8.8.9.txt)。
 - 新基底原件（未改）：`学府校区·丧尸危机·v8.8.9校门双斑马线.html`，4,541,075 B，SHA-256 `db1300c656278b12eb2537a5ae62168e520619b49c187e09f441cba30e11425f`。
 - 旧 v8.8.5 页面 / APK 与 v8.1.7 / v8.6.0 保留归档；当前圣诞页仍为 v8.8.5。
@@ -109,7 +110,7 @@
 
 - **普通版设置 18/18 PASS**：设置面板、输入/存储、FOV 90°、灵敏度 2×、视野加载 0.6<1.0<1.6、尸潮上限 60（第 6 波 31、第 11 波 56）、无限模式自动续第 6 波、60s 倒计时、G 跳过、刷新保留、重置默认、通关提示/继续无限、手机触屏 1.3×；0 pageerror。
 - **元旦版设置 18/18 PASS**；0 pageerror。
-- **冒烟事件**：普通版 / 元旦版桌面 `PUFFS 29/28, CLICK ok, ERR 0 []`；普通版边角（门外/门内开门不触发、Esc、0.8s 重置、22 秒自动结束、第三次触发）通过；普通版手机触屏通过；APK 内普通版 / 元旦版通过。
+- **冒烟事件**：最终普通版 / 元旦版桌面 `PUFFS 30/30, CLICK ok, ERR 0 []`；普通版边角（门外/门内开门不触发、Esc、0.8s 重置、22 秒自动结束、第三次触发）通过；普通版手机触屏通过；APK 内普通版 / 元旦版 `PUFFS 29/28` 通过。
 - **跑跳互斥**：普通版桌面 8/8、元旦版手机 8/8、APK 普通版 8/8；0 pageerror。
 - **元旦内容**：`__NY.ready=true`、默认夜晚、独立 night key、6 类僵尸与新年服饰、`test_ny_features`、`test_night_conflict_885`、键盘 `E` 点燃大烟花、手机「互动」点燃与 Dock 切换全部通过；0 pageerror。
 - **APK**：apksigner v2+v3；aapt2 badging 8.8.9/88900；无 `uses-permission`；zipalign 通过；选择页桌面/手机双向往返、包内普通版设置 / 跳互斥 / 冒烟、包内元旦版冒烟全部通过。

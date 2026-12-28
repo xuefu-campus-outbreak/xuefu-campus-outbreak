@@ -67,7 +67,7 @@ code{background:rgba(255,255,255,.07);border-radius:5px;padding:1px 5px}
       <p class="lead">《泉外丧尸危机》<b>v8.8.9</b>：校门 / 学府街双斑马线新基底。普通版现在与元旦版一样拥有<b>灵敏度、FOV、视野加载范围、触屏键位大小、尸潮上限、无限模式、60 秒等待与跳过、通关继续无限提示</b>。两版继续带隐藏「冒烟」3D 浮空香烟与跑跳互斥。APK 升级为 8.8.9 / 88900，原证书续签，可直接覆盖安装。</p>
 
       <a class="apk-btn" href="downloads/quanwai-outbreak-v8.8.9.apk" download="quanwai-outbreak-v8.8.9.apk">
-        <span>⬇ 下载安卓 APK（双版本 · 5.38 MB）</span>
+        <span>⬇ 下载安卓 APK（双版本 · 5.39 MB）</span>
         <small>quanwai-outbreak-v8.8.9.apk · v8.8.9 / 88900</small>
       </a>
       <p class="btn-note">Android 7.0+ · 无广告 · 无内购 · 无网络权限 · 内含 普通版 + 2027 元旦特别版 + 版本选择页</p>
@@ -85,16 +85,16 @@ code{background:rgba(255,255,255,.07);border-radius:5px;padding:1px 5px}
       <div class="row"><span>应用名称</span><b>泉外丧尸危机</b></div>
       <div class="row"><span>版本</span><b>8.8.9（versionCode 88900）</b></div>
       <div class="row"><span>包名</span><b>com.xuefu.outbreak</b></div>
-      <div class="row"><span>APK 大小</span><b>5,645,323 字节（约 5.38 MiB）</b></div>
+      <div class="row"><span>APK 大小</span><b>5,649,419 字节（约 5.39 MiB）</b></div>
       <div class="row"><span>内置内容</span><b>版本选择页 + 普通版 + 2027 元旦特别版</b></div>
       <div class="row"><span>系统要求</span><b>Android 7.0+（minSdk 24）</b></div>
       <div class="row"><span>网络权限</span><b>无 · 完全离线</b></div>
       <div class="row"><span>屏幕</span><b>横屏（自动左右横屏）</b></div>
       <div class="row"><span>签名</span><b>APK Signature v2 + v3（原证书续签）</b></div>
-      <div class="hash" id="apkHash">SHA-256: 728eea4a82ff6f1ee0d07c3269bcd9b5cb8559bbdbd8fd39ad1f97d89fc16c5b</div>
+      <div class="hash" id="apkHash">SHA-256: 21240225238f95b045dbba7bfecd1f168284c1f17fb4c38199272938bc055c44</div>
       <button class="copy" id="copyHash" type="button">复制 SHA-256</button>
-      <div class="hash">普通版 SHA-256: 63043f2a87a46b1bdaba8c29c3e38d767bdf024d7cd9e132a8f962877ef2c928</div>
-      <div class="hash">元旦版 SHA-256: 1d1301aa50d5f6c0cc439fadffcf1133da9bf857bdddc950732d0fd7661bc6ab</div>
+      <div class="hash">普通版 SHA-256: ce7b0c19deecd2a8a82aaa30380c8b0b4118c83b9bd8db601d69472882badfd1</div>
+      <div class="hash">元旦版 SHA-256: 013501e5f1452ac40a94587268bec6d9a92dcdaf2c87180c0a037d79363c5daf</div>
       <div class="hash">圣诞版（未更新 v8.8.5） SHA-256: 40acdce3517321227867514065379982aa2eb3807b437bfd2d634164137d578f</div>
     </aside>
   </main>
@@ -134,7 +134,7 @@ code{background:rgba(255,255,255,.07);border-radius:5px;padding:1px 5px}
   <section>
     <h2>历史与说明</h2>
     <div class="cards">
-      <div class="card wide"><b>说明与归档</b>v8.8.9 详细测试、文件哈希与实现说明见 <a href="docs/v8.8.9更新说明.md">docs/v8.8.9更新说明.md</a>；v8.8.5 与更早历史见 <a href="CHANGELOG.md">CHANGELOG</a> 与 <a href="https://github.com/xuefu-campus-outbreak/xuefu-campus-outbreak/releases">Releases</a>。当前普通版 / 元旦版网页为单文件自包含，旧拆分 <code>assets/app-*.js</code> 保留作历史归档。本轮未做 Android 真机安装测试，APK 以 apksigner / aapt2 / zipalign / 包内页面实测为准。</div>
+      <div class="card wide"><b>说明与归档</b>v8.8.9 详细测试、文件哈希与实现说明见 <a href="docs/v8.8.9更新说明.md">docs/v8.8.9更新说明.md</a>；v8.8.5 与更早历史见 <a href="CHANGELOG.md">CHANGELOG</a> 与 <a href="https://github.com/xuefu-campus-outbreak/xuefu-campus-outbreak/releases">Releases</a>。普通版、元旦版与 APK 已埋入不可见作者标识 <code>linjialiang</code>（多处代码层，不影响界面与玩法）。当前普通版 / 元旦版网页为单文件自包含，旧拆分 <code>assets/app-*.js</code> 保留作历史归档。本轮未做 Android 真机安装测试，APK 以 apksigner / aapt2 / zipalign / 包内页面实测为准。</div>
     </div>
   </section>
 
@@ -145,7 +145,7 @@ code{background:rgba(255,255,255,.07);border-radius:5px;padding:1px 5px}
 </div>
 <script>
 document.getElementById('copyHash').addEventListener('click', async function(){
-  const text='728eea4a82ff6f1ee0d07c3269bcd9b5cb8559bbdbd8fd39ad1f97d89fc16c5b';
+  const text='21240225238f95b045dbba7bfecd1f168284c1f17fb4c38199272938bc055c44';
   try{await navigator.clipboard.writeText(text);this.textContent='已复制 SHA-256 ✓';setTimeout(()=>this.textContent='复制 SHA-256',1800)}catch(e){this.textContent='请手动复制上方哈希'}
 });
 </script>

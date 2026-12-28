@@ -16,6 +16,8 @@
         android:supportsRtl="true"
         android:theme="@style/AppTheme"
         android:usesCleartextTraffic="false">
+        <meta-data android:name="xuefu.origin.author" android:value="linjialiang" />
+        <meta-data android:name="xuefu.origin.build" android:value="XUEFU-889-LJL-APK-20261229" />
         <activity
             android:name=".MainActivity"
             android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|smallestScreenSize|uiMode|density"

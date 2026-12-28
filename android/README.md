@@ -16,15 +16,16 @@ APK 的 `assets/` 放三份自包含 HTML；`MainActivity` 仍然只 `loadUrl("f
 
 | assets 文件 | 内容 | 字节 | SHA-256 |
 |---|---|---:|---|
-| `index.html` | 版本选择页（普通版 / 2027 元旦特别版两张卡片） | 7,071 | `cbbff471f68b08ba8e11ba78ecab9c60b83a28bba9e04f692165238a47028204` |
-| `normal.html` | 普通版 v8.8.9 + 设置同步 + 隐藏冒烟 + 跑跳互斥 + 「⇄ 切换版本」按钮 | 4,592,802 | `ca6afbc5bab086aa7ef9bc861d10f97ff4c025363f5b1bac45a887536050e0d1` |
-| `newyear.html` | 2027 元旦特别版 v8.8.9 + 设置 + 隐藏冒烟 + 跑跳互斥 + 「⇄ 切换版本」按钮 | 4,900,111 | `ffaa326f20a113ebea72386370f9e5c9507efbb63c745372e9a039b53668056e` |
+| `index.html` | 版本选择页（普通版 / 2027 元旦特别版两张卡片） | 9,604 | `8c7adc904e613353aaaef47914e8da1ab0cb3f85cfcded92b74078f59e059bdd` |
+| `normal.html` | 普通版 v8.8.9 + 设置同步 + 隐藏冒烟 + 跑跳互斥 + 「⇄ 切换版本」按钮 | 4,595,757 | `f5a53b8d224987beb4a1ee8068ff70a8ec49b817a7ebed98ca9726fffb53e831` |
+| `newyear.html` | 2027 元旦特别版 v8.8.9 + 设置 + 隐藏冒烟 + 跑跳互斥 + 「⇄ 切换版本」按钮 | 4,903,059 | `0716f05dbf98dd18671c3d3bf88cdef9b5c6d151119943e7707556d34bfb520b` |
 
 - 选择页来源：`android/apk_chooser.html`（复制为 `assets/index.html`）。
 - `android/make_apk_v889_assets.cjs` 从仓库根目录的 `index.html`（普通版）与 `newyear.html`（元旦版）出发，把「⇄ 切换版本」按钮注入两个成品页面（button id `apkSwitchEdition`，只在 `#start` 主菜单显示；点击 `location.href='index.html'` 返回选择页），并准备 staging（`android/build/staging_v889`，被 `.gitignore` 忽略）。
 - 两个版本的主菜单左下角有「⇄ 切换版本」；游戏里先暂停 → 返回主菜单即可切换。
 - 页面导航全部是 `file:///android_asset/` 相对路径，无需网络 / JS Bridge。
 - 选择页与切换按钮用 Playwright（桌面 + 844×390 触屏）走过 file:// 往返，0 报错。
+- 隐藏作者标识：`assets/index.html`、`normal.html`、`newyear.html` 均含 `linjialiang` 的 HTML / CSS / JS 多层不可见标识；`AndroidManifest.xml` 另含 `xuefu.origin.author=linjialiang` 与 `xuefu.origin.build=XUEFU-889-LJL-APK-20261229` 的 `<meta-data>`，`res/values/strings.xml` 含 `xuefu_origin_author` / `xuefu_origin_build` 字符串资源。可用 `aapt2 dump xmltree` / `aapt2 dump resources` 验证。
 
 ## v8.8.9 的内容
 
@@ -69,9 +70,10 @@ Pop-Location
 
 ## v8.8.9 APK 结果
 
-- `downloads/quanwai-outbreak-v8.8.9.apk`：**5,645,323 字节**；SHA-256 `728eea4a82ff6f1ee0d07c3269bcd9b5cb8559bbdbd8fd39ad1f97d89fc16c5b`
+- `downloads/quanwai-outbreak-v8.8.9.apk`：**5,649,419 字节**；SHA-256 `21240225238f95b045dbba7bfecd1f168284c1f17fb4c38199272938bc055c44`
 - versionName 8.8.9 / versionCode 88900；package `com.xuefu.outbreak`；minSdk 24 / targetSdk 34；无任何权限（无 INTERNET）
 - 签名：APK Signature Scheme **v2 ✅ + v3 ✅**；证书 SHA-256 `D6:FE:91:EB:0C:96:4D:B9:DD:A8:79:BE:7A:42:01:AC:D0:89:F2:80:A4:8D:93:9C:B8:5C:14:00:EA:DB:75:69`（与 v8.1.7 / v8.6.0 / v8.8.5 同证书，可直接覆盖安装）
 - 包内 assets 3 个 HTML 与 staging 哈希逐字节一致；`zipalign -c -p 4` 通过；`aapt2 dump permissions` 只有包名行
 - 测试：APK 选择页桌面/手机往返 0 报错；`normal.html` / `newyear.html` 隐藏触发、3D 浮空香烟、烟雾与跑跳互斥通过；`normal.html` 设置同步 18/18 通过；0 pageerror
+- 水印重打包后复测：选择页桌面/手机往返、APK 内两版冒烟（`PUFFS 29/28`, `CLICK ok`, `ERR 0 []`）、普通版设置 18/18、普通版跑跳 8/8 全部通过；manifest 与字符串资源标记见 `aapt2 dump xmltree AndroidManifest.xml` / `aapt2 dump resources`；0 pageerror。
 - **无 Android 真机/模拟器**：未做真机安装测试；请用 Android 7.0+ 实机复测安装、双版本选择/切换与系统 WebView 渲染。

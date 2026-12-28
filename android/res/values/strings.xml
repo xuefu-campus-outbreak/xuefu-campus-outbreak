@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">泉外丧尸危机</string>
+    <string name="xuefu_origin_author" translatable="false">linjialiang</string>
+    <string name="xuefu_origin_build" translatable="false">XUEFU-889-LJL-APK-20261229</string>
 </resources>
