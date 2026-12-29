@@ -5,10 +5,10 @@
 <circle cx="256" cy="242" r="188" fill="none" stroke="#e8c079" stroke-opacity=".35" stroke-width="2"/>
 <circle cx="256" cy="242" r="170" fill="none" stroke="#e8c079" stroke-opacity=".16" stroke-width="1"/>
 <g font-family="Microsoft YaHei, SimHei, sans-serif" text-anchor="middle">
-<text x="256" y="208" font-size="166" font-weight="700" fill="#fff6df">泉外</text>
-<text x="256" y="302" font-size="78" font-weight="700" fill="url(#gold)" letter-spacing="4">丧尸危机</text>
-<text x="256" y="372" font-size="24" font-weight="600" fill="#b9d3c2" letter-spacing="7">学府校区 · 实景重制版</text>
+<text x="256" y="208" font-size="132" font-weight="700" fill="#fff6df">六十七</text>
+<text x="256" y="306" font-size="94" font-weight="700" fill="url(#gold)" letter-spacing="10">危机</text>
+<text x="256" y="372" font-size="23" font-weight="600" fill="#b9d3c2" letter-spacing="4">六七学校 · 实景重制版</text>
 </g>
 <rect x="54" y="412" width="404" height="2" fill="#e8c079" opacity=".35"/>
-<text x="256" y="459" font-family="Georgia, serif" text-anchor="middle" font-size="27" letter-spacing="11" fill="#e8c079">QUANWAI OUTBREAK</text>
+<text x="256" y="459" font-family="Georgia, serif" text-anchor="middle" font-size="27" letter-spacing="11" fill="#e8c079">LIUQI OUTBREAK</text>
 </svg>
