@@ -15,7 +15,7 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
 /**
- * 泉外丧尸危机 · Android 离线 WebView 壳
+ * 纽约六十七学校 · Android 离线 WebView 壳
  * 所有游戏代码、模型、地图、贴图都打包在 assets/index.html（单文件、无需联网）。
  */
 public class MainActivity extends Activity {
